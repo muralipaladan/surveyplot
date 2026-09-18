@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>സ്മാർട്ട് ചെയിൻ സർവേയർ CAD - Color, Dashed &amp; Delete</title>
+<title>Survey - Ultimate Master Suite CAD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -33,7 +33,7 @@
     color:var(--ink);
     padding:16px 12px;
   }
-  .app{max-width:1220px;margin:0 auto;}
+  .app{max-width:1260px;margin:0 auto;}
   
   .official-header{
     background:var(--card);border:1.5px solid var(--ink);border-radius:6px;
@@ -59,8 +59,8 @@
   .btn-group{display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
   .divider{width:1px;height:24px;background:var(--border);margin:0 4px;}
   button, select{
-    font-family:inherit;font-size:12px;font-weight:600;
-    padding:6px 11px;border-radius:4px;border:1px solid var(--border);
+    font-family:inherit;font-size:11.5px;font-weight:600;
+    padding:6px 10px;border-radius:4px;border:1px solid var(--border);
     background:#fff;color:var(--ink);cursor:pointer;transition:all .15s ease;
   }
   button:hover, select:hover{border-color:var(--accent);color:var(--accent-dark);}
@@ -139,15 +139,14 @@
 <div class="app">
   <div class="official-header">
     <div class="header-top">
-      <h1>കേരള ലാൻഡ് ചെയിൻ സർവേ സ്കെച്ച് (Color, Dash &amp; Delete)</h1>
-      <span class="tag">PRO SUITE</span>
+      <h1>Survey</h1>
+      <span class="tag">ULTIMATE PRO</span>
     </div>
     <div class="meta-grid">
-      <div class="meta-item"><label>പ്രേഷകൻ:</label><input type="text" value="സർവേയർ"></div>
-      <div class="meta-item"><label>സ്വീകർത്താവ്:</label><input type="text" value="തഹസിൽദാർ"></div>
-      <div class="meta-item"><label>താലൂക്ക്:</label><input type="text" value="ഏറനാട്"></div>
-      <div class="meta-item"><label>വില്ലേജ്:</label><input type="text" value="പാണ്ടിക്കാട്"></div>
-      <div class="meta-item"><label>സർവേ നമ്പർ:</label><input type="text" placeholder="ഉദാ: 124/2B"></div>
+      <div class="meta-item"><label>Taluk:</label><input type="text" value="ഏറനാട്"></div>
+      <div class="meta-item"><label>Village:</label><input type="text" value="പാണ്ടിക്കാട്"></div>
+      <div class="meta-item"><label>Block Number:</label><input type="text" placeholder="ഉദാ: 01"></div>
+      <div class="meta-item"><label>Survey Number:</label><input type="text" placeholder="ഉദാ: 124/2B"></div>
       <div class="meta-item"><label>തീയതി:</label><input type="text" id="surveyDate" readonly></div>
     </div>
   </div>
@@ -156,10 +155,12 @@
     <div class="btn-group">
       <button id="modeDraw" class="active">✏️ വരയ്ക്കുക</button>
       <button id="modeParallel" class="primary">📏 പാരലൽ ഓഫ്സെറ്റ്</button>
-      <button id="modeStyle" class="primary">🎨 ലൈൻ കളർ/ഡാഷ്</button>
+      <button id="modeOffset90" class="primary">📐 90° ഓഫ്സെറ്റ്</button>
+      <button id="modeStyle" class="primary">🎨 കളർ/ഡാഷ്</button>
       <button id="modeDelete" class="danger">❌ ലൈൻ ഡിലീറ്റ്</button>
-      <button id="modeLock">🔒 പോയിന്റ് ലോക്ക്</button>
+      <button id="modeLock" class="lock-btn">🔒 പോയിന്റ് ലോക്ക്</button>
       <button id="modeValue">📐 നീളം മാറ്റുക</button>
+      <button id="modeCopy" class="primary">📋 കോപ്പി ഡ്രോയിംഗ്</button>
       <button id="modePan">✋ മൂവ് (Pan)</button>
     </div>
     <div class="divider"></div>
@@ -179,8 +180,9 @@
       <div class="legend-items">
         <span><span class="swatch"></span> സോളിഡ് ലൈൻ</span>
         <span><span class="swatch dot"></span> ഡോട്ടഡ്/ഡാഷ്ഡ് ലൈൻ</span>
+        <span>🔒 ലോക്ക് പോയിന്റുകൾ</span>
       </div>
-      <span style="font-weight:600;color:var(--ink);">💡 ടൂളുകൾ ഉപയോഗിച്ച് ലൈൻ കളർ മാറ്റുകയോ അനാവശ്യ ലൈനുകൾ ഡിലീറ്റ് ചെയ്യുകയോ ചെയ്യാം</span>
+      <span style="font-weight:600;color:var(--ink);">💡 ലൈൻ നീളം കൃത്യമായി സമാന്തരമായി കാണിക്കുന്നു</span>
     </div>
     <canvas id="canvas" width="1200" height="600"></canvas>
     <div class="status-bar" id="statusBar">✏️ വരയ്ക്കാനായി പോയിന്റുകളിൽ ക്ലിക്ക് ചെയ്യുക.</div>
@@ -191,12 +193,12 @@
       <h2>ഫീൽഡ് ബുക്ക് വിസ്തീർണ്ണ പട്ടിക (Field Book Calculation)</h2>
     </div>
     <div id="tableContainer">
-      <p style="color:var(--ink-soft);font-size:12px;margin:2px 0;">സ്കെച്ച് പൂർത്തിയാക്കി "വിസ്തീർണ്ണം" ക്ലിക്ക് ചെയ്യുക.</p>
+      <p style="color:var(--ink-soft);font-size:12.5px;margin:2px 0;">സ്കെച്ച് പൂർത്തിയാക്കി "വിസ്തീർണ്ണം" ക്ലിക്ക് ചെയ്യുക.</p>
     </div>
   </div>
 </div>
 
-<!-- Modal for Length / Offset / Style Settings -->
+<!-- Unified Modal -->
 <div class="modal-backdrop hidden" id="inputModal">
   <div class="modal">
     <h3 id="modalTitle">വിവരങ്ങൾ നൽകുക</h3>
@@ -231,16 +233,20 @@
   let dragStartX = 0, dragStartY = 0;
 
   let selectedEdgeForParallel = null;
+  let selectedEdgeFor90 = null;
   let editingEdge = null;
   let stylingEdge = null;
+  let copySourceEdge = null;
   let currentSnap = null;
 
   const modeDrawBtn = document.getElementById('modeDraw');
   const modeParallelBtn = document.getElementById('modeParallel');
+  const modeOffset90Btn = document.getElementById('modeOffset90');
   const modeStyleBtn = document.getElementById('modeStyle');
   const modeDeleteBtn = document.getElementById('modeDelete');
   const modeLockBtn = document.getElementById('modeLock');
   const modeValueBtn = document.getElementById('modeValue');
+  const modeCopyBtn = document.getElementById('modeCopy');
   const modePanBtn = document.getElementById('modePan');
   const statusBar = document.getElementById('statusBar');
   const tableContainer = document.getElementById('tableContainer');
@@ -308,7 +314,7 @@
     return edges.some(e => (e.a === p1 && e.b === p2) || (e.a === p2 && e.b === p1));
   }
 
-  function addEdge(aId, bId, length=null, isParallel=false){
+  function addEdge(aId, bId, length=null, isSpecial=false, color='#111A10', style='solid'){
     if(aId === bId || edgeExists(aId, bId)) return null;
     const p1 = points.find(p=>p.id===aId), p2 = points.find(p=>p.id===bId);
     const calculatedLen = length !== null ? length : parseFloat((dist(p1.x, p1.y, p2.x, p2.y) / SCALE).toFixed(2));
@@ -317,8 +323,8 @@
       a: aId, 
       b: bId, 
       length: calculatedLen, 
-      color: isParallel ? '#C0392B' : '#111A10', 
-      style: isParallel ? 'dashed' : 'solid',
+      color: isSpecial ? '#C0392B' : color, 
+      style: isSpecial ? 'dashed' : style,
       locked: false 
     };
     edges.push(e);
@@ -328,7 +334,7 @@
   function setMode(mode){
     currentMode = mode;
     activeStartPoint = null;
-    [modeDrawBtn, modeParallelBtn, modeStyleBtn, modeDeleteBtn, modeLockBtn, modeValueBtn, modePanBtn].forEach(b=>b.classList.remove('active'));
+    [modeDrawBtn, modeParallelBtn, modeOffset90Btn, modeStyleBtn, modeDeleteBtn, modeLockBtn, modeValueBtn, modeCopyBtn, modePanBtn].forEach(b=>b.classList.remove('active'));
 
     if(mode === 'draw'){
       modeDrawBtn.classList.add('active');
@@ -336,7 +342,11 @@
       canvas.style.cursor = 'crosshair';
     } else if(mode === 'parallel'){
       modeParallelBtn.classList.add('active');
-      statusBar.textContent = '📏 പാരലൽ ഓഫ്സെറ്റ്: സമാന്തരമായി വരക്കേണ്ട ഏതെങ്കിലും ഒരു വരയിൽ ക്ലിക്ക് ചെയ്യുക.';
+      statusBar.textContent = '📏 പാരലൽ ഓഫ്സെറ്റ്: സമാന്തരമായി വരക്കേണ്ട ലൈനിൽ ക്ലിക്ക് ചെയ്യുക.';
+      canvas.style.cursor = 'pointer';
+    } else if(mode === 'offset90'){
+      modeOffset90Btn.classList.add('active');
+      statusBar.textContent = '📐 90° ഓഫ്സെറ്റ്: ലംബമായി ഓഫ്സെറ്റ് ചെയ്യേണ്ട ലൈനിൽ ക്ലിക്ക് ചെയ്യുക.';
       canvas.style.cursor = 'pointer';
     } else if(mode === 'style'){
       modeStyleBtn.classList.add('active');
@@ -348,11 +358,15 @@
       canvas.style.cursor = 'pointer';
     } else if(mode === 'lock'){
       modeLockBtn.classList.add('active');
-      statusBar.textContent = '🔒 പോയിന്റ് ലോക്ക് മോഡ്.';
+      statusBar.textContent = '🔒 ലോക്ക് ചെയ്യേണ്ട പോയിന്റിൽ ക്ലിക്ക് ചെയ്യുക.';
       canvas.style.cursor = 'pointer';
     } else if(mode === 'value'){
       modeValueBtn.classList.add('active');
       statusBar.textContent = '📐 നീളം മാറ്റാൻ ഏത് വരയിലും ക്ലിക്ക് ചെയ്യുക.';
+      canvas.style.cursor = 'pointer';
+    } else if(mode === 'copy'){
+      modeCopyBtn.classList.add('active');
+      statusBar.textContent = '📋 കോപ്പി ഡ്രോയിംഗ്: കോപ്പി ചെയ്യേണ്ട ആദ്യ ലൈനിൽ ക്ലിക്ക് ചെയ്യുക.';
       canvas.style.cursor = 'pointer';
     } else if(mode === 'pan'){
       modePanBtn.classList.add('active');
@@ -364,10 +378,12 @@
 
   modeDrawBtn.addEventListener('click', ()=>setMode('draw'));
   modeParallelBtn.addEventListener('click', ()=>setMode('parallel'));
+  modeOffset90Btn.addEventListener('click', ()=>setMode('offset90'));
   modeStyleBtn.addEventListener('click', ()=>setMode('style'));
   modeDeleteBtn.addEventListener('click', ()=>setMode('delete'));
   modeLockBtn.addEventListener('click', ()=>setMode('lock'));
   modeValueBtn.addEventListener('click', ()=>setMode('value'));
+  modeCopyBtn.addEventListener('click', ()=>{ copySourceEdge=null; setMode('copy'); });
   modePanBtn.addEventListener('click', ()=>setMode('pan'));
 
   canvas.addEventListener('mousedown', (e)=>{
@@ -384,6 +400,34 @@
     const world = screenToWorld(cp.x, cp.y);
     const targetX = currentSnap ? currentSnap.x : world.x;
     const targetY = currentSnap ? currentSnap.y : world.y;
+
+    if(currentMode === 'copy'){
+      for(const ed of edges){
+        const p1 = points.find(p=>p.id===ed.a), p2 = points.find(p=>p.id===ed.b);
+        if(p1 && p2 && distToSegment(world.x, world.y, p1.x, p1.y, p2.x, p2.y).dist < (12 / scale)){
+          if(!copySourceEdge){
+            copySourceEdge = ed;
+            statusBar.textContent = `📋 ആദ്യ ലൈൻ കോപ്പി ചെയ്തു! പുതിയ സ്ഥാനം സ്ഥാപിക്കാൻ കാൻവാസിൽ ക്ലിക്ക് ചെയ്യുക.`;
+          } else {
+            saveSnapshot();
+            const srcP1 = points.find(p=>p.id===copySourceEdge.a);
+            const srcP2 = points.find(p=>p.id===copySourceEdge.b);
+            const dx = srcP2.x - srcP1.x;
+            const dy = srcP2.y - srcP1.y;
+            const np1 = { id: nextPtId++, x: targetX, y: targetY, locked: false };
+            const np2 = { id: nextPtId++, x: targetX + dx, y: targetY + dy, locked: false };
+            points.push(np1, np2);
+            addEdge(np1.id, np2.id, copySourceEdge.length, false, copySourceEdge.color, copySourceEdge.style);
+            copySourceEdge = null;
+            statusBar.textContent = `📋 ഡ്രോയിംഗ് വിജയകരമായി കോപ്പി ചെയ്തു!`;
+            setMode('draw');
+          }
+          redraw();
+          return;
+        }
+      }
+      return;
+    }
 
     if(currentMode === 'delete'){
       for(let i=0; i<edges.length; i++){
@@ -436,6 +480,23 @@
           document.getElementById('modalTitle').textContent = 'പാരലൽ ലൈൻ അകലം (Offset Distance)';
           document.getElementById('modalBodyContent').innerHTML = `
             <label>അകലം നൽകുക (മീറ്ററിൽ):</label>
+            <input type="number" id="modalInput" step="0.01" min="0.01" value="5">
+          `;
+          document.getElementById('inputModal').classList.remove('hidden');
+          return;
+        }
+      }
+      return;
+    }
+
+    if(currentMode === 'offset90'){
+      for(const ed of edges){
+        const p1 = points.find(p=>p.id===ed.a), p2 = points.find(p=>p.id===ed.b);
+        if(p1 && p2 && distToSegment(world.x, world.y, p1.x, p1.y, p2.x, p2.y).dist < (12 / scale)){
+          selectedEdgeFor90 = ed;
+          document.getElementById('modalTitle').textContent = '90° ലംബ ഓഫ്സെറ്റ് (Perpendicular Offset)';
+          document.getElementById('modalBodyContent').innerHTML = `
+            <label>ലംബ ദൂരം (മീറ്ററിൽ):</label>
             <input type="number" id="modalInput" step="0.01" min="0.01" value="5">
           `;
           document.getElementById('inputModal').classList.remove('hidden');
@@ -510,12 +571,10 @@
       saveSnapshot();
       const ed = selectedEdgeForParallel;
       const p1 = points.find(p=>p.id===ed.a), p2 = points.find(p=>p.id===ed.b);
-      const dx = p2.x - p1.x;
-      const dy = p2.y - p1.y;
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
       const len = Math.hypot(dx, dy);
       if(len > 0){
-        const nx = -dy / len;
-        const ny = dx / len;
+        const nx = -dy / len, ny = dx / len;
         const offsetPx = val * SCALE;
         const np1 = { id: nextPtId++, x: p1.x + nx * offsetPx, y: p1.y + ny * offsetPx, locked: false };
         const np2 = { id: nextPtId++, x: p2.x + nx * offsetPx, y: p2.y + ny * offsetPx, locked: false };
@@ -523,6 +582,24 @@
         addEdge(np1.id, np2.id, ed.length, true);
       }
       selectedEdgeForParallel = null;
+    } else if(currentMode === 'offset90' && selectedEdgeFor90){
+      const val = parseFloat(document.getElementById('modalInput').value);
+      if(isNaN(val) || val <= 0){ alert('കൃത്യമായ അളവ് നൽകുക.'); return; }
+      saveSnapshot();
+      const ed = selectedEdgeFor90;
+      const p1 = points.find(p=>p.id===ed.a), p2 = points.find(p=>p.id===ed.b);
+      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy);
+      if(len > 0){
+        const nx = -dy / len, ny = dx / len;
+        const offsetPx = val * SCALE;
+        const np = { id: nextPtId++, x: mx + nx * offsetPx, y: my + ny * offsetPx, locked: false };
+        points.push(np);
+        addEdge(p1.id, np.id, null, true);
+        addEdge(p2.id, np.id, null, true);
+      }
+      selectedEdgeFor90 = null;
     } else if(editingEdge){
       const val = parseFloat(document.getElementById('modalInput').value);
       if(isNaN(val) || val <= 0){ alert('കൃത്യമായ അളവ് നൽകുക.'); return; }
@@ -539,6 +616,7 @@
     document.getElementById('inputModal').classList.add('hidden');
     editingEdge = null;
     selectedEdgeForParallel = null;
+    selectedEdgeFor90 = null;
     stylingEdge = null;
   });
 
@@ -601,18 +679,26 @@
       ctx.stroke();
       ctx.restore();
 
-      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2;
+      let angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+      
+      if (angle > Math.PI / 2) angle -= Math.PI;
+      if (angle < -Math.PI / 2) angle += Math.PI;
+
       const text = (e.locked ? '🔒 ' : '') + `${e.length} m`;
       ctx.save();
       ctx.translate(mx, my);
+      ctx.rotate(angle);
       ctx.font = `bold ${Math.max(9, Math.min(12, 11/scale))}px 'JetBrains Mono', monospace`;
       ctx.fillStyle = e.color || '#184A1C';
       ctx.textAlign = 'center';
-      ctx.fillText(text, 0, -5 / scale);
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(text, 0, -6 / scale);
       ctx.restore();
     }
 
-    points.forEach((p, idx)=>{
+    points.forEach((p)=>{
       const radius = p.locked ? (6 / scale) : (4 / scale);
       ctx.beginPath();
       ctx.arc(p.x, p.y, radius, 0, Math.PI*2);
@@ -637,12 +723,12 @@
     for(let i=0; i<points.length; i++){
       for(let j=i+1; j<points.length; j++){
         for(let k=j+1; k<points.length; k++){
-          const p1 = points[i], p2 = points.find(p=>p.id===points[j].id), p3 = points[k];
-          const e1 = edges.find(e => (e.a===points[i].id && e.b===points[j].id) || (e.a===points[j].id && e.b===points[i].id));
-          const e2 = edges.find(e => (e.a===points[j].id && e.b===points[k].id) || (e.a===points[k].id && e.b===points[j].id));
-          const e3 = edges.find(e => (e.a===points[k].id && e.b===points[i].id) || (e.a===points[i].id && e.b===points[k].id));
+          const p1 = points[i], p2 = points[j], p3 = points[k];
+          const e1 = edges.find(e => (e.a===p1.id && e.b===p2.id) || (e.a===p2.id && e.b===p1.id));
+          const e2 = edges.find(e => (e.a===p2.id && e.b===p3.id) || (e.a===p3.id && e.b===p2.id));
+          const e3 = edges.find(e => (e.a===p3.id && e.b===p1.id) || (e.a===p1.id && e.b===p3.id));
           if(e1 && e2 && e3){
-            triangles.push({ p1: points[i], p2: points[j], p3: points[k], edges: [e1, e2, e3] });
+            triangles.push({ p1, p2, p3, edges: [e1, e2, e3] });
           }
         }
       }
