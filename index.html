@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>സ്മാർട്ട് ചെയിൻ സർവേയർ CAD - Parallel Offset & Partition</title>
+<title>സ്മാർട്ട് ചെയിൻ സർവേയർ CAD - Color, Dashed &amp; Delete</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -83,7 +83,6 @@
   .legend span{display:inline-flex;align-items:center;gap:5px;}
   .swatch{width:18px;height:0;border-top:2.2px solid var(--outer);display:inline-block;}
   .swatch.dot{border-top:1.6px dashed var(--road);}
-  .swatch.lock{border-top:2.2px solid var(--lock-color);}
   
   canvas{
     display:block;width:100%;height:auto;background:var(--paper);
@@ -114,11 +113,11 @@
     display:flex;align-items:center;justify-content:center;z-index:100;
   }
   .modal-backdrop.hidden{display:none;}
-  .modal{background:#fff;border-radius:6px;padding:16px;width:330px;box-shadow:var(--shadow);}
+  .modal{background:#fff;border-radius:6px;padding:16px;width:340px;box-shadow:var(--shadow);}
   .modal h3{margin:0 0 10px;font-size:14px;}
-  .modal input{
+  .modal input, .modal select{
     width:100%;font-family:inherit;font-size:13px;
-    padding:7px 9px;border-radius:4px;border:1px solid var(--border);margin-bottom:10px;
+    padding:7px 9px;border-radius:4px;border:1px solid var(--border);margin-bottom:10px;background:#fff;
   }
   .modal label{font-size:12px;font-weight:600;color:var(--ink-soft);display:block;margin-bottom:3px;}
   .modal-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:10px;}
@@ -140,7 +139,7 @@
 <div class="app">
   <div class="official-header">
     <div class="header-top">
-      <h1>കേരള ലാൻഡ് ചെയിൻ സർവേ സ്കെച്ച് (Parallel Offset &amp; Lock)</h1>
+      <h1>കേരള ലാൻഡ് ചെയിൻ സർവേ സ്കെച്ച് (Color, Dash &amp; Delete)</h1>
       <span class="tag">PRO SUITE</span>
     </div>
     <div class="meta-grid">
@@ -157,7 +156,9 @@
     <div class="btn-group">
       <button id="modeDraw" class="active">✏️ വരയ്ക്കുക</button>
       <button id="modeParallel" class="primary">📏 പാരലൽ ഓഫ്സെറ്റ്</button>
-      <button id="modeLock" class="lock-btn">🔒 പോയിന്റ്/ത്രികോണം ലോക്ക്</button>
+      <button id="modeStyle" class="primary">🎨 ലൈൻ കളർ/ഡാഷ്</button>
+      <button id="modeDelete" class="danger">❌ ലൈൻ ഡിലീറ്റ്</button>
+      <button id="modeLock">🔒 പോയിന്റ് ലോക്ക്</button>
       <button id="modeValue">📐 നീളം മാറ്റുക</button>
       <button id="modePan">✋ മൂവ് (Pan)</button>
     </div>
@@ -176,11 +177,10 @@
   <div class="canvas-container">
     <div class="legend">
       <div class="legend-items">
-        <span><span class="swatch"></span> സാധാരണ വര</span>
-        <span><span class="swatch dot"></span> പാരലൽ ഓഫ്സെറ്റ് ലൈൻ</span>
-        <span><span class="swatch lock"></span> ലോക്ക് ചെയ്തവ</span>
+        <span><span class="swatch"></span> സോളിഡ് ലൈൻ</span>
+        <span><span class="swatch dot"></span> ഡോട്ടഡ്/ഡാഷ്ഡ് ലൈൻ</span>
       </div>
-      <span style="font-weight:600;color:var(--ink);">💡 "പാരലൽ ഓഫ്സെറ്റ്" ഉപയോഗിച്ച് ഏത് വരയ്ക്കും സമാന്തരമായി പുതിയ വര ചേർക്കാം</span>
+      <span style="font-weight:600;color:var(--ink);">💡 ടൂളുകൾ ഉപയോഗിച്ച് ലൈൻ കളർ മാറ്റുകയോ അനാവശ്യ ലൈനുകൾ ഡിലീറ്റ് ചെയ്യുകയോ ചെയ്യാം</span>
     </div>
     <canvas id="canvas" width="1200" height="600"></canvas>
     <div class="status-bar" id="statusBar">✏️ വരയ്ക്കാനായി പോയിന്റുകളിൽ ക്ലിക്ക് ചെയ്യുക.</div>
@@ -196,12 +196,14 @@
   </div>
 </div>
 
-<!-- Modal for Length / Offset Input -->
+<!-- Modal for Length / Offset / Style Settings -->
 <div class="modal-backdrop hidden" id="inputModal">
   <div class="modal">
     <h3 id="modalTitle">വിവരങ്ങൾ നൽകുക</h3>
-    <label id="modalLabel">വില (മീറ്ററിൽ):</label>
-    <input type="number" id="modalInput" step="0.01" min="0.01">
+    <div id="modalBodyContent">
+      <label id="modalLabel">വില:</label>
+      <input type="number" id="modalInput" step="0.01" min="0.01">
+    </div>
     <div class="modal-actions">
       <button id="cancelModalBtn">ഒഴിവാക്കുക</button>
       <button id="saveModalBtn" class="primary">ശരി</button>
@@ -230,10 +232,13 @@
 
   let selectedEdgeForParallel = null;
   let editingEdge = null;
+  let stylingEdge = null;
   let currentSnap = null;
 
   const modeDrawBtn = document.getElementById('modeDraw');
   const modeParallelBtn = document.getElementById('modeParallel');
+  const modeStyleBtn = document.getElementById('modeStyle');
+  const modeDeleteBtn = document.getElementById('modeDelete');
   const modeLockBtn = document.getElementById('modeLock');
   const modeValueBtn = document.getElementById('modeValue');
   const modePanBtn = document.getElementById('modePan');
@@ -314,7 +319,6 @@
       length: calculatedLen, 
       color: isParallel ? '#C0392B' : '#111A10', 
       style: isParallel ? 'dashed' : 'solid',
-      isParallel: isParallel,
       locked: false 
     };
     edges.push(e);
@@ -324,7 +328,7 @@
   function setMode(mode){
     currentMode = mode;
     activeStartPoint = null;
-    [modeDrawBtn, modeParallelBtn, modeLockBtn, modeValueBtn, modePanBtn].forEach(b=>b.classList.remove('active'));
+    [modeDrawBtn, modeParallelBtn, modeStyleBtn, modeDeleteBtn, modeLockBtn, modeValueBtn, modePanBtn].forEach(b=>b.classList.remove('active'));
 
     if(mode === 'draw'){
       modeDrawBtn.classList.add('active');
@@ -334,13 +338,21 @@
       modeParallelBtn.classList.add('active');
       statusBar.textContent = '📏 പാരലൽ ഓഫ്സെറ്റ്: സമാന്തരമായി വരക്കേണ്ട ഏതെങ്കിലും ഒരു വരയിൽ ക്ലിക്ക് ചെയ്യുക.';
       canvas.style.cursor = 'pointer';
+    } else if(mode === 'style'){
+      modeStyleBtn.classList.add('active');
+      statusBar.textContent = '🎨 കളറും ശൈലിയും മാറ്റേണ്ട ലൈനിൽ ക്ലിക്ക് ചെയ്യുക.';
+      canvas.style.cursor = 'pointer';
+    } else if(mode === 'delete'){
+      modeDeleteBtn.classList.add('active');
+      statusBar.textContent = '❌ ഡിലീറ്റ് ചെയ്യേണ്ട ലൈനിൽ ക്ലിക്ക് ചെയ്യുക.';
+      canvas.style.cursor = 'pointer';
     } else if(mode === 'lock'){
       modeLockBtn.classList.add('active');
-      statusBar.textContent = '🔒 ലോക്ക് മോഡ്: ലോക്ക് ചെയ്യേണ്ട പോയിന്റിലോ ലൈനിലോക ക്ലിക്ക് ചെയ്യുക.';
+      statusBar.textContent = '🔒 പോയിന്റ് ലോക്ക് മോഡ്.';
       canvas.style.cursor = 'pointer';
     } else if(mode === 'value'){
       modeValueBtn.classList.add('active');
-      statusBar.textContent = '📏 നീളം മാറ്റാൻ ഏത് വരയിലും ക്ലിക്ക് ചെയ്യുക.';
+      statusBar.textContent = '📐 നീളം മാറ്റാൻ ഏത് വരയിലും ക്ലിക്ക് ചെയ്യുക.';
       canvas.style.cursor = 'pointer';
     } else if(mode === 'pan'){
       modePanBtn.classList.add('active');
@@ -352,6 +364,8 @@
 
   modeDrawBtn.addEventListener('click', ()=>setMode('draw'));
   modeParallelBtn.addEventListener('click', ()=>setMode('parallel'));
+  modeStyleBtn.addEventListener('click', ()=>setMode('style'));
+  modeDeleteBtn.addEventListener('click', ()=>setMode('delete'));
   modeLockBtn.addEventListener('click', ()=>setMode('lock'));
   modeValueBtn.addEventListener('click', ()=>setMode('value'));
   modePanBtn.addEventListener('click', ()=>setMode('pan'));
@@ -371,14 +385,59 @@
     const targetX = currentSnap ? currentSnap.x : world.x;
     const targetY = currentSnap ? currentSnap.y : world.y;
 
+    if(currentMode === 'delete'){
+      for(let i=0; i<edges.length; i++){
+        const ed = edges[i];
+        const p1 = points.find(p=>p.id===ed.a), p2 = points.find(p=>p.id===ed.b);
+        if(p1 && p2 && distToSegment(world.x, world.y, p1.x, p1.y, p2.x, p2.y).dist < (12 / scale)){
+          saveSnapshot();
+          edges.splice(i, 1);
+          statusBar.textContent = '❌ ലൈൻ വിജയകരമായി ഡിലീറ്റ് ചെയ്തു.';
+          redraw();
+          return;
+        }
+      }
+      return;
+    }
+
+    if(currentMode === 'style'){
+      for(const ed of edges){
+        const p1 = points.find(p=>p.id===ed.a), p2 = points.find(p=>p.id===ed.b);
+        if(p1 && p2 && distToSegment(world.x, world.y, p1.x, p1.y, p2.x, p2.y).dist < (12 / scale)){
+          stylingEdge = ed;
+          document.getElementById('modalTitle').textContent = 'ലൈൻ കളറും ശൈലിയും (Color & Dash)';
+          document.getElementById('modalBodyContent').innerHTML = `
+            <label>ലൈൻ കളർ:</label>
+            <select id="lineColorSelect">
+              <option value="#111A10" ${ed.color==='#111A10'?'selected':''}>കറുപ്പ് (Standard)</option>
+              <option value="#C0392B" ${ed.color==='#C0392B'?'selected':''}>ചുവപ്പ് (Red/Road)</option>
+              <option value="#276E2C" ${ed.color==='#276E2C'?'selected':''}>പച്ച (Green)</option>
+              <option value="#2980B9" ${ed.color==='#2980B9'?'selected':''}>നീല (Blue)</option>
+              <option value="#D35400" ${ed.color==='#D35400'?'selected':''}>ഓറഞ്ച് (Orange)</option>
+            </select>
+            <label style="margin-top:10px;">ലൈൻ ശൈലി (Style):</label>
+            <select id="lineStyleSelect">
+              <option value="solid" ${ed.style==='solid'?'selected':''}>സോളിഡ് ലൈൻ (Solid)</option>
+              <option value="dashed" ${ed.style==='dashed'?'selected':''}>ഡോട്ടഡ് / ഡാഷ്ഡ് (Dashed)</option>
+            </select>
+          `;
+          document.getElementById('inputModal').classList.remove('hidden');
+          return;
+        }
+      }
+      return;
+    }
+
     if(currentMode === 'parallel'){
       for(const ed of edges){
         const p1 = points.find(p=>p.id===ed.a), p2 = points.find(p=>p.id===ed.b);
         if(p1 && p2 && distToSegment(world.x, world.y, p1.x, p1.y, p2.x, p2.y).dist < (12 / scale)){
           selectedEdgeForParallel = ed;
           document.getElementById('modalTitle').textContent = 'പാരലൽ ലൈൻ അകലം (Offset Distance)';
-          document.getElementById('modalLabel').textContent = 'അകലം നൽകുക (മീറ്ററിൽ):';
-          document.getElementById('modalInput').value = '5';
+          document.getElementById('modalBodyContent').innerHTML = `
+            <label>അകലം നൽകുക (മീറ്ററിൽ):</label>
+            <input type="number" id="modalInput" step="0.01" min="0.01" value="5">
+          `;
           document.getElementById('inputModal').classList.remove('hidden');
           return;
         }
@@ -406,8 +465,10 @@
           if(ed.locked){ alert('⚠️ ഈ വശം ലോക്ക് ചെയ്തിരിക്കുന്നു!'); return; }
           editingEdge = ed;
           document.getElementById('modalTitle').textContent = `വരയുടെ നീളം മാറ്റുക`;
-          document.getElementById('modalLabel').textContent = `പുതിയ നീളം മീറ്ററിൽ:`;
-          document.getElementById('modalInput').value = ed.length || '';
+          document.getElementById('modalBodyContent').innerHTML = `
+            <label>പുതിയ നീളം മീറ്ററിൽ:</label>
+            <input type="number" id="modalInput" step="0.01" min="0.01" value="${ed.length || ''}">
+          `;
           document.getElementById('inputModal').classList.remove('hidden');
           return;
         }
@@ -438,23 +499,24 @@
   });
 
   document.getElementById('saveModalBtn').addEventListener('click', ()=>{
-    const val = parseFloat(document.getElementById('modalInput').value);
-    if(isNaN(val) || val <= 0){ alert('കൃത്യമായ അളവ് നൽകുക.'); return; }
-
-    if(currentMode === 'parallel' && selectedEdgeForParallel){
+    if(currentMode === 'style' && stylingEdge){
+      saveSnapshot();
+      stylingEdge.color = document.getElementById('lineColorSelect').value;
+      stylingEdge.style = document.getElementById('lineStyleSelect').value;
+      stylingEdge = null;
+    } else if(currentMode === 'parallel' && selectedEdgeForParallel){
+      const val = parseFloat(document.getElementById('modalInput').value);
+      if(isNaN(val) || val <= 0){ alert('കൃത്യമായ അളവ് നൽകുക.'); return; }
       saveSnapshot();
       const ed = selectedEdgeForParallel;
       const p1 = points.find(p=>p.id===ed.a), p2 = points.find(p=>p.id===ed.b);
-      
       const dx = p2.x - p1.x;
       const dy = p2.y - p1.y;
       const len = Math.hypot(dx, dy);
       if(len > 0){
-        // Perpendicular vector for offset
         const nx = -dy / len;
         const ny = dx / len;
         const offsetPx = val * SCALE;
-
         const np1 = { id: nextPtId++, x: p1.x + nx * offsetPx, y: p1.y + ny * offsetPx, locked: false };
         const np2 = { id: nextPtId++, x: p2.x + nx * offsetPx, y: p2.y + ny * offsetPx, locked: false };
         points.push(np1, np2);
@@ -462,12 +524,14 @@
       }
       selectedEdgeForParallel = null;
     } else if(editingEdge){
+      const val = parseFloat(document.getElementById('modalInput').value);
+      if(isNaN(val) || val <= 0){ alert('കൃത്യമായ അളവ് നൽകുക.'); return; }
       saveSnapshot();
       editingEdge.length = val;
+      editingEdge = null;
     }
 
     document.getElementById('inputModal').classList.add('hidden');
-    editingEdge = null;
     redraw();
   });
 
@@ -475,6 +539,7 @@
     document.getElementById('inputModal').classList.add('hidden');
     editingEdge = null;
     selectedEdgeForParallel = null;
+    stylingEdge = null;
   });
 
   canvas.addEventListener('mousemove', (e)=>{
@@ -541,7 +606,7 @@
       ctx.save();
       ctx.translate(mx, my);
       ctx.font = `bold ${Math.max(9, Math.min(12, 11/scale))}px 'JetBrains Mono', monospace`;
-      ctx.fillStyle = e.isParallel ? '#C0392B' : '#184A1C';
+      ctx.fillStyle = e.color || '#184A1C';
       ctx.textAlign = 'center';
       ctx.fillText(text, 0, -5 / scale);
       ctx.restore();
@@ -572,12 +637,12 @@
     for(let i=0; i<points.length; i++){
       for(let j=i+1; j<points.length; j++){
         for(let k=j+1; k<points.length; k++){
-          const p1 = points[i], p2 = points[j], p3 = points[k];
-          const e1 = edges.find(e => (e.a===p1.id && e.b===p2.id) || (e.a===p2.id && e.b===p1.id));
-          const e2 = edges.find(e => (e.a===p2.id && e.b===p3.id) || (e.a===p3.id && e.b===p2.id));
-          const e3 = edges.find(e => (e.a===p3.id && e.b===p1.id) || (e.a===p1.id && e.b===p3.id));
+          const p1 = points[i], p2 = points.find(p=>p.id===points[j].id), p3 = points[k];
+          const e1 = edges.find(e => (e.a===points[i].id && e.b===points[j].id) || (e.a===points[j].id && e.b===points[i].id));
+          const e2 = edges.find(e => (e.a===points[j].id && e.b===points[k].id) || (e.a===points[k].id && e.b===points[j].id));
+          const e3 = edges.find(e => (e.a===points[k].id && e.b===points[i].id) || (e.a===points[i].id && e.b===points[k].id));
           if(e1 && e2 && e3){
-            triangles.push({ p1, p2, p3, edges: [e1, e2, e3] });
+            triangles.push({ p1: points[i], p2: points[j], p3: points[k], edges: [e1, e2, e3] });
           }
         }
       }
