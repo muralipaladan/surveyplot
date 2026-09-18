@@ -2,20 +2,10 @@
 <html lang="ml">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>സ്മാർട്ട് ചെയിൻ സർവേയർ CAD</title>
-<meta name="theme-color" content="#1B261A">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SurveyCAD">
-
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%231B261A'/%3E%3Cpolygon points='110,380 90,160 360,90 430,340' fill='%23276E2C' fill-opacity='0.25' stroke='%23C59B27' stroke-width='16' stroke-linejoin='round'/%3E%3Cline x1='90' y1='160' x2='430' y2='340' stroke='%23FFFFFF' stroke-width='10' stroke-dasharray='16 12'/%3E%3Cline x1='260' y1='250' x2='360' y2='90' stroke='%2300B4D8' stroke-width='12'/%3E%3Ccircle cx='110' cy='380' r='18' fill='%23FFFFFF' stroke='%23C59B27' stroke-width='6'/%3E%3Ccircle cx='90' cy='160' r='18' fill='%23FFFFFF' stroke='%23C59B27' stroke-width='6'/%3E%3Ccircle cx='360' cy='90' r='18' fill='%23FFFFFF' stroke='%23C59B27' stroke-width='6'/%3E%3Ccircle cx='430' cy='340' r='18' fill='%23FFFFFF' stroke='%23C59B27' stroke-width='6'/%3E%3Ccircle cx='260' cy='250' r='14' fill='%2300B4D8' stroke='%23FFFFFF' stroke-width='4'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%231B261A'/%3E%3Cpolygon points='110,380 90,160 360,90 430,340' fill='%23276E2C' fill-opacity='0.25' stroke='%23C59B27' stroke-width='16' stroke-linejoin='round'/%3E%3Cline x1='90' y1='160' x2='430' y2='340' stroke='%23FFFFFF' stroke-width='10' stroke-dasharray='16 12'/%3E%3Cline x1='260' y1='250' x2='360' y2='90' stroke='%2300B4D8' stroke-width='12'/%3E%3Ccircle cx='110' cy='380' r='18' fill='%23FFFFFF' stroke='%23C59B27' stroke-width='6'/%3E%3Ccircle cx='90' cy='160' r='18' fill='%23FFFFFF' stroke='%23C59B27' stroke-width='6'/%3E%3Ccircle cx='360' cy='90' r='18' fill='%23FFFFFF' stroke='%23C59B27' stroke-width='6'/%3E%3Ccircle cx='430' cy='340' r='18' fill='%23FFFFFF' stroke='%23C59B27' stroke-width='6'/%3E%3Ccircle cx='260' cy='250' r='14' fill='%2300B4D8' stroke='%23FFFFFF' stroke-width='4'/%3E%3C/svg%3E">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>സ്മാർട്ട് ചെയിൻ സർവേയർ CAD - Parallel Offset & Partition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-
 <style>
   :root{
     --bg:#F2EFE9;
@@ -28,1549 +18,544 @@
     --road:#C0392B;
     --accent:#276E2C;
     --accent-dark:#184A1C;
-    --part-color:#0066CC;
     --brass:#C59B27;
     --danger:#C0392B;
+    --lock-color:#D35400;
     --card:#FFFFFF;
     --border:#CDC1A7;
-    --shadow:0 3px 10px rgba(0,0,0,0.05);
+    --shadow:0 4px 12px rgba(0,0,0,0.06);
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  *{box-sizing:border-box;}
   body{
     margin:0;
     background:var(--bg);
     font-family:'Noto Sans Malayalam', sans-serif;
     color:var(--ink);
-    padding:6px 6px 20px;
-    overscroll-behavior-y:contain;
+    padding:16px 12px;
   }
-  .app{max-width:1180px;margin:0 auto;position:relative;}
+  .app{max-width:1220px;margin:0 auto;}
   
-  header{
-    display:flex;justify-content:space-between;align-items:center;
-    border-bottom:1.5px solid var(--ink);padding-bottom:4px;margin-bottom:6px;
+  .official-header{
+    background:var(--card);border:1.5px solid var(--ink);border-radius:6px;
+    padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow);
   }
-  h1{margin:0;font-size:16px;font-weight:700;color:var(--ink);}
-  .header-actions{display:flex;align-items:center;gap:6px;}
-  .tag{
-    background:var(--accent);color:#fff;font-size:10px;font-weight:700;
-    padding:2px 6px;border-radius:4px;letter-spacing:0.5px;
+  .header-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:10px;}
+  .header-top h1{margin:0;font-size:20px;font-weight:700;}
+  .tag{background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;}
+  .meta-grid{
+    display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:8px 14px;font-size:12.5px;
   }
-  .install-btn{
-    background:var(--ink);color:#fff;font-size:10.5px;font-weight:700;
-    padding:3px 7px;border-radius:4px;border:none;cursor:pointer;display:none;
-  }
-
-  .tabs-nav{
-    display:flex;gap:4px;background:#E7E2D4;padding:3px;border-radius:6px;margin-bottom:6px;
-    overflow-x:auto;white-space:nowrap;
-  }
-  .tab-btn{
-    flex:1;text-align:center;padding:5px 8px;font-size:11.5px;font-weight:700;
-    background:transparent;border:none;border-radius:4px;color:var(--ink-soft);cursor:pointer;
-  }
-  .tab-btn.active-tab{
-    background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,0.08);
+  .meta-item label{color:var(--ink-soft);font-weight:600;display:block;margin-bottom:2px;}
+  .meta-item input{
+    width:100%;padding:4px 7px;font-family:inherit;font-size:12.5px;
+    border:1px solid var(--border);border-radius:4px;background:#FAFAFA;
   }
 
-  .tab-panel{
-    display:none;align-items:center;gap:4px;background:var(--card);
-    border:1px solid var(--border);border-radius:6px;padding:5px 8px;margin-bottom:6px;
-    overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow);
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+    background:var(--card);border:1px solid var(--border);border-radius:6px;
+    padding:8px 10px;margin-bottom:10px;box-shadow:var(--shadow);
   }
-  .tab-panel.active-panel{display:flex;}
-
+  .btn-group{display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
+  .divider{width:1px;height:24px;background:var(--border);margin:0 4px;}
   button, select{
-    font-family:inherit;font-size:11px;font-weight:600;
-    padding:5px 8px;border-radius:4px;border:1px solid var(--border);
+    font-family:inherit;font-size:12px;font-weight:600;
+    padding:6px 11px;border-radius:4px;border:1px solid var(--border);
     background:#fff;color:var(--ink);cursor:pointer;transition:all .15s ease;
-    flex-shrink:0;
   }
   button:hover, select:hover{border-color:var(--accent);color:var(--accent-dark);}
   button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
-  button.active-part{background:var(--part-color);border-color:var(--part-color);color:#fff;}
   button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
   button.primary:hover{background:var(--accent-dark);}
   button.danger{color:var(--danger);border-color:var(--danger);}
   button.danger:hover{background:var(--danger);color:#fff;}
-  button.lock-active{background:#444;border-color:#222;color:#fff;}
+  button.lock-btn{background:var(--lock-color);color:#fff;border-color:var(--lock-color);}
   
-  .scale-label{
-    font-family:'JetBrains Mono', monospace;font-size:11px;font-weight:700;
-    padding:2px 4px;color:var(--accent-dark);
+  .canvas-container{
+    position:relative;background:var(--card);border:1px solid var(--border);
+    border-radius:6px;padding:8px;box-shadow:var(--shadow);margin-bottom:12px;
   }
-
-  .btn-group{
-    display:inline-flex;align-items:center;background:#EFECE2;
-    border:1px solid var(--border);border-radius:4px;padding:1px;gap:2px;
-  }
-  .btn-group button{border:none;padding:4px 7px;background:transparent;}
-  .btn-group button:hover{background:#fff;}
-
-  .a4-sheet-container{
-    background:var(--card);border:1px solid var(--border);border-radius:8px;
-    padding:6px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;
-  }
-
-  .canvas-box{
-    position:relative;width:100%;height:min(60vh, 520px);
-    background:var(--paper);border-radius:6px;border:1px solid var(--grid);
-    overflow:hidden;touch-action:none;
-  }
-
   .legend{
-    display:flex;gap:10px;font-size:10.5px;color:var(--ink-soft);padding:2px 2px 4px;flex-wrap:wrap;
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:11.5px;color:var(--ink-soft);padding:0 4px 6px;flex-wrap:wrap;gap:8px;
   }
-  .legend span{display:inline-flex;align-items:center;gap:4px;}
-  .swatch{width:14px;height:0;border-top:2.4px solid var(--outer);display:inline-block;}
-  .swatch.part{border-top:2.4px solid var(--part-color);}
-  .swatch.offset{border-top:1.8px dashed var(--road);}
-  .swatch.dot{border-top:1.8px dashed var(--inner);}
+  .legend-items{display:flex;gap:14px;flex-wrap:wrap;}
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .swatch{width:18px;height:0;border-top:2.2px solid var(--outer);display:inline-block;}
+  .swatch.dot{border-top:1.6px dashed var(--road);}
+  .swatch.lock{border-top:2.2px solid var(--lock-color);}
   
-  canvas{display:block;width:100%;height:100%;background:var(--paper);cursor:crosshair;touch-action:none;}
-  .status-bar{font-size:11px;color:var(--brass);margin-top:2px;padding:1px 2px;font-weight:600;}
+  canvas{
+    display:block;width:100%;height:auto;background:var(--paper);
+    border-radius:4px;border:1px solid var(--grid);cursor:crosshair;touch-action:none;
+  }
+  .status-bar{
+    font-size:12px;color:var(--brass);margin-top:5px;padding:2px 4px;font-weight:600;
+  }
 
-  .bottom-section{
-    display:grid;grid-template-columns: 1.6fr 1fr;gap:6px;align-items:stretch;margin-top:4px;
+  .sheet-wrapper{
+    background:var(--card);border:1px solid var(--border);border-radius:6px;
+    padding:14px;box-shadow:var(--shadow);
   }
-  @media(max-width:768px){
-    .bottom-section{grid-template-columns:1fr;}
-  }
-  .sheet-wrapper{background:#FAFAF7;border:1px solid var(--border);border-radius:6px;padding:6px;}
   .table-header-block{
     display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--ink);
-    padding-bottom:2px;margin-bottom:3px;
+    padding-bottom:6px;margin-bottom:8px;
   }
-  .table-header-block h2{margin:0;font-size:12px;color:var(--ink);}
-  .table-header-block .survey-date{font-size:10px;color:var(--ink-soft);font-family:'JetBrains Mono',monospace;}
-
-  table{width:100%;border-collapse:collapse;font-size:10px;text-align:left;}
-  th, td{padding:3px 4px;border-bottom:1px solid var(--border);}
-  th{background:#EFECE2;font-weight:600;color:var(--ink);border-top:1px solid var(--border);}
-  td.mono{font-family:'JetBrains Mono', monospace;font-weight:600;}
-  .total-row{background:#EEF4EC;font-weight:700;font-size:10.5px;color:var(--accent-dark);}
+  .table-header-block h2{margin:0;font-size:14.5px;color:var(--ink);}
   
-  .note-box{
-    border:1px dashed var(--border);border-radius:6px;padding:6px;background:#fff;
-    font-size:10px;line-height:1.4;color:var(--ink-soft);display:flex;flex-direction:column;justify-content:space-between;
-  }
-  .sign-space{margin-top:10px;display:flex;justify-content:space-between;font-weight:600;color:var(--ink);}
-
-  .screen-footer-credits{
-    display:flex;justify-content:flex-end;align-items:center;
-    font-family:'JetBrains Mono', monospace;font-size:10px;font-weight:600;
-    color:var(--ink-soft);margin-top:6px;padding:3px 6px;
-    background:rgba(255,255,255,0.7);border:1px solid var(--border);border-radius:4px;
-  }
-  .screen-footer-credits span{color:var(--accent-dark);font-weight:700;}
+  table{width:100%;border-collapse:collapse;font-size:12px;text-align:left;}
+  th, td{padding:7px 9px;border-bottom:1px solid var(--border);}
+  th{background:#F7F5EE;font-weight:600;color:var(--ink);border-top:1px solid var(--border);}
+  td.mono{font-family:'JetBrains Mono', monospace;font-weight:600;}
+  .total-row{background:#EEF4EC;font-weight:700;font-size:13px;color:var(--accent-dark);}
 
   .modal-backdrop{
     position:fixed;inset:0;background:rgba(0,0,0,0.45);
-    display:flex;align-items:center;justify-content:center;z-index:100;padding:10px;
+    display:flex;align-items:center;justify-content:center;z-index:100;
   }
   .modal-backdrop.hidden{display:none;}
-  .modal{background:#fff;border-radius:8px;padding:14px;width:100%;max-width:310px;box-shadow:var(--shadow);}
-  .modal h3{margin:0 0 6px;font-size:13.5px;}
-  .modal label{display:block;font-size:11px;color:var(--ink-soft);margin-bottom:2px;font-weight:600;}
-  .modal input, .modal select{
-    width:100%;font-family:'JetBrains Mono', monospace;font-size:13px;
-    padding:6px 8px;border-radius:4px;border:1px solid var(--border);margin-bottom:8px;
+  .modal{background:#fff;border-radius:6px;padding:16px;width:330px;box-shadow:var(--shadow);}
+  .modal h3{margin:0 0 10px;font-size:14px;}
+  .modal input{
+    width:100%;font-family:inherit;font-size:13px;
+    padding:7px 9px;border-radius:4px;border:1px solid var(--border);margin-bottom:10px;
   }
-  .modal-actions{display:flex;justify-content:flex-end;gap:5px;}
+  .modal label{font-size:12px;font-weight:600;color:var(--ink-soft);display:block;margin-bottom:3px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:10px;}
 
-  /* ------------------- ACCURATE SINGLE-PAGE A4 PRINT CSS ------------------- */
   @media print{
-    html, body{
-      width:100% !important;height:100% !important;
-      margin:0 !important;padding:0 !important;background:#fff !important;
-      overflow:hidden !important;
-    }
-    .tabs-nav, .tab-panel, .modal-backdrop, .status-bar, .tag, .install-btn, button, select, .screen-footer-credits, .fullscreen-toggle-btn{
-      display:none !important;
-    }
-    .app{
-      max-width:100% !important;width:100% !important;height:100% !important;margin:0 !important;padding:0 !important;
-    }
-    .a4-sheet-container{
-      border:1px solid #333 !important;box-shadow:none !important;
-      padding:3mm 4mm !important;margin:0 !important;border-radius:0 !important;
-      width:100% !important;height:98vh !important;max-height:98vh !important;
-      display:flex !important;flex-direction:column !important;justify-content:space-between !important;
-      page-break-inside:avoid !important;page-break-after:avoid !important;
-    }
-    .legend{ padding:0 0 1.5mm !important; font-size:8.5pt !important; }
-    .canvas-box{
-      border:1px solid #444 !important;border-radius:0 !important;
-      flex:1 1 auto !important;height:auto !important;max-height:145mm !important;min-height:0 !important;
-      overflow:hidden !important;display:flex !important;align-items:center !important;justify-content:center !important;
-    }
-    canvas{
-      width:100% !important;height:100% !important;max-height:145mm !important;object-fit:contain !important;
-    }
-    .bottom-section{
-      display:grid !important;grid-template-columns:1.65fr 1fr !important;gap:3mm !important;
-      margin-top:auto !important;padding-top:2mm !important;page-break-inside:avoid !important;
-    }
-    .sheet-wrapper{background:#fff !important;border:1px solid #444 !important;padding:2.5mm !important;border-radius:0 !important;}
-    .note-box{border:1px solid #444 !important;border-radius:0 !important;padding:2.5mm !important;font-size:8pt !important;}
-    .table-header-block h2{font-size:10.5pt !important;}
-    table{font-size:7.5pt !important;}
-    th, td{padding:1.5px 3px !important;}
+    @page { size: auto; margin: 6mm; }
+    body{background:#fff;padding:0;}
+    .toolbar, .modal-backdrop, .status-bar, .tag, button, select{display:none !important;}
+    .official-header, .canvas-container, .sheet-wrapper{box-shadow:none;border:1px solid #777;padding:6px;margin-bottom:8px;}
+    .meta-item input{border:none;background:transparent;padding:0;font-weight:600;}
+    canvas{border:none;max-height:430px;}
+    table{font-size:11px;}
+    th, td{padding:5px 7px;}
   }
-
-  .canvas-box{ position:relative; }
-  .fullscreen-toggle-btn{
-    position:absolute; top:8px; right:8px; z-index:5;
-    width:38px; height:38px; border-radius:50%;
-    background:rgba(255,255,255,0.92); border:1px solid var(--border);
-    display:flex; align-items:center; justify-content:center;
-    font-size:17px; box-shadow:var(--shadow); cursor:pointer; padding:0;
-  }
-  .landscape-hint{display:none; text-align:center; font-size:11px; color:var(--brass); margin-top:4px; font-weight:600;}
-
-  body.app-fullscreen{ overflow:hidden; }
-  body.app-fullscreen .app{
-    position:fixed; inset:0; z-index:300; max-width:none; margin:0;
-    background:var(--bg); display:flex; flex-direction:column; padding:6px;
-  }
-  body.app-fullscreen header,
-  body.app-fullscreen .bottom-section,
-  body.app-fullscreen .screen-footer-credits,
-  body.app-fullscreen .legend{ display:none !important; }
-  body.app-fullscreen .a4-sheet-container{ flex:1; min-height:0; padding:4px; }
-  body.app-fullscreen .canvas-box{ flex:1; min-height:0; height:auto; }
-  body.app-fullscreen canvas{ width:100% !important; height:100% !important; }
 </style>
 </head>
 <body>
 
-<div class="app" id="printArea">
-  <header>
-    <h1>ചെയിൻ സർവേ CAD</h1>
-    <div class="header-actions">
-      <button id="installAppBtn" class="install-btn">📲 ഇൻസ്റ്റാൾ</button>
-      <span class="tag">CAD PRO</span>
+<div class="app">
+  <div class="official-header">
+    <div class="header-top">
+      <h1>കേരള ലാൻഡ് ചെയിൻ സർവേ സ്കെച്ച് (Parallel Offset &amp; Lock)</h1>
+      <span class="tag">PRO SUITE</span>
     </div>
-  </header>
-
-  <div class="tabs-nav">
-    <button class="tab-btn active-tab" data-tab="tabDraw">✏️ വരയ്ക്കൽ (Draw)</button>
-    <button class="tab-btn" data-tab="tabEdit">🛠️ എഡിറ്റ് &amp; വ്യൂ (Edit)</button>
-    <button class="tab-btn" data-tab="tabPartition">✂️ പാർട്ടീഷൻ (Part)</button>
-    <button class="tab-btn" data-tab="tabReport">📊 റിപ്പോർട്ട് (Report)</button>
-  </div>
-
-  <div class="tab-panel active-panel" id="tabDraw">
-    <button id="modeDraw" class="active">✏️ പ്ലോട്ട്</button>
-    <button id="modeRect">⬛ ചതുരം</button>
-    <button id="modeOffset">⟂ ഓഫ്‌സെറ്റ് (90°)</button>
-    <button id="undoBtn">↩ Undo</button>
-    <button id="clearBtn" class="danger">🗑 ക്ലിയർ</button>
-    <button id="orientToggleBtn" title="ഷീറ്റ് ഓറിയന്റേഷൻ">📑 A4 Landscape</button>
-  </div>
-
-  <div class="tab-panel" id="tabEdit">
-    <button id="modeValue">📏 അളവ് മാറ്റുക</button>
-    <button id="modeColor">🎨 കളർ</button>
-    <button id="modeDelete" class="danger">❌ ഒഴിവാക്കുക</button>
-    <button id="modeMoveAll">✋ മൂവ് ഓൾ</button>
-    
-    <div class="btn-group" title="പ്ലോട്ടിന്റെ സൈസ് സ്കെയിൽ മാറ്റുക">
-      <button id="scaleMinusBtn" title="സ്കെയിൽ കുറയ്ക്കുക">📐 −</button>
-      <span class="scale-label" id="plotScaleLabel">1:200</span>
-      <button id="scalePlusBtn" title="സ്കെയിൽ കൂട്ടുക">📐 +</button>
-    </div>
-
-    <button id="zoomOutBtn">🔍 -</button>
-    <span class="scale-label" id="scaleLabel">100%</span>
-    <button id="zoomInBtn">🔍 +</button>
-    <button id="zoomResetBtn">Reset</button>
-  </div>
-
-  <div class="tab-panel" id="tabPartition">
-    <button id="lockMainBtn">🔓 മെയിൻ ലോക്ക്</button>
-    <button id="modePartition">✂️ പാർട്ട് വരയ്ക്കുക</button>
-    <button id="modeMovePart">📦 മൂവ് പാർട്ട്</button>
-  </div>
-
-  <div class="tab-panel" id="tabReport">
-    <button id="calcBtn" class="primary">📐 വിസ്തീർണ്ണം</button>
-    <select id="pdfOrientation">
-      <option value="landscape" selected>📑 A4 Landscape</option>
-      <option value="portrait">📄 A4 Portrait</option>
-    </select>
-    <button id="printBtn" class="primary">🖨️ PDF / Print</button>
-  </div>
-
-  <div class="a4-sheet-container">
-    <div>
-      <div class="legend">
-        <span><span class="swatch"></span> അതിർത്തി</span>
-        <span><span class="swatch part"></span> പാർട്ടീഷൻ</span>
-        <span><span class="swatch offset"></span> ഓഫ്‌സെറ്റ്</span>
-        <span><span class="swatch dot"></span> ചെയിൻ ലൈൻ</span>
-      </div>
-      <div class="canvas-box">
-        <canvas id="canvas"></canvas>
-        <button id="fullscreenToggleBtn" class="fullscreen-toggle-btn" title="വലുതാക്കുക">⤢</button>
-      </div>
-      <div class="status-bar" id="statusBar">✏️ സ്ക്രീനിൽ ടച്ച് ചെയ്തു വരയ്ക്കുക. Snap ഓൺ ആണ്.</div>
-      <div class="landscape-hint" id="landscapeHint">📱 കൂടുതൽ ഇടത്തിന് ഫോൺ ലാൻഡ്സ്കേപ്പ് ആക്കൂ</div>
-    </div>
-
-    <!-- Print / Screen Page Bottom Area Statement Section -->
-    <div class="bottom-section">
-      <div class="sheet-wrapper">
-        <div class="table-header-block">
-          <h2>വിസ്തീർണ്ണ പട്ടിക (Area Statement)</h2>
-          <div class="survey-date" id="surveyDateLabel">DATE: ---</div>
-        </div>
-        <div id="tableContainer">
-          <p style="color:var(--ink-soft);font-size:10px;margin:2px 0;">സ്കെച്ച് പൂർത്തിയാക്കി "വിസ്തീർണ്ണം" ക്ലിക്ക് ചെയ്യുക.</p>
-        </div>
-      </div>
-
-      <div class="note-box">
-        <div>
-          <b>പ്ലോട്ട് വിവരണം &amp; സർട്ടിഫിക്കറ്റ്:</b><br>
-          ഈ പ്ലോട്ടിലെ അതിർത്തികളും സബ് ഡിവിഷനുകളും കൃത്യമായ ചെയിൻ സർവേ രീതിയിൽ തയ്യാറാക്കിയതാണ്.
-        </div>
-        <div class="sign-space">
-          <span>തയ്യാറാക്കിയത്: സർവേയർ</span>
-          <span>ഉടമസ്ഥന്റെ ഒപ്പ്</span>
-        </div>
-      </div>
+    <div class="meta-grid">
+      <div class="meta-item"><label>പ്രേഷകൻ:</label><input type="text" value="സർവേയർ"></div>
+      <div class="meta-item"><label>സ്വീകർത്താവ്:</label><input type="text" value="തഹസിൽദാർ"></div>
+      <div class="meta-item"><label>താലൂക്ക്:</label><input type="text" value="ഏറനാട്"></div>
+      <div class="meta-item"><label>വില്ലേജ്:</label><input type="text" value="പാണ്ടിക്കാട്"></div>
+      <div class="meta-item"><label>സർവേ നമ്പർ:</label><input type="text" placeholder="ഉദാ: 124/2B"></div>
+      <div class="meta-item"><label>തീയതി:</label><input type="text" id="surveyDate" readonly></div>
     </div>
   </div>
 
-  <div class="screen-footer-credits">
-    <span>Muraleedharan P</span>,&nbsp;Ph: 9400849115
+  <div class="toolbar">
+    <div class="btn-group">
+      <button id="modeDraw" class="active">✏️ വരയ്ക്കുക</button>
+      <button id="modeParallel" class="primary">📏 പാരലൽ ഓഫ്സെറ്റ്</button>
+      <button id="modeLock" class="lock-btn">🔒 പോയിന്റ്/ത്രികോണം ലോക്ക്</button>
+      <button id="modeValue">📐 നീളം മാറ്റുക</button>
+      <button id="modePan">✋ മൂവ് (Pan)</button>
+    </div>
+    <div class="divider"></div>
+    <div class="btn-group">
+      <button id="undoBtn">↩ Undo</button>
+      <button id="clearBtn" class="danger">🗑 ക്ലിയർ</button>
+    </div>
+    <div style="flex:1;"></div>
+    <div class="btn-group">
+      <button id="calcBtn" class="primary">📐 വിസ്തീർണ്ണം</button>
+      <button id="printBtn" class="primary">🖨️ PDF / Print</button>
+    </div>
+  </div>
+
+  <div class="canvas-container">
+    <div class="legend">
+      <div class="legend-items">
+        <span><span class="swatch"></span> സാധാരണ വര</span>
+        <span><span class="swatch dot"></span> പാരലൽ ഓഫ്സെറ്റ് ലൈൻ</span>
+        <span><span class="swatch lock"></span> ലോക്ക് ചെയ്തവ</span>
+      </div>
+      <span style="font-weight:600;color:var(--ink);">💡 "പാരലൽ ഓഫ്സെറ്റ്" ഉപയോഗിച്ച് ഏത് വരയ്ക്കും സമാന്തരമായി പുതിയ വര ചേർക്കാം</span>
+    </div>
+    <canvas id="canvas" width="1200" height="600"></canvas>
+    <div class="status-bar" id="statusBar">✏️ വരയ്ക്കാനായി പോയിന്റുകളിൽ ക്ലിക്ക് ചെയ്യുക.</div>
+  </div>
+
+  <div class="sheet-wrapper">
+    <div class="table-header-block">
+      <h2>ഫീൽഡ് ബുക്ക് വിസ്തീർണ്ണ പട്ടിക (Field Book Calculation)</h2>
+    </div>
+    <div id="tableContainer">
+      <p style="color:var(--ink-soft);font-size:12px;margin:2px 0;">സ്കെച്ച് പൂർത്തിയാക്കി "വിസ്തീർണ്ണം" ക്ലിക്ക് ചെയ്യുക.</p>
+    </div>
   </div>
 </div>
 
-<div class="modal-backdrop hidden" id="lengthModal">
+<!-- Modal for Length / Offset Input -->
+<div class="modal-backdrop hidden" id="inputModal">
   <div class="modal">
-    <h3 id="modalTitle">വരയുടെ അളവ് നൽകുക</h3>
-    <label for="lengthInput">പുതിയ അളവ് (മീറ്ററിൽ):</label>
-    <input type="number" id="lengthInput" step="0.01" min="0.01" inputmode="decimal" placeholder="ഉദാ: 15.50">
-    
-    <label for="lockPointSelect">സ്ഥിരമായി ലോക്ക് ചെയ്യേണ്ട പോയിന്റ്:</label>
-    <select id="lockPointSelect"></select>
-    
+    <h3 id="modalTitle">വിവരങ്ങൾ നൽകുക</h3>
+    <label id="modalLabel">വില (മീറ്ററിൽ):</label>
+    <input type="number" id="modalInput" step="0.01" min="0.01">
     <div class="modal-actions">
       <button id="cancelModalBtn">ഒഴിവാക്കുക</button>
-      <button id="saveModalBtn" class="primary">അളവ് മാറ്റുക</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop hidden" id="offsetModal">
-  <div class="modal">
-    <h3>⟂ ക്രോസ് ഓഫ്‌സെറ്റ് നൽകുക (90°)</h3>
-    <p id="offsetLineInfo" style="font-size:11px;color:var(--accent-dark);margin:0 0 6px;font-weight:600;"></p>
-    
-    <label for="chainageInput">തുടക്കത്തിൽ നിന്നുള്ള ചെയിനേജ് (m):</label>
-    <input type="number" id="chainageInput" step="0.01" min="0" inputmode="decimal" placeholder="ഉദാ: 12.5">
-
-    <label for="offsetLenInput">ഓഫ്‌സെറ്റ് നീളം (m):</label>
-    <input type="number" id="offsetLenInput" step="0.01" min="0.01" inputmode="decimal" placeholder="ഉദാ: 4.8">
-
-    <label for="offsetSideSelect">ഓഫ്‌സെറ്റ് വശം:</label>
-    <select id="offsetSideSelect">
-      <option value="left">ഇടതുവശത്തേക്ക് (Left 90°)</option>
-      <option value="right">വലതുവശത്തേക്ക് (Right 90°)</option>
-    </select>
-
-    <label for="offsetAreaModeSelect">വിസ്തീർണ്ണത്തിൽ സ്വാധീനം:</label>
-    <select id="offsetAreaModeSelect">
-      <option value="none">ഫീച്ചർ മാത്രം (Area മാറില്ല)</option>
-      <option value="subtract">അകത്തേക്ക് കയറ്റം — Area കുറയ്ക്കുക (−)</option>
-      <option value="add">പുറത്തേക്ക് തള്ളൽ — Area കൂട്ടുക (+)</option>
-    </select>
-
-    <div class="modal-actions">
-      <button id="cancelOffsetBtn">ക്യാൻസൽ</button>
-      <button id="saveOffsetBtn" class="primary">വരയ്ക്കുക</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop hidden" id="colorModal">
-  <div class="modal">
-    <h3>ലൈൻ കളർ മാറ്റുക</h3>
-    <label for="lineColorSelect">നിറം തിരഞ്ഞെടുക്കുക:</label>
-    <select id="lineColorSelect">
-      <option value="#111A10">⚫ കറുപ്പ് (Outer)</option>
-      <option value="#0066CC">🔵 നീല (Partition)</option>
-      <option value="#C0392B">🔴 ചുവപ്പ് (Offset/Road)</option>
-      <option value="#276E2C">🟢 പച്ച (Green Line)</option>
-      <option value="#C59B27">🟡 മഞ്ഞ / സ്വർണ്ണം</option>
-    </select>
-    <div class="modal-actions">
-      <button id="cancelColorBtn">ക്യാൻസൽ</button>
-      <button id="saveColorBtn" class="primary">സേവ്</button>
+      <button id="saveModalBtn" class="primary">ശരി</button>
     </div>
   </div>
 </div>
 
 <script>
 (function(){
-  const tabBtns = document.querySelectorAll('.tab-btn');
-  const tabPanels = document.querySelectorAll('.tab-panel');
-  tabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      tabBtns.forEach(b => b.classList.remove('active-tab'));
-      tabPanels.forEach(p => p.classList.remove('active-panel'));
-      btn.classList.add('active-tab');
-      const tabId = btn.getAttribute('data-tab');
-      const targetPanel = document.getElementById(tabId);
-      if(targetPanel) targetPanel.classList.add('active-panel');
-    });
-  });
-
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
-  const A4_PORTRAIT_W = 800, A4_PORTRAIT_H = 1131;
-  let sheetOrientation = 'landscape';
-  let WORLD_W = A4_PORTRAIT_H, WORLD_H = A4_PORTRAIT_W;
+  const SNAP = 15;
+  const SCALE = 12;
 
-  const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-  const SNAP_BASE = IS_TOUCH ? 32 : 24;
-  const LINE_SNAP_BASE = IS_TOUCH ? 24 : 18;
-  
-  const SCALE_STEPS = [
-    { ratio: 2.4, label: "1:1000" },
-    { ratio: 3.0, label: "1:800" },
-    { ratio: 4.8, label: "1:500" },
-    { ratio: 6.0, label: "1:400" },
-    { ratio: 8.0, label: "1:300" },
-    { ratio: 12.0, label: "1:200" },
-    { ratio: 16.0, label: "1:150" },
-    { ratio: 24.0, label: "1:100" },
-    { ratio: 48.0, label: "1:50" }
-  ];
-  let currentScaleIndex = 5; 
-  let BASE_PIXELS_PER_METER = SCALE_STEPS[currentScaleIndex].ratio;
-
-  let currentScale = 1.0;
-  let cameraZoom = 1, cameraPanX = 0, cameraPanY = 0;
-  let camInitialized = false;
   let points = []; 
   let edges = [];  
   let undoStack = [];
   let nextPtId = 1, nextEdgeId = 1;
-  let isMainLocked = false;
-  
   let activeStartPoint = null;
-  let hoverPoint = null;
-  let snapLinePoint = null;
   let currentMode = 'draw';
-  let editingEdge = null;
-  let offsetBaseEdge = null;
-
-  let isDragging = false;
+  
+  let scale = 1;
+  let cameraX = 0, cameraY = 0;
+  let isDraggingCanvas = false;
   let dragStartX = 0, dragStartY = 0;
 
-  let touchStartScreenX = 0, touchStartScreenY = 0;
-  let isTouchPanning = false;
-  let wasPinching = false;
-  const DRAG_THRESHOLD = 6;
+  let selectedEdgeForParallel = null;
+  let editingEdge = null;
+  let currentSnap = null;
 
-  let isPinching = false;
-  let initialPinchDist = 0;
-  let initialZoom = 1;
-  let pinchMidX = 0, pinchMidY = 0;
-  let lastPinchMidX = 0, lastPinchMidY = 0;
-
-  let isDrawingRect = false;
-  let rectStartX = 0, rectStartY = 0, rectCurX = 0, rectCurY = 0;
-
-  const lockMainBtn = document.getElementById('lockMainBtn');
   const modeDrawBtn = document.getElementById('modeDraw');
-  const modeRectBtn = document.getElementById('modeRect');
-  const modeOffsetBtn = document.getElementById('modeOffset');
-  const modePartitionBtn = document.getElementById('modePartition');
-  const modeMovePartBtn = document.getElementById('modeMovePart');
-  const modeColorBtn = document.getElementById('modeColor');
-  const modeMoveAllBtn = document.getElementById('modeMoveAll');
-  const modeDeleteBtn = document.getElementById('modeDelete');
+  const modeParallelBtn = document.getElementById('modeParallel');
+  const modeLockBtn = document.getElementById('modeLock');
   const modeValueBtn = document.getElementById('modeValue');
-  const scaleLabel = document.getElementById('scaleLabel');
-  
-  const scaleMinusBtn = document.getElementById('scaleMinusBtn');
-  const scalePlusBtn = document.getElementById('scalePlusBtn');
-  const plotScaleLabel = document.getElementById('plotScaleLabel');
-
+  const modePanBtn = document.getElementById('modePan');
   const statusBar = document.getElementById('statusBar');
   const tableContainer = document.getElementById('tableContainer');
-  const surveyDateLabel = document.getElementById('surveyDateLabel');
 
-  const lengthModal = document.getElementById('lengthModal');
-  const lengthInput = document.getElementById('lengthInput');
-  const lockPointSelect = document.getElementById('lockPointSelect');
-  const modalTitle = document.getElementById('modalTitle');
-
-  const offsetModal = document.getElementById('offsetModal');
-  const offsetLineInfo = document.getElementById('offsetLineInfo');
-  const chainageInput = document.getElementById('chainageInput');
-  const offsetLenInput = document.getElementById('offsetLenInput');
-  const offsetSideSelect = document.getElementById('offsetSideSelect');
-  const offsetAreaModeSelect = document.getElementById('offsetAreaModeSelect');
-
-  const colorModal = document.getElementById('colorModal');
-  const lineColorSelect = document.getElementById('lineColorSelect');
-
-  const now = new Date();
-  surveyDateLabel.textContent = `DATE: ${now.toLocaleDateString('en-GB')}`;
-
-  const fullscreenToggleBtn = document.getElementById('fullscreenToggleBtn');
-  function setAppFullscreen(on){
-    document.body.classList.toggle('app-fullscreen', on);
-    fullscreenToggleBtn.textContent = on ? '✕' : '⤢';
-    fullscreenToggleBtn.title = on ? 'എക്സിറ്റ് ചെയ്യുക' : 'വലുതാക്കുക';
-    setTimeout(resizeCanvas, 60);
-  }
-  fullscreenToggleBtn.addEventListener('click', ()=>{
-    setAppFullscreen(!document.body.classList.contains('app-fullscreen'));
-  });
-
-  function fitCameraToWorld(marginRatio = 0.04){
-    const availW = canvas.width * (1 - marginRatio * 2);
-    const availH = canvas.height * (1 - marginRatio * 2);
-    if(availW <= 0 || availH <= 0) return;
-    cameraZoom = Math.min(availW / WORLD_W, availH / WORLD_H);
-    cameraPanX = (canvas.width - WORLD_W * cameraZoom) / 2;
-    cameraPanY = (canvas.height - WORLD_H * cameraZoom) / 2;
-  }
-
-  const orientToggleBtn = document.getElementById('orientToggleBtn');
-  const pdfOrientationSelect = document.getElementById('pdfOrientation');
-  function setSheetOrientation(orient, skipSync){
-    sheetOrientation = (orient === 'landscape') ? 'landscape' : 'portrait';
-    if(sheetOrientation === 'landscape'){
-      WORLD_W = A4_PORTRAIT_H; WORLD_H = A4_PORTRAIT_W;
-    } else {
-      WORLD_W = A4_PORTRAIT_W; WORLD_H = A4_PORTRAIT_H;
-    }
-    orientToggleBtn.textContent = sheetOrientation === 'portrait' ? '📄 A4 Portrait' : '📑 A4 Landscape';
-    if(!skipSync && pdfOrientationSelect) pdfOrientationSelect.value = sheetOrientation;
-    fitCameraToWorld();
-    updateScaleLabel();
-    redraw();
-  }
-  orientToggleBtn.addEventListener('click', ()=>{
-    setSheetOrientation(sheetOrientation === 'portrait' ? 'landscape' : 'portrait');
-  });
-  if(pdfOrientationSelect){
-    pdfOrientationSelect.addEventListener('change', ()=>{
-      setSheetOrientation(pdfOrientationSelect.value, true);
-    });
-  }
-
-  function resizeCanvas(){
-    const box = canvas.parentElement;
-    const w = Math.max(1, Math.round(box.clientWidth));
-    const h = Math.max(1, Math.round(box.clientHeight));
-    if(w === canvas.width && h === canvas.height){ redraw(); return; }
-    canvas.width = w;
-    canvas.height = h;
-    if(!camInitialized){
-      fitCameraToWorld();
-      camInitialized = true;
-    }
-    redraw();
-  }
-  window.addEventListener('resize', resizeCanvas);
-  window.addEventListener('orientationchange', ()=> setTimeout(resizeCanvas, 200));
-
-  function zoomAt(screenX, screenY, factor){
-    const worldX = (screenX - cameraPanX) / cameraZoom;
-    const worldY = (screenY - cameraPanY) / cameraZoom;
-    cameraZoom = Math.min(Math.max(0.2, cameraZoom * factor), 8);
-    cameraPanX = screenX - worldX * cameraZoom;
-    cameraPanY = screenY - worldY * cameraZoom;
-    updateScaleLabel();
-    redraw();
-  }
-
-  function updatePlotScaleUI(){
-    plotScaleLabel.textContent = SCALE_STEPS[currentScaleIndex].label;
-  }
-
-  function changePlotScale(newIdx){
-    if(newIdx < 0 || newIdx >= SCALE_STEPS.length) return;
-    const oldPpm = BASE_PIXELS_PER_METER;
-    currentScaleIndex = newIdx;
-    BASE_PIXELS_PER_METER = SCALE_STEPS[currentScaleIndex].ratio;
-    updatePlotScaleUI();
-
-    const ratio = BASE_PIXELS_PER_METER / oldPpm;
-    if(ratio === 1 || points.length === 0){ redraw(); return; }
-
-    saveSnapshot();
-
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    points.forEach(p => {
-      if(p.x < minX) minX = p.x;
-      if(p.x > maxX) maxX = p.x;
-      if(p.y < minY) minY = p.y;
-      if(p.y > maxY) maxY = p.y;
-    });
-    const cx = (minX + maxX) / 2;
-    const cy = (minY + maxY) / 2;
-
-    points.forEach(p => {
-      p.x = cx + (p.x - cx) * ratio;
-      p.y = cy + (p.y - cy) * ratio;
-    });
-
-    redraw();
-  }
-
-  scalePlusBtn.addEventListener('click', ()=> changePlotScale(currentScaleIndex + 1));
-  scaleMinusBtn.addEventListener('click', ()=> changePlotScale(currentScaleIndex - 1));
-
-  let printModeActive = false;
-  let savedCam = null;
-  function preparePrintCanvas(){
-    if(printModeActive) return;
-    printModeActive = true;
-    savedCam = { w: canvas.width, h: canvas.height, zoom: cameraZoom, panX: cameraPanX, panY: cameraPanY };
-
-    // Accurate print resolution for A4 drawing container
-    const targetW = (sheetOrientation === 'landscape') ? 1100 : 800;
-    const targetH = (sheetOrientation === 'landscape') ? 480 : 540;
-    canvas.width = targetW;
-    canvas.height = targetH;
-
-    if(points.length > 0){
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      points.forEach(p => {
-        if(p.x < minX) minX = p.x;
-        if(p.x > maxX) maxX = p.x;
-        if(p.y < minY) minY = p.y;
-        if(p.y > maxY) maxY = p.y;
-      });
-      const plotW = Math.max(100, maxX - minX);
-      const plotH = Math.max(100, maxY - minY);
-      const margin = 40;
-      cameraZoom = Math.min((canvas.width - margin*2) / plotW, (canvas.height - margin*2) / plotH);
-      cameraPanX = (canvas.width - (minX + maxX) * cameraZoom) / 2;
-      cameraPanY = (canvas.height - (minY + maxY) * cameraZoom) / 2;
-    } else {
-      fitCameraToWorld(0.02);
-    }
-    redraw();
-  }
-
-  function restoreScreenCanvas(){
-    if(!printModeActive) return;
-    printModeActive = false;
-    canvas.width = savedCam.w;
-    canvas.height = savedCam.h;
-    cameraZoom = savedCam.zoom;
-    cameraPanX = savedCam.panX;
-    cameraPanY = savedCam.panY;
-    redraw();
-  }
-
-  window.addEventListener('beforeprint', preparePrintCanvas);
-  window.addEventListener('afterprint', restoreScreenCanvas);
+  document.getElementById('surveyDate').value = new Date().toLocaleDateString('en-GB');
 
   function saveSnapshot(){
-    undoStack.push(JSON.stringify({points, edges, nextPtId, nextEdgeId, currentScale, isMainLocked, currentScaleIndex, BASE_PIXELS_PER_METER}));
+    undoStack.push(JSON.stringify({points, edges, nextPtId, nextEdgeId}));
     if(undoStack.length > 50) undoStack.shift();
   }
 
   function undo(){
     if(!undoStack.length) return;
     const data = JSON.parse(undoStack.pop());
-    points = data.points;
-    edges = data.edges;
-    nextPtId = data.nextPtId;
-    nextEdgeId = data.nextEdgeId;
-    currentScale = data.currentScale || 1.0;
-    isMainLocked = !!data.isMainLocked;
-    if(data.currentScaleIndex !== undefined){
-      currentScaleIndex = data.currentScaleIndex;
-      BASE_PIXELS_PER_METER = SCALE_STEPS[currentScaleIndex].ratio;
-      updatePlotScaleUI();
-    }
-    updateLockUI();
-    updateScaleLabel();
+    points = data.points; edges = data.edges;
+    nextPtId = data.nextPtId; nextEdgeId = data.nextEdgeId;
     activeStartPoint = null;
-    calculateTable();
     redraw();
   }
 
   function dist(x1,y1,x2,y2){ return Math.hypot(x2-x1, y2-y1); }
 
-  function findSnapVertex(x, y, targetGroup=null){
-    const snapDist = SNAP_BASE / cameraZoom;
-    for(const p of points){
-      if(targetGroup && p.group !== targetGroup) continue;
-      if(dist(x, y, p.x, p.y) < snapDist) return p;
-    }
-    return null;
-  }
-
-  function projectPointOnSegment(px, py, ax, ay, bx, by){
-    const dx = bx - ax, dy = by - ay;
-    const lenSq = dx * dx + dy * dy;
-    if(lenSq === 0) return { x: ax, y: ay, dist: dist(px, py, ax, ay), t: 0 };
-    let t = ((px - ax) * dx + (py - ay) * dy) / lenSq;
+  function distToSegment(px,py, ax,ay,bx,by){
+    const dx=bx-ax, dy=by-ay;
+    const lenSq = dx*dx+dy*dy;
+    if(lenSq===0) return {dist: dist(px,py,ax,ay), t:0, x:ax, y:ay};
+    let t = ((px-ax)*dx + (py-ay)*dy)/lenSq;
     t = Math.max(0, Math.min(1, t));
-    return { x: ax + t * dx, y: ay + t * dy, dist: dist(px, py, ax + t * dx, ay + t * dy), t };
+    const cx = ax + t*dx, cy = ay + t*dy;
+    return { dist: dist(px,py, cx, cy), t, x:cx, y:cy };
   }
 
-  function findSnapOnEdge(x, y){
-    let best = null, minD = LINE_SNAP_BASE / cameraZoom;
-    const vertexExclude = SNAP_BASE / cameraZoom;
-    for(const e of edges){
-      const p1 = points.find(p => p.id === e.a);
-      const p2 = points.find(p => p.id === e.b);
-      if(!p1 || !p2) continue;
-      const proj = projectPointOnSegment(x, y, p1.x, p1.y, p2.x, p2.y);
-      if(proj.dist < minD){
-        if(dist(proj.x, proj.y, p1.x, p1.y) > vertexExclude && dist(proj.x, proj.y, p2.x, p2.y) > vertexExclude){
-          minD = proj.dist;
-          best = { edge: e, x: proj.x, y: proj.y, p1, p2 };
-        }
+  function getEventCanvasPoint(e){
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  function screenToWorld(sx, sy){
+    return { x: (sx - cameraX) / scale, y: (sy - cameraY) / scale };
+  }
+
+  function getSnappingTarget(wx, wy){
+    for(const p of points){
+      if(dist(wx, wy, p.x, p.y) < (SNAP / scale)){
+        return { type: 'end', x: p.x, y: p.y, vertex: p };
       }
     }
-    return best;
+    for(const e of edges){
+      const p1 = points.find(p=>p.id===e.a), p2 = points.find(p=>p.id===e.b);
+      if(!p1||!p2) continue;
+      const res = distToSegment(wx, wy, p1.x, p1.y, p2.x, p2.y);
+      if(res.dist < (SNAP / scale)){
+        return { type: 'line', x: res.x, y: res.y, edge: e, t: res.t };
+      }
+    }
+    return null;
   }
 
   function edgeExists(p1, p2){
     return edges.some(e => (e.a === p1 && e.b === p2) || (e.a === p2 && e.b === p1));
   }
 
-  function getEdge(p1, p2){
-    return edges.find(e => (e.a === p1 && e.b === p2) || (e.a === p2 && e.b === p1));
-  }
-
-  function addEdge(aId, bId, length=null, isPartition=false, isOffset=false){
+  function addEdge(aId, bId, length=null, isParallel=false){
     if(aId === bId || edgeExists(aId, bId)) return null;
-    const p1 = points.find(p=>p.id===aId);
-    const p2 = points.find(p=>p.id===bId);
-    if(!length && p1 && p2){
-      const d = dist(p1.x, p1.y, p2.x, p2.y);
-      length = parseFloat((d / (BASE_PIXELS_PER_METER * currentScale)).toFixed(2));
-    }
+    const p1 = points.find(p=>p.id===aId), p2 = points.find(p=>p.id===bId);
+    const calculatedLen = length !== null ? length : parseFloat((dist(p1.x, p1.y, p2.x, p2.y) / SCALE).toFixed(2));
     const e = { 
       id: nextEdgeId++, 
       a: aId, 
       b: bId, 
-      length, 
-      isPartition, 
-      isOffset,
-      group: isPartition ? 'partition' : 'main', 
-      customColor: null 
+      length: calculatedLen, 
+      color: isParallel ? '#C0392B' : '#111A10', 
+      style: isParallel ? 'dashed' : 'solid',
+      isParallel: isParallel,
+      locked: false 
     };
     edges.push(e);
     return e;
   }
 
-  function applyEdgeLengthAdjustment(edge, newLengthMeters, anchorPointId){
-    const p1 = points.find(p=>p.id===edge.a);
-    const p2 = points.find(p=>p.id===edge.b);
-    if(!p1 || !p2) return;
-
-    let fixedP = p1, movingP = p2;
-    if(anchorPointId === p2.id){
-      fixedP = p2;
-      movingP = p1;
-    }
-
-    const currentPxDist = dist(fixedP.x, fixedP.y, movingP.x, movingP.y);
-    if(currentPxDist === 0) return;
-
-    const targetPxDist = newLengthMeters * (BASE_PIXELS_PER_METER * currentScale);
-    const ratio = targetPxDist / currentPxDist;
-
-    movingP.x = fixedP.x + (movingP.x - fixedP.x) * ratio;
-    movingP.y = fixedP.y + (movingP.y - fixedP.y) * ratio;
-  }
-
-  function updateScaleLabel(){
-    scaleLabel.textContent = `${Math.round(cameraZoom * 100)}%`;
-  }
-
-  function updateLockUI(){
-    if(isMainLocked){
-      lockMainBtn.textContent = '🔒 മെയിൻ ലോക്ക്ഡ്';
-      lockMainBtn.classList.add('lock-active');
-    } else {
-      lockMainBtn.textContent = '🔓 മെയിൻ ലോക്ക്';
-      lockMainBtn.classList.remove('lock-active');
-    }
-  }
-
-  lockMainBtn.addEventListener('click', ()=>{
-    isMainLocked = !isMainLocked;
-    if(isMainLocked){
-      points.forEach(p => { if(!p.group) p.group = 'main'; });
-      edges.forEach(e => { if(!e.group) e.group = 'main'; });
-      setMode('partition');
-    }
-    updateLockUI();
-    redraw();
-  });
-
-  document.getElementById('zoomInBtn').addEventListener('click', ()=> zoomAt(canvas.width/2, canvas.height/2, 1.2));
-  document.getElementById('zoomOutBtn').addEventListener('click', ()=> zoomAt(canvas.width/2, canvas.height/2, 0.8));
-  document.getElementById('zoomResetBtn').addEventListener('click', ()=>{
-    fitCameraToWorld();
-    updateScaleLabel();
-    redraw();
-  });
-
-  canvas.addEventListener('wheel', (e)=>{
-    e.preventDefault();
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    zoomAt(mx, my, e.deltaY < 0 ? 1.08 : 0.92);
-  }, { passive: false });
-
-  function analyzeTriangles(){
-    const triangles = [];
-    for(let i=0; i<points.length; i++){
-      for(let j=i+1; j<points.length; j++){
-        for(let k=j+1; k<points.length; k++){
-          const p1 = points[i], p2 = points[j], p3 = points[k];
-          const e1 = getEdge(p1.id, p2.id);
-          const e2 = getEdge(p2.id, p3.id);
-          const e3 = getEdge(p3.id, p1.id);
-          if(e1 && e2 && e3){
-            triangles.push({
-              p1, p2, p3,
-              edges: [e1, e2, e3],
-              idx1: points.indexOf(p1)+1,
-              idx2: points.indexOf(p2)+1,
-              idx3: points.indexOf(p3)+1,
-              isPartition: (p1.group === 'partition' && p2.group === 'partition' && p3.group === 'partition')
-            });
-          }
-        }
-      }
-    }
-
-    const edgeUsage = {};
-    triangles.forEach(t=>{
-      t.edges.forEach(e=>{ edgeUsage[e.id] = (edgeUsage[e.id] || 0) + 1; });
-    });
-
-    edges.forEach(e=>{
-      e.isInner = (edgeUsage[e.id] || 0) >= 2;
-    });
-
-    return triangles;
-  }
-
   function setMode(mode){
     currentMode = mode;
     activeStartPoint = null;
-    isDrawingRect = false;
-
-    [modeDrawBtn, modeRectBtn, modeOffsetBtn, modePartitionBtn, modeMovePartBtn, modeColorBtn, modeMoveAllBtn, modeDeleteBtn, modeValueBtn].forEach(b=>b.classList.remove('active', 'active-part'));
+    [modeDrawBtn, modeParallelBtn, modeLockBtn, modeValueBtn, modePanBtn].forEach(b=>b.classList.remove('active'));
 
     if(mode === 'draw'){
       modeDrawBtn.classList.add('active');
-      statusBar.textContent = '✏️ മെയിൻ പ്ലോട്ട്: പോയിന്റുകൾ ടച്ച് ചെയ്തു വരയ്ക്കുക.';
-    } else if(mode === 'rect'){
-      modeRectBtn.classList.add('active');
-      statusBar.textContent = '⬛ ചതുരം: ഡ്രാഗ് ചെയ്തു വരയ്ക്കുക.';
-    } else if(mode === 'offset'){
-      modeOffsetBtn.classList.add('active');
-      statusBar.textContent = '⟂ ക്രോസ് ഓഫ്‌സെറ്റ്: ബേസ് ലൈനിൽ ടച്ച് ചെയ്യുക.';
-    } else if(mode === 'partition'){
-      modePartitionBtn.classList.add('active-part');
-      statusBar.textContent = '✂️ പാർട്ടീഷൻ: ബ്ലൂ ലൈനിൽ പാർട്ടീഷൻ പ്ലോട്ട് വരയ്ക്കുക.';
-    } else if(mode === 'movePart'){
-      modeMovePartBtn.classList.add('active-part');
-      statusBar.textContent = '📦 മൂവ് പാർട്ട്: പാർട്ടീഷൻ പ്ലോട്ട് ഡ്രാഗ് ചെയ്തു മാറ്റുക.';
-    } else if(mode === 'color'){
-      modeColorBtn.classList.add('active');
-      statusBar.textContent = '🎨 കളർ: വരയിൽ ടച്ച് ചെയ്യുക.';
-    } else if(mode === 'moveAll'){
-      modeMoveAllBtn.classList.add('active');
-      statusBar.textContent = '✋ മൂവ് ഓൾ: പ്ലോട്ടുകൾ ഒരുമിച്ച് നീക്കുക.';
-    } else if(mode === 'delete'){
-      modeDeleteBtn.classList.add('active');
-      statusBar.textContent = '❌ ഒഴിവാക്കുക: വരയിലോ പോയിന്റിലോ ടച്ച് ചെയ്യുക.';
+      statusBar.textContent = '✏️ സാധാരണ വരകൾ വരയ്ക്കാം.';
+      canvas.style.cursor = 'crosshair';
+    } else if(mode === 'parallel'){
+      modeParallelBtn.classList.add('active');
+      statusBar.textContent = '📏 പാരലൽ ഓഫ്സെറ്റ്: സമാന്തരമായി വരക്കേണ്ട ഏതെങ്കിലും ഒരു വരയിൽ ക്ലിക്ക് ചെയ്യുക.';
+      canvas.style.cursor = 'pointer';
+    } else if(mode === 'lock'){
+      modeLockBtn.classList.add('active');
+      statusBar.textContent = '🔒 ലോക്ക് മോഡ്: ലോക്ക് ചെയ്യേണ്ട പോയിന്റിലോ ലൈനിലോക ക്ലിക്ക് ചെയ്യുക.';
+      canvas.style.cursor = 'pointer';
     } else if(mode === 'value'){
       modeValueBtn.classList.add('active');
-      statusBar.textContent = '📏 അളവ് മാറ്റുക: വരയിൽ ടച്ച് ചെയ്യുക.';
+      statusBar.textContent = '📏 നീളം മാറ്റാൻ ഏത് വരയിലും ക്ലിക്ക് ചെയ്യുക.';
+      canvas.style.cursor = 'pointer';
+    } else if(mode === 'pan'){
+      modePanBtn.classList.add('active');
+      statusBar.textContent = '✋ മൂവ് മോഡ്: കാൻവാസ് നീക്കാൻ ഡ്രാഗ് ചെയ്യുക.';
+      canvas.style.cursor = 'grab';
     }
     redraw();
   }
 
   modeDrawBtn.addEventListener('click', ()=>setMode('draw'));
-  modeRectBtn.addEventListener('click', ()=>setMode('rect'));
-  modeOffsetBtn.addEventListener('click', ()=>setMode('offset'));
-  modePartitionBtn.addEventListener('click', ()=>setMode('partition'));
-  modeMovePartBtn.addEventListener('click', ()=>setMode('movePart'));
-  modeColorBtn.addEventListener('click', ()=>setMode('color'));
-  modeMoveAllBtn.addEventListener('click', ()=>setMode('moveAll'));
-  modeDeleteBtn.addEventListener('click', ()=>setMode('delete'));
+  modeParallelBtn.addEventListener('click', ()=>setMode('parallel'));
+  modeLockBtn.addEventListener('click', ()=>setMode('lock'));
   modeValueBtn.addEventListener('click', ()=>setMode('value'));
+  modePanBtn.addEventListener('click', ()=>setMode('pan'));
 
-  function openLengthModal(edge){
-    editingEdge = edge;
-    const pA = points.find(p=>p.id===edge.a);
-    const pB = points.find(p=>p.id===edge.b);
-    const idxA = points.indexOf(pA)+1;
-    const idxB = points.indexOf(pB)+1;
-    
-    modalTitle.textContent = `വര P${idxA} - P${idxB} ന്റെ അളവ്`;
-    lengthInput.value = edge.length || '';
+  canvas.addEventListener('mousedown', (e)=>{
+    const cp = getEventCanvasPoint(e);
 
-    lockPointSelect.innerHTML = `
-      <option value="${pA.id}">🔒 P${idxA} ലോക്ക് (P${idxB} നീങ്ങും)</option>
-      <option value="${pB.id}">🔒 P${idxB} ലോക്ക് (P${idxA} നീങ്ങും)</option>
-    `;
-
-    lengthModal.classList.remove('hidden');
-    setTimeout(()=>lengthInput.focus(), 50);
-  }
-
-  document.getElementById('saveModalBtn').addEventListener('click', ()=>{
-    if(editingEdge){
-      const val = parseFloat(lengthInput.value);
-      const anchorId = parseInt(lockPointSelect.value);
-      if(!isNaN(val) && val > 0){
-        saveSnapshot();
-        editingEdge.length = val;
-        applyEdgeLengthAdjustment(editingEdge, val, anchorId);
-        calculateTable();
-      }
-    }
-    lengthModal.classList.add('hidden');
-    editingEdge = null;
-    redraw();
-  });
-
-  document.getElementById('cancelModalBtn').addEventListener('click', ()=>{
-    lengthModal.classList.add('hidden');
-    editingEdge = null;
-  });
-
-  function openOffsetModal(edge){
-    offsetBaseEdge = edge;
-    const pA = points.find(p=>p.id===edge.a);
-    const pB = points.find(p=>p.id===edge.b);
-    const idxA = points.indexOf(pA)+1;
-    const idxB = points.indexOf(pB)+1;
-    
-    offsetLineInfo.textContent = `ബേസ് ലൈൻ: P${idxA} ➔ P${idxB} (${edge.length || 0}m)`;
-    chainageInput.value = (edge.length ? (edge.length / 2).toFixed(2) : '');
-    offsetLenInput.value = '';
-    offsetAreaModeSelect.value = 'none';
-    offsetModal.classList.remove('hidden');
-    setTimeout(()=>offsetLenInput.focus(), 50);
-  }
-
-  document.getElementById('saveOffsetBtn').addEventListener('click', ()=>{
-    const ch = parseFloat(chainageInput.value);
-    const offLen = parseFloat(offsetLenInput.value);
-    const side = offsetSideSelect.value;
-    const areaMode = offsetAreaModeSelect.value;
-
-    if(offsetBaseEdge && !isNaN(ch) && !isNaN(offLen) && offLen > 0){
-      const pA = points.find(p=>p.id===offsetBaseEdge.a);
-      const pB = points.find(p=>p.id===offsetBaseEdge.b);
-      if(pA && pB){
-        saveSnapshot();
-        const ppm = BASE_PIXELS_PER_METER * currentScale;
-        const totalPxDist = dist(pA.x, pA.y, pB.x, pB.y);
-        const dx = (pB.x - pA.x) / totalPxDist;
-        const dy = (pB.y - pA.y) / totalPxDist;
-
-        const chainagePx = ch * ppm;
-        const basePtX = pA.x + dx * chainagePx;
-        const basePtY = pA.y + dy * chainagePx;
-
-        const basePt = { id: nextPtId++, x: basePtX, y: basePtY, group: offsetBaseEdge.group || 'main' };
-        points.push(basePt);
-
-        let perpX = -dy, perpY = dx;
-        if(side === 'right'){ perpX = dy; perpY = -dx; }
-
-        const offPx = offLen * ppm;
-        const targetPtX = basePtX + perpX * offPx;
-        const targetPtY = basePtY + perpY * offPx;
-
-        const offsetPt = { id: nextPtId++, x: targetPtX, y: targetPtY, group: offsetBaseEdge.group || 'main' };
-        points.push(offsetPt);
-
-        const newOffEdge = addEdge(basePt.id, offsetPt.id, offLen, false, true);
-        if(newOffEdge && areaMode !== 'none'){
-          newOffEdge.offsetAreaMode = areaMode;
-          newOffEdge.baseEdgeId = offsetBaseEdge.id;
-          newOffEdge.baseEdgeLenAtCreation = offsetBaseEdge.length || null;
-        }
-        calculateTable();
-      }
-    }
-
-    offsetModal.classList.add('hidden');
-    offsetBaseEdge = null;
-    redraw();
-  });
-
-  document.getElementById('cancelOffsetBtn').addEventListener('click', ()=>{
-    offsetModal.classList.add('hidden');
-    offsetBaseEdge = null;
-  });
-
-  document.getElementById('saveColorBtn').addEventListener('click', ()=>{
-    if(editingEdge){
-      saveSnapshot();
-      editingEdge.customColor = lineColorSelect.value;
-    }
-    colorModal.classList.add('hidden');
-    editingEdge = null;
-    redraw();
-  });
-
-  document.getElementById('cancelColorBtn').addEventListener('click', ()=>{
-    colorModal.classList.add('hidden');
-    editingEdge = null;
-  });
-
-  function toWorld(clientX, clientY){
-    const rect = canvas.getBoundingClientRect();
-    const sx = clientX - rect.left;
-    const sy = clientY - rect.top;
-    return {
-      x: (sx - cameraPanX) / cameraZoom,
-      y: (sy - cameraPanY) / cameraZoom
-    };
-  }
-
-  function handlePointerDown(x, y){
-    if(currentMode === 'moveAll' || currentMode === 'movePart'){
-      isDragging = true;
-      dragStartX = x;
-      dragStartY = y;
+    if(currentMode === 'pan' || e.button === 1 || e.shiftKey){
+      isDraggingCanvas = true;
+      dragStartX = cp.x - cameraX;
+      dragStartY = cp.y - cameraY;
+      canvas.style.cursor = 'grabbing';
       return;
     }
 
-    if(currentMode === 'rect'){
-      isDrawingRect = true;
-      rectStartX = x;
-      rectStartY = y;
-      rectCurX = x;
-      rectCurY = y;
-      return;
-    }
+    const world = screenToWorld(cp.x, cp.y);
+    const targetX = currentSnap ? currentSnap.x : world.x;
+    const targetY = currentSnap ? currentSnap.y : world.y;
 
-    if(currentMode === 'offset'){
-      const edgeSnap = findSnapOnEdge(x, y);
-      if(edgeSnap && edgeSnap.edge){
-        openOffsetModal(edgeSnap.edge);
-      }
-      return;
-    }
-
-    if(currentMode === 'delete'){
-      const ptSnap = findSnapVertex(x, y);
-      if(ptSnap){
-        if(isMainLocked && ptSnap.group === 'main'){
-          alert('മെയിൻ പ്ലോട്ട് ലോക്ക് ചെയ്തിരിക്കുന്നു.');
+    if(currentMode === 'parallel'){
+      for(const ed of edges){
+        const p1 = points.find(p=>p.id===ed.a), p2 = points.find(p=>p.id===ed.b);
+        if(p1 && p2 && distToSegment(world.x, world.y, p1.x, p1.y, p2.x, p2.y).dist < (12 / scale)){
+          selectedEdgeForParallel = ed;
+          document.getElementById('modalTitle').textContent = 'പാരലൽ ലൈൻ അകലം (Offset Distance)';
+          document.getElementById('modalLabel').textContent = 'അകലം നൽകുക (മീറ്ററിൽ):';
+          document.getElementById('modalInput').value = '5';
+          document.getElementById('inputModal').classList.remove('hidden');
           return;
         }
-        saveSnapshot();
-        edges = edges.filter(ed => ed.a !== ptSnap.id && ed.b !== ptSnap.id);
-        points = points.filter(p => p.id !== ptSnap.id);
-        if(activeStartPoint && activeStartPoint.id === ptSnap.id) activeStartPoint = null;
-        calculateTable();
-        redraw();
-        return;
       }
+      return;
+    }
 
-      const edge = findSnapOnEdge(x, y)?.edge;
-      if(edge){
-        if(isMainLocked && edge.group === 'main'){
-          alert('മെയിൻ പ്ലോട്ട് ലോക്ക് ചെയ്തിരിക്കുന്നു.');
+    if(currentMode === 'lock'){
+      for(const p of points){
+        if(dist(world.x, world.y, p.x, p.y) < (10 / scale)){
+          saveSnapshot();
+          p.locked = !p.locked;
+          statusBar.textContent = p.locked ? `🔒 പോയിന്റ് ലോക്ക് ചെയ്തു!` : `🔓 പോയിന്റ് അൺലോക്ക് ചെയ്തു.`;
+          redraw();
           return;
         }
-        saveSnapshot();
-        edges = edges.filter(item => item.id !== edge.id);
-        points = points.filter(p => edges.some(ed => ed.a === p.id || ed.b === p.id));
-        if(activeStartPoint && !points.some(p => p.id === activeStartPoint.id)) activeStartPoint = null;
-        calculateTable();
-        redraw();
-        return;
       }
       return;
     }
 
     if(currentMode === 'value'){
-      const edgeSnap = findSnapOnEdge(x, y);
-      if(edgeSnap && edgeSnap.edge){
-        openLengthModal(edgeSnap.edge);
+      for(const ed of edges){
+        const p1 = points.find(p=>p.id===ed.a), p2 = points.find(p=>p.id===ed.b);
+        if(p1 && p2 && distToSegment(targetX, targetY, p1.x, p1.y, p2.x, p2.y).dist < (10 / scale)){
+          if(ed.locked){ alert('⚠️ ഈ വശം ലോക്ക് ചെയ്തിരിക്കുന്നു!'); return; }
+          editingEdge = ed;
+          document.getElementById('modalTitle').textContent = `വരയുടെ നീളം മാറ്റുക`;
+          document.getElementById('modalLabel').textContent = `പുതിയ നീളം മീറ്ററിൽ:`;
+          document.getElementById('modalInput').value = ed.length || '';
+          document.getElementById('inputModal').classList.remove('hidden');
+          return;
+        }
       }
       return;
     }
 
-    if(currentMode === 'color'){
-      const edgeSnap = findSnapOnEdge(x, y);
-      if(edgeSnap && edgeSnap.edge){
-        editingEdge = edgeSnap.edge;
-        colorModal.classList.remove('hidden');
-      }
-      return;
+    let clickedPoint = null;
+    if(currentSnap && currentSnap.type === 'end' && currentSnap.vertex){
+      clickedPoint = currentSnap.vertex;
+    } else {
+      saveSnapshot();
+      clickedPoint = { id: nextPtId++, x: targetX, y: targetY, locked: false };
+      points.push(clickedPoint);
     }
 
-    if(currentMode === 'partition'){
-      let clickedPoint = findSnapVertex(x, y, 'partition');
-
-      if(!clickedPoint){
-        const edgeSnap = findSnapOnEdge(x, y);
-        const ptSnap = findSnapVertex(x, y);
-        
+    if(activeStartPoint === null){
+      activeStartPoint = clickedPoint;
+      statusBar.textContent = `📍 പോയിന്റ് എടുത്തു. അടുത്ത പോയിന്റ് തിരഞ്ഞെടുക്കുക.`;
+    } else {
+      if(activeStartPoint.id !== clickedPoint.id && !edgeExists(activeStartPoint.id, clickedPoint.id)){
         saveSnapshot();
-        const ptX = ptSnap ? ptSnap.x : (edgeSnap ? edgeSnap.x : x);
-        const ptY = ptSnap ? ptSnap.y : (edgeSnap ? edgeSnap.y : y);
-
-        clickedPoint = { id: nextPtId++, x: ptX, y: ptY, group: 'partition' };
-        points.push(clickedPoint);
+        addEdge(activeStartPoint.id, clickedPoint.id, null, false);
       }
-
-      if(activeStartPoint === null){
-        activeStartPoint = clickedPoint;
-      } else {
-        if(activeStartPoint.id !== clickedPoint.id && !edgeExists(activeStartPoint.id, clickedPoint.id)){
-          saveSnapshot();
-          const edge = addEdge(activeStartPoint.id, clickedPoint.id, null, true);
-          if(edge) edge.group = 'partition';
-          calculateTable();
-        }
-        activeStartPoint = clickedPoint;
-      }
-      redraw();
-      return;
+      activeStartPoint = clickedPoint;
     }
-
-    if(currentMode === 'draw'){
-      let clickedPoint = findSnapVertex(x, y);
-
-      if(!clickedPoint){
-        const edgeSnap = findSnapOnEdge(x, y);
-        saveSnapshot();
-        if(edgeSnap){
-          clickedPoint = { id: nextPtId++, x: edgeSnap.x, y: edgeSnap.y, group: 'main' };
-        } else {
-          clickedPoint = { id: nextPtId++, x, y, group: 'main' };
-        }
-        points.push(clickedPoint);
-      }
-
-      if(activeStartPoint === null){
-        activeStartPoint = clickedPoint;
-      } else {
-        if(activeStartPoint.id !== clickedPoint.id && !edgeExists(activeStartPoint.id, clickedPoint.id)){
-          saveSnapshot();
-          const edge = addEdge(activeStartPoint.id, clickedPoint.id, null, false);
-          if(edge) edge.group = 'main';
-          calculateTable();
-        }
-        activeStartPoint = clickedPoint;
-      }
-      redraw();
-    }
-  }
-
-  function handlePointerMove(x, y){
-    if(isDragging){
-      const dx = x - dragStartX;
-      const dy = y - dragStartY;
-
-      if(currentMode === 'moveAll'){
-        points.forEach(p => { p.x += dx; p.y += dy; });
-      } else if(currentMode === 'movePart'){
-        points.forEach(p => {
-          if(p.group === 'partition'){
-            p.x += dx;
-            p.y += dy;
-          }
-        });
-      }
-
-      dragStartX = x;
-      dragStartY = y;
-      redraw();
-      return;
-    }
-
-    if(isDrawingRect && currentMode === 'rect'){
-      rectCurX = x;
-      rectCurY = y;
-      redraw();
-      return;
-    }
-
-    hoverPoint = findSnapVertex(x, y);
-    snapLinePoint = findSnapOnEdge(x, y);
     redraw();
-  }
+  });
 
-  function handlePointerUp(){
-    if(isDragging){
-      isDragging = false;
-    }
+  document.getElementById('saveModalBtn').addEventListener('click', ()=>{
+    const val = parseFloat(document.getElementById('modalInput').value);
+    if(isNaN(val) || val <= 0){ alert('കൃത്യമായ അളവ് നൽകുക.'); return; }
 
-    if(isDrawingRect && currentMode === 'rect'){
-      isDrawingRect = false;
-      const w = Math.abs(rectCurX - rectStartX);
-      const h = Math.abs(rectCurY - rectStartY);
-      if(w > 20 && h > 20){
-        saveSnapshot();
-        const minX = Math.min(rectStartX, rectCurX);
-        const minY = Math.min(rectStartY, rectCurY);
-        const maxX = Math.max(rectStartX, rectCurX);
-        const maxY = Math.max(rectStartY, rectCurY);
+    if(currentMode === 'parallel' && selectedEdgeForParallel){
+      saveSnapshot();
+      const ed = selectedEdgeForParallel;
+      const p1 = points.find(p=>p.id===ed.a), p2 = points.find(p=>p.id===ed.b);
+      
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy);
+      if(len > 0){
+        // Perpendicular vector for offset
+        const nx = -dy / len;
+        const ny = dx / len;
+        const offsetPx = val * SCALE;
 
-        const group = isMainLocked ? 'partition' : 'main';
-        const p1 = { id: nextPtId++, x: minX, y: minY, group };
-        const p2 = { id: nextPtId++, x: maxX, y: minY, group };
-        const p3 = { id: nextPtId++, x: maxX, y: maxY, group };
-        const p4 = { id: nextPtId++, x: minX, y: maxY, group };
-        points.push(p1, p2, p3, p4);
-
-        const ppm = BASE_PIXELS_PER_METER * currentScale;
-        const lenL = parseFloat((w / ppm).toFixed(2));
-        const lenW = parseFloat((h / ppm).toFixed(2));
-        const diag = parseFloat((Math.hypot(lenL, lenW)).toFixed(2));
-
-        const isPart = (group === 'partition');
-        addEdge(p1.id, p2.id, lenL, isPart);
-        addEdge(p2.id, p3.id, lenW, isPart);
-        addEdge(p3.id, p4.id, lenL, isPart);
-        addEdge(p4.id, p1.id, lenW, isPart);
-        addEdge(p1.id, p3.id, diag, isPart);
-        calculateTable();
+        const np1 = { id: nextPtId++, x: p1.x + nx * offsetPx, y: p1.y + ny * offsetPx, locked: false };
+        const np2 = { id: nextPtId++, x: p2.x + nx * offsetPx, y: p2.y + ny * offsetPx, locked: false };
+        points.push(np1, np2);
+        addEdge(np1.id, np2.id, ed.length, true);
       }
-      redraw();
-    }
-  }
-
-  let isMousePanning = false;
-  let mouseStartScreenX = 0, mouseStartScreenY = 0;
-
-  canvas.addEventListener('mousedown', (e)=>{
-    mouseStartScreenX = e.clientX;
-    mouseStartScreenY = e.clientY;
-    isMousePanning = false;
-
-    if(e.button === 1 || e.button === 2){
-      isMousePanning = true;
-      return;
+      selectedEdgeForParallel = null;
+    } else if(editingEdge){
+      saveSnapshot();
+      editingEdge.length = val;
     }
 
-    const {x, y} = toWorld(e.clientX, e.clientY);
-    handlePointerDown(x, y);
+    document.getElementById('inputModal').classList.add('hidden');
+    editingEdge = null;
+    redraw();
+  });
+
+  document.getElementById('cancelModalBtn').addEventListener('click', ()=>{
+    document.getElementById('inputModal').classList.add('hidden');
+    editingEdge = null;
+    selectedEdgeForParallel = null;
   });
 
   canvas.addEventListener('mousemove', (e)=>{
-    if(isMousePanning){
-      cameraPanX += e.movementX;
-      cameraPanY += e.movementY;
+    const cp = getEventCanvasPoint(e);
+    if(isDraggingCanvas){
+      cameraX = cp.x - dragStartX;
+      cameraY = cp.y - dragStartY;
       redraw();
       return;
     }
-    const {x, y} = toWorld(e.clientX, e.clientY);
-    handlePointerMove(x, y);
+    const world = screenToWorld(cp.x, cp.y);
+    currentSnap = getSnappingTarget(world.x, world.y);
+    redraw();
   });
 
-  window.addEventListener('mouseup', (e)=>{
-    if(isMousePanning){
-      isMousePanning = false;
-      return;
-    }
-    handlePointerUp();
-  });
+  canvas.addEventListener('mouseup', ()=>{ isDraggingCanvas = false; if(currentMode==='pan') canvas.style.cursor='grab'; });
+  canvas.addEventListener('mouseleave', ()=>{ isDraggingCanvas = false; currentSnap = null; redraw(); });
 
-  canvas.addEventListener('contextmenu', e => e.preventDefault());
-
-  canvas.addEventListener('touchstart', (e)=>{
-    if(e.touches.length === 1){
-      const t = e.touches[0];
-      touchStartScreenX = t.clientX;
-      touchStartScreenY = t.clientY;
-      isTouchPanning = false;
-      wasPinching = false;
-      isPinching = false;
-    } else if(e.touches.length === 2){
-      isPinching = true;
-      wasPinching = true;
-      isTouchPanning = false;
-      isDragging = false;
-      isDrawingRect = false;
-
-      const t1 = e.touches[0];
-      const t2 = e.touches[1];
-      const rect = canvas.getBoundingClientRect();
-      initialPinchDist = dist(t1.clientX, t1.clientY, t2.clientX, t2.clientY);
-      initialZoom = cameraZoom;
-      pinchMidX = (t1.clientX + t2.clientX) / 2 - rect.left;
-      pinchMidY = (t1.clientY + t2.clientY) / 2 - rect.top;
-      lastPinchMidX = pinchMidX;
-      lastPinchMidY = pinchMidY;
-    }
+  canvas.addEventListener('wheel', (e)=>{
     e.preventDefault();
+    const cp = getEventCanvasPoint(e);
+    const zoom = 0.12;
+    let prev = scale;
+    if(e.deltaY < 0) scale *= (1 + zoom); else scale /= (1 + zoom);
+    scale = Math.max(0.15, Math.min(scale, 10));
+    cameraX = cp.x - (cp.x - cameraX) * (scale / prev);
+    cameraY = cp.y - (cp.y - cameraY) * (scale / prev);
+    redraw();
   }, { passive: false });
-
-  canvas.addEventListener('touchmove', (e)=>{
-    if(e.touches.length === 1 && !isPinching){
-      const t = e.touches[0];
-      const moveDist = dist(t.clientX, t.clientY, touchStartScreenX, touchStartScreenY);
-
-      if(currentMode === 'rect' || currentMode === 'moveAll' || currentMode === 'movePart'){
-        const {x, y} = toWorld(t.clientX, t.clientY);
-        handlePointerMove(x, y);
-      } else {
-        if(moveDist > DRAG_THRESHOLD){
-          isTouchPanning = true;
-          cameraPanX += (t.clientX - touchStartScreenX);
-          cameraPanY += (t.clientY - touchStartScreenY);
-          touchStartScreenX = t.clientX;
-          touchStartScreenY = t.clientY;
-          redraw();
-        }
-      }
-    } else if(e.touches.length === 2){
-      wasPinching = true;
-      const t1 = e.touches[0];
-      const t2 = e.touches[1];
-      const rect = canvas.getBoundingClientRect();
-      const curDist = dist(t1.clientX, t1.clientY, t2.clientX, t2.clientY);
-      const curMidX = (t1.clientX + t2.clientX) / 2 - rect.left;
-      const curMidY = (t1.clientY + t2.clientY) / 2 - rect.top;
-      if(initialPinchDist > 0){
-        const zoomRatio = curDist / initialPinchDist;
-        const newZoom = Math.min(Math.max(0.2, initialZoom * zoomRatio), 8);
-
-        const worldX = (lastPinchMidX - cameraPanX) / cameraZoom;
-        const worldY = (lastPinchMidY - cameraPanY) / cameraZoom;
-        cameraZoom = newZoom;
-        cameraPanX = curMidX - worldX * cameraZoom;
-        cameraPanY = curMidY - worldY * cameraZoom;
-
-        lastPinchMidX = curMidX;
-        lastPinchMidY = curMidY;
-
-        updateScaleLabel();
-        redraw();
-      }
-    }
-    e.preventDefault();
-  }, { passive: false });
-
-  window.addEventListener('touchend', (e)=>{
-    if(e.touches.length === 0){
-      if(!isTouchPanning && !wasPinching && !isPinching){
-        const {x, y} = toWorld(touchStartScreenX, touchStartScreenY);
-        handlePointerDown(x, y);
-      }
-      isPinching = false;
-      isTouchPanning = false;
-      wasPinching = false;
-      handlePointerUp();
-    } else if(e.touches.length === 1){
-      wasPinching = true;
-      touchStartScreenX = e.touches[0].clientX;
-      touchStartScreenY = e.touches[0].clientY;
-    }
-  });
-
-  window.addEventListener('keydown', (e)=>{
-    if(e.key === 'Escape'){
-      if(document.body.classList.contains('app-fullscreen')) setAppFullscreen(false);
-      activeStartPoint = null;
-      isDrawingRect = false;
-      redraw();
-    }
-  });
-
-  function drawGrid(){
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0,0,WORLD_W,WORLD_H);
-    ctx.strokeStyle = '#EBE5D8';
-    ctx.lineWidth = 1 / cameraZoom;
-    for(let x=0; x<=WORLD_W; x+=30){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,WORLD_H); ctx.stroke(); }
-    for(let y=0; y<=WORLD_H; y+=30){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(WORLD_W,y); ctx.stroke(); }
-  }
 
   function redraw(){
-    const Z = cameraZoom;
-    const printScaleMultiplier = printModeActive ? 1.5 : 1.0;
-
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#D9D3C1';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
     ctx.save();
-    ctx.translate(cameraPanX, cameraPanY);
-    ctx.scale(Z, Z);
+    ctx.translate(cameraX, cameraY);
+    ctx.scale(scale, scale);
 
-    if(!printModeActive){
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.25)';
-      ctx.shadowBlur = 12 / Z;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-      ctx.restore();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(-10000, -10000, 30000, 30000);
+    ctx.strokeStyle = '#EBE5D8';
+    ctx.lineWidth = 1 / scale;
+    for(let x = -5000; x <= 5000; x += 40){
+      ctx.beginPath(); ctx.moveTo(x, -5000); ctx.lineTo(x, 5000); ctx.stroke();
     }
-
-    const triangles = analyzeTriangles();
-    drawGrid();
-
-    triangles.forEach(t=>{
-      if(t.isPartition){
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(t.p1.x, t.p1.y);
-        ctx.lineTo(t.p2.x, t.p2.y);
-        ctx.lineTo(t.p3.x, t.p3.y);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(0, 102, 204, 0.08)';
-        ctx.fill();
-        ctx.restore();
-      }
-    });
-
-    if(isDrawingRect && currentMode === 'rect'){
-      ctx.save();
-      ctx.strokeStyle = isMainLocked ? '#0066CC' : '#276E2C';
-      ctx.lineWidth = (2 * printScaleMultiplier) / Z;
-      ctx.setLineDash([(6 * printScaleMultiplier) / Z, (6 * printScaleMultiplier) / Z]);
-      ctx.strokeRect(
-        Math.min(rectStartX, rectCurX),
-        Math.min(rectStartY, rectCurY),
-        Math.abs(rectCurX - rectStartX),
-        Math.abs(rectCurY - rectStartY)
-      );
-      ctx.restore();
+    for(let y = -5000; y <= 5000; y += 40){
+      ctx.beginPath(); ctx.moveTo(-5000, y); ctx.lineTo(5000, y); ctx.stroke();
     }
 
     for(const e of edges){
-      const p1 = points.find(p=>p.id===e.a);
-      const p2 = points.find(p=>p.id===e.b);
+      const p1 = points.find(p=>p.id===e.a), p2 = points.find(p=>p.id===e.b);
       if(!p1 || !p2) continue;
 
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
-
-      if(e.customColor){
-        ctx.strokeStyle = e.customColor;
-        ctx.lineWidth = (2.4 * printScaleMultiplier) / Z;
-      } else if(e.isOffset){
-        ctx.strokeStyle = '#C0392B';
-        ctx.lineWidth = (1.8 * printScaleMultiplier) / Z;
-        ctx.setLineDash([(4 * printScaleMultiplier) / Z, (4 * printScaleMultiplier) / Z]);
-      } else if(e.isPartition || e.group === 'partition' || (p1.group === 'partition' && p2.group === 'partition')){
-        ctx.strokeStyle = '#0066CC';
-        ctx.lineWidth = (2.6 * printScaleMultiplier) / Z;
-      } else if(e.isInner){
-        ctx.strokeStyle = '#7A5E2E';
-        ctx.lineWidth = (1.6 * printScaleMultiplier) / Z;
-        ctx.setLineDash([(4 * printScaleMultiplier) / Z, (4 * printScaleMultiplier) / Z]);
-      } else {
-        ctx.strokeStyle = '#111A10';
-        ctx.lineWidth = (2.2 * printScaleMultiplier) / Z;
-      }
-
-      if(snapLinePoint && snapLinePoint.edge && snapLinePoint.edge.id === e.id && (currentMode === 'delete' || currentMode === 'value' || currentMode === 'color' || currentMode === 'offset')){
-        ctx.strokeStyle = (currentMode === 'delete') ? '#C0392B' : '#C59B27';
-        ctx.lineWidth = (3.6 * printScaleMultiplier) / Z;
-      }
-
+      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = e.locked ? '#D35400' : (e.color || '#111A10');
+      ctx.lineWidth = e.locked ? (3 / scale) : (2.2 / scale);
+      if(e.style === 'dashed') ctx.setLineDash([6 / scale, 6 / scale]);
+      else ctx.setLineDash([]);
       ctx.stroke();
       ctx.restore();
-    }
 
-    const placedLabels = [];
-    const labelFontPx = (11 * printScaleMultiplier) / Z;
-    ctx.font = `bold ${labelFontPx}px 'JetBrains Mono', monospace`;
-    for(const e of edges){
-      const p1 = points.find(p=>p.id===e.a);
-      const p2 = points.find(p=>p.id===e.b);
-      if(!p1 || !p2) continue;
-
-      const mx = (p1.x + p2.x) / 2;
-      const my = (p1.y + p2.y) / 2;
-      let angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
-      if(angle > Math.PI/2 || angle < -Math.PI/2) angle += Math.PI;
-
-      let text = e.length ? `${e.length} m` : '?';
-      if(e.isOffset && e.offsetAreaMode === 'subtract') text += ' (−)';
-      else if(e.isOffset && e.offsetAreaMode === 'add') text += ' (+)';
-
-      const tw = ctx.measureText(text).width;
-      const hh = (7 * printScaleMultiplier) / Z;
-      const step = (13 * printScaleMultiplier) / Z;
-      let boxY = (-11 * printScaleMultiplier) / Z;
-      let cx = mx, cy = my;
-      let tries = 0;
-      while(tries < 12){
-        cx = mx - boxY * Math.sin(angle);
-        cy = my + boxY * Math.cos(angle);
-        const r = Math.max(tw/2, hh) + ((3 * printScaleMultiplier) / Z);
-        let collide = false;
-        for(const L of placedLabels){
-          if(Math.hypot(cx - L.x, cy - L.y) < r + L.r - ((3 * printScaleMultiplier) / Z)){ collide = true; break; }
-        }
-        if(!collide) break;
-        boxY += (boxY < 0 ? -step : step);
-        tries++;
-      }
-      placedLabels.push({ x: cx, y: cy, r: Math.max(tw/2, hh) + ((3 * printScaleMultiplier) / Z) });
-
+      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      const text = (e.locked ? '🔒 ' : '') + `${e.length} m`;
       ctx.save();
       ctx.translate(mx, my);
-      ctx.rotate(angle);
-      const pad = (3 * printScaleMultiplier) / Z;
-      ctx.fillStyle = 'rgba(255,255,255,0.95)';
-      ctx.fillRect(-tw/2 - pad, boxY - hh, tw + pad*2, hh*2);
-      ctx.fillStyle = e.customColor || (e.isOffset ? '#C0392B' : (e.isPartition ? '#0066CC' : (e.length ? '#184A1C' : '#C0392B')));
+      ctx.font = `bold ${Math.max(9, Math.min(12, 11/scale))}px 'JetBrains Mono', monospace`;
+      ctx.fillStyle = e.isParallel ? '#C0392B' : '#184A1C';
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, 0, boxY + (1 / Z));
-      ctx.restore();
-    }
-
-    if(snapLinePoint && !hoverPoint && (currentMode === 'draw' || currentMode === 'partition' || currentMode === 'offset')){
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(snapLinePoint.x, snapLinePoint.y, (6 * printScaleMultiplier) / Z, 0, Math.PI * 2);
-      ctx.fillStyle = currentMode === 'partition' ? '#0066CC' : '#C59B27';
-      ctx.fill();
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1.5 / Z;
-      ctx.stroke();
+      ctx.fillText(text, 0, -5 / scale);
       ctx.restore();
     }
 
     points.forEach((p, idx)=>{
-      const isActive = (activeStartPoint && activeStartPoint.id === p.id);
-      const isPart = (p.group === 'partition');
-
+      const radius = p.locked ? (6 / scale) : (4 / scale);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, ((isActive ? 7 : 5) * printScaleMultiplier) / Z, 0, Math.PI*2);
-      ctx.fillStyle = (hoverPoint && hoverPoint.id === p.id) ? ((currentMode === 'delete') ? '#C0392B' : '#C59B27') : (isPart ? '#0066CC' : (isActive ? '#276E2C' : '#111A10'));
+      ctx.arc(p.x, p.y, radius, 0, Math.PI*2);
+      ctx.fillStyle = p.locked ? '#D35400' : '#111A10';
       ctx.fill();
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = (1.6 * printScaleMultiplier) / Z;
+      ctx.lineWidth = 1.6 / scale;
       ctx.stroke();
-
-      ctx.font = `600 ${(11 * printScaleMultiplier) / Z}px sans-serif`;
-      ctx.fillStyle = isPart ? '#0066CC' : '#333333';
-      ctx.fillText(`P${idx+1}`, p.x + (6 * printScaleMultiplier)/Z, p.y - (5 * printScaleMultiplier)/Z);
     });
 
     ctx.restore();
@@ -1582,154 +567,52 @@
     return Math.sqrt(s*(s-a)*(s-b)*(s-c));
   }
 
+  function analyzeTriangles(){
+    const triangles = [];
+    for(let i=0; i<points.length; i++){
+      for(let j=i+1; j<points.length; j++){
+        for(let k=j+1; k<points.length; k++){
+          const p1 = points[i], p2 = points[j], p3 = points[k];
+          const e1 = edges.find(e => (e.a===p1.id && e.b===p2.id) || (e.a===p2.id && e.b===p1.id));
+          const e2 = edges.find(e => (e.a===p2.id && e.b===p3.id) || (e.a===p3.id && e.b===p2.id));
+          const e3 = edges.find(e => (e.a===p3.id && e.b===p1.id) || (e.a===p1.id && e.b===p3.id));
+          if(e1 && e2 && e3){
+            triangles.push({ p1, p2, p3, edges: [e1, e2, e3] });
+          }
+        }
+      }
+    }
+    return triangles;
+  }
+
   function calculateTable(){
     const triangles = analyzeTriangles();
     if(!triangles.length){
-      tableContainer.innerHTML = '<p style="color:var(--danger);font-size:10px;">പൂർണ്ണമായ ത്രികോണങ്ങളോ പ്ലോട്ടുകളോ കണ്ടെത്തിയില്ല.</p>';
+      tableContainer.innerHTML = '<p style="color:var(--danger);font-size:12.5px;">പൂർണ്ണമായ ത്രികോണങ്ങൾ കണ്ടെത്തിയില്ല.</p>';
       return;
     }
-
     let totalSqm = 0;
-    let tableHtml = `
-      <table>
-        <thead>
-          <tr>
-            <th>വിവരണം / പാർട്ട്</th>
-            <th>വിസ്തീർണ്ണം (Sq.m)</th>
-            <th>സെന്റ് (Cent)</th>
-            <th>ആർ (Are)</th>
-          </tr>
-        </thead>
-        <tbody>
-    `;
-
+    let html = `<table><thead><tr><th>ഭാഗം</th><th>വശങ്ങൾ</th><th>ചതുരശ്ര മീറ്റർ</th><th>സെന്റ്</th></tr></thead><tbody>`;
     triangles.forEach((t, i)=>{
-      const a = t.edges[0].length;
-      const b = t.edges[1].length;
-      const c = t.edges[2].length;
-
-      const partLabel = t.isPartition ? `പാർട്ടീഷൻ ${i+1}` : `മെയിൻ ${i+1}`;
-
-      if(!a || !b || !c){
-        tableHtml += `
-          <tr>
-            <td><b>${partLabel}</b> (P${t.idx1}-P${t.idx2}-P${t.idx3})</td>
-            <td colspan="3" style="color:var(--danger);">അളവ് അപൂർണ്ണം</td>
-          </tr>
-        `;
-        return;
-      }
-
+      const a = t.edges[0].length, b = t.edges[1].length, c = t.edges[2].length;
       const area = heronArea(a, b, c);
       if(area !== null){
         totalSqm += area;
-        const cent = area / 40.4686;
-        const are = area / 100;
-        tableHtml += `
-          <tr>
-            <td><b>${partLabel}</b> (P${t.idx1}-P${t.idx2}-P${t.idx3})</td>
-            <td class="mono"><b>${area.toFixed(2)}</b></td>
-            <td class="mono">${cent.toFixed(3)}</td>
-            <td class="mono">${are.toFixed(3)}</td>
-          </tr>
-        `;
+        html += `<tr><td><b>പാർട്ട് ${i+1}</b></td><td class="mono">${a}m, ${b}m, ${c}m</td><td class="mono">${area.toFixed(2)}</td><td class="mono">${(area / 40.4686).toFixed(3)}</td></tr>`;
       }
     });
-
-    let offsetRowsHtml = '';
-    edges.forEach(e=>{
-      if(!e.isOffset || !e.offsetAreaMode || e.offsetAreaMode === 'none' || !e.length) return;
-      const baseEdge = edges.find(be => be.id === e.baseEdgeId);
-      const baseLen = baseEdge ? baseEdge.length : e.baseEdgeLenAtCreation;
-      if(!baseLen) return;
-
-      const devArea = 0.5 * baseLen * e.length;
-      const pA = points.find(p=>p.id===e.a);
-      const pB = points.find(p=>p.id===e.b);
-      const idxA = pA ? points.indexOf(pA)+1 : '?';
-      const idxB = pB ? points.indexOf(pB)+1 : '?';
-
-      if(e.offsetAreaMode === 'subtract'){
-        totalSqm -= devArea;
-        offsetRowsHtml += `
-          <tr>
-            <td>ഓഫ്‌സെറ്റ് (P${idxA}→P${idxB})</td>
-            <td class="mono" style="color:var(--danger);">−${devArea.toFixed(2)}</td>
-            <td class="mono" style="color:var(--danger);">−${(devArea/40.4686).toFixed(3)}</td>
-            <td class="mono" style="color:var(--danger);">−${(devArea/100).toFixed(3)}</td>
-          </tr>
-        `;
-      } else if(e.offsetAreaMode === 'add'){
-        totalSqm += devArea;
-        offsetRowsHtml += `
-          <tr>
-            <td>ഓഫ്‌സെറ്റ് (P${idxA}→P${idxB})</td>
-            <td class="mono" style="color:var(--accent-dark);">+${devArea.toFixed(2)}</td>
-            <td class="mono" style="color:var(--accent-dark);">+${(devArea/40.4686).toFixed(3)}</td>
-            <td class="mono" style="color:var(--accent-dark);">+${(devArea/100).toFixed(3)}</td>
-          </tr>
-        `;
-      }
-    });
-    tableHtml += offsetRowsHtml;
-
-    const totalCent = totalSqm / 40.4686;
-    const totalAre = totalSqm / 100;
-    const totalSqft = totalSqm * 10.7639;
-
-    tableHtml += `
-        <tr class="total-row">
-          <td>ആകെ വിസ്തീർണ്ണം</td>
-          <td>${totalSqm.toFixed(2)} Sq.m</td>
-          <td>${totalCent.toFixed(3)} Cent</td>
-          <td>${totalAre.toFixed(3)} Are</td>
-        </tr>
-      </tbody>
-    </table>
-    <div style="font-size:9.5px;color:var(--ink-soft);margin-top:3px;">ആകെ ചതുരശ്ര അടി: <b>${totalSqft.toFixed(2)} Sq.ft</b></div>
-    `;
-
-    tableContainer.innerHTML = tableHtml;
-    redraw();
+    html += `<tr class="total-row"><td>ആകെ വിസ്തീർണ്ണം</td><td>-</td><td>${totalSqm.toFixed(2)} Sq.m</td><td>${(totalSqm / 40.4686).toFixed(3)} Cent</td></tr></tbody></table>`;
+    tableContainer.innerHTML = html;
   }
 
   document.getElementById('calcBtn').addEventListener('click', calculateTable);
-
-  document.getElementById('printBtn').addEventListener('click', ()=>{
-    calculateTable();
-    const orient = document.getElementById('pdfOrientation').value;
-    let style = document.getElementById('dynamicPrintStyle');
-    if(!style){
-      style = document.createElement('style');
-      style.id = 'dynamicPrintStyle';
-      document.head.appendChild(style);
-    }
-    // Set strictly to 4mm margin to guarantee entire content fits on 1 sheet
-    style.innerHTML = `@page { size: A4 ${orient}; margin: 4mm; }`;
-
-    setTimeout(()=>{
-      window.print();
-    }, 150);
-  });
-
+  document.getElementById('printBtn').addEventListener('click', ()=>{ calculateTable(); window.print(); });
   document.getElementById('undoBtn').addEventListener('click', undo);
   document.getElementById('clearBtn').addEventListener('click', ()=>{
-    if(confirm('എല്ലാം ക്ലിയർ ചെയ്യണോ?')){
-      points = []; edges = []; activeStartPoint = null;
-      isMainLocked = false;
-      updateLockUI();
-      currentScale = 1.0;
-      currentScaleIndex = 5;
-      BASE_PIXELS_PER_METER = SCALE_STEPS[currentScaleIndex].ratio;
-      updatePlotScaleUI();
-      updateScaleLabel();
-      tableContainer.innerHTML = '<p style="color:var(--ink-soft);font-size:10px;margin:2px 0;">സ്കെച്ച് പൂർത്തിയാക്കി "വിസ്തീർണ്ണം" ക്ലിക്ക് ചെയ്യുക.</p>';
-      redraw();
-    }
+    if(confirm('എല്ലാം ക്ലിയർ ചെയ്യണോ?')){ points=[]; edges=[]; redraw(); }
   });
 
-  resizeCanvas();
-  setTimeout(resizeCanvas, 100);
+  redraw();
 })();
 </script>
 </body>
