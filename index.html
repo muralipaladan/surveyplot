@@ -11,10 +11,11 @@ body{margin:0;font:14px "Noto Sans","Noto Sans Malayalam",system-ui,sans-serif;b
 #bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 10px;background:#1e293b;color:#fff;position:sticky;top:0;z-index:5}
 #bar button{padding:5px 10px;border:0;border-radius:5px;background:#3b82f6;color:#fff;cursor:pointer;font-family:inherit}
 #bar button.sec{background:#475569}
+#bar button.zm{background:#0f766e;min-width:36px;font-weight:700}
 #bar label{display:flex;align-items:center;gap:4px;font-size:13px}
-#st{color:#fde68a;flex:1 1 200px;font-size:13px}
-#wrap{display:flex;justify-content:center;padding:10px}
-svg{background:#fff;box-shadow:0 2px 12px #0005;width:min(100%,calc((100vh - 150px)*210/297));height:auto;cursor:crosshair;font-family:"Noto Sans","Noto Sans Malayalam",sans-serif}
+#st{color:#fde68a;flex:1 1 180px;font-size:13px}
+#wrap{display:flex;justify-content:center;padding:10px;overflow:auto;max-height:calc(100vh - 120px)}
+svg{background:#fff;box-shadow:0 2px 12px #0005;width:min(100%,calc((100vh - 150px)*210/297));height:auto;cursor:crosshair;font-family:"Noto Sans","Noto Sans Malayalam",sans-serif;flex-shrink:0}
 #ar{max-width:700px;margin:0 auto 20px;padding:0 10px;color:#065f46;font-weight:600}
 #menu{position:fixed;display:none;background:#fff;border:1px solid #999;border-radius:6px;box-shadow:0 4px 14px #0004;z-index:20;min-width:260px;font-family:inherit}
 #menu div{padding:8px 12px;cursor:pointer;font-size:14px}#menu div:hover{background:#e0ecff}
@@ -22,7 +23,7 @@ svg{background:#fff;box-shadow:0 2px 12px #0005;width:min(100%,calc((100vh - 150
 #dlg input,#dlg textarea{padding:6px;font-size:14px;font-family:"Noto Sans","Noto Sans Malayalam",sans-serif}
 #dlg textarea{width:240px;height:70px;resize:vertical}
 #dlg .row{display:flex;align-items:center;gap:6px;width:100%}
-.hint{font-size:12px;color:#64748b}
+#zinfo{font-size:12px;color:#94a3b8;min-width:48px}
 </style></head><body>
 <div id="bar">
   <b>Land A4 Sketch</b>
@@ -33,6 +34,10 @@ svg{background:#fff;box-shadow:0 2px 12px #0005;width:min(100%,calc((100vh - 150
   <label>Pt font<input id="ptFs" type="number" min="2" max="14" value="4" step="0.5" style="width:48px"></label>
   <label>Meas font<input id="msFs" type="number" min="2" max="12" value="3.2" step="0.2" style="width:48px"></label>
   <label>Label dist<input id="labOff" type="number" min="0.5" max="12" value="1.6" step="0.2" style="width:48px" title="Default distance of measurement from line (mm on paper)"></label>
+  <button class="zm" onclick="zoomBy(1.25)" title="Zoom in (or mouse wheel)">+</button>
+  <button class="zm" onclick="zoomBy(0.8)" title="Zoom out (or mouse wheel)">−</button>
+  <button class="sec" onclick="zoomReset()" title="Reset zoom &amp; pan">1:1</button>
+  <span id="zinfo">100%</span>
   <button onclick="undo()">Undo</button>
   <button class="sec" onclick="addTextMode()">+ Text</button>
   <button onclick="pdf()">PDF</button>
@@ -53,7 +58,9 @@ svg{background:#fff;box-shadow:0 2px 12px #0005;width:min(100%,calc((100vh - 150
 <script>
 const $=id=>document.getElementById(id),sv=$('sv');
 let S={pts:[],lines:[],labs:[],tris:[],texts:[],scale:500,nn:0,showPts:true,ptFs:4,msFs:3.2,labOff:1.6},
-    hist=[],mode=null,mouse={x:0,y:0},sel=-1,cb=null,selSet=new Set(),box=null,drag=null,dragged=false,txtSel=-1;
+    hist=[],mode=null,mouse={x:0,y:0},sel=-1,cb=null,selSet=new Set(),box=null,drag=null,dragged=false,txtSel=-1,
+    // view zoom/pan (paper mm space)
+    V={z:1,x:0,y:0}; // z=1 shows full 210x297
 try{
   const j=localStorage.getItem('bhumi_v3');
   if(j){const o=JSON.parse(j);S={...S,...o};if(!S.texts)S.texts=[];if(S.ptFs==null)S.ptFs=4;if(S.msFs==null)S.msFs=3.2;if(S.labOff==null)S.labOff=1.6}
@@ -61,6 +68,43 @@ try{
 const K=()=>1000/S.scale,say=t=>$('st').textContent=t,nm=i=>S.pts[i]?.n||'•';
 const save=()=>{try{localStorage.setItem('bhumi_v3',JSON.stringify(S))}catch(e){}};
 const letter=n=>n<26?String.fromCharCode(65+n):String.fromCharCode(65+n%26)+Math.floor(n/26);
+
+function applyView(){
+  const w=210/V.z, h=297/V.z;
+  // clamp pan so paper stays somewhat visible
+  V.x=Math.max(-20,Math.min(210-w+20,V.x));
+  V.y=Math.max(-20,Math.min(297-h+20,V.y));
+  sv.setAttribute('viewBox',`${V.x} ${V.y} ${w} ${h}`);
+  $('zinfo').textContent=Math.round(V.z*100)+'%';
+}
+function zoomBy(factor,cx,cy){
+  // cx,cy = paper coords to keep under cursor (optional)
+  const oldZ=V.z;
+  V.z=Math.max(0.5,Math.min(8,V.z*factor));
+  if(cx!=null&&cy!=null){
+    // keep (cx,cy) stable in view
+    V.x=cx-(cx-V.x)*(oldZ/V.z);
+    V.y=cy-(cy-V.y)*(oldZ/V.z);
+  }else{
+    // zoom toward center of current view
+    const cx2=V.x+(210/oldZ)/2, cy2=V.y+(297/oldZ)/2;
+    V.x=cx2-(210/V.z)/2;
+    V.y=cy2-(297/V.z)/2;
+  }
+  applyView();
+}
+function zoomReset(){V={z:1,x:0,y:0};applyView();say('View reset to 100%')}
+function zoomAtEvent(e,factor){
+  const p=evPt(e);
+  zoomBy(factor,p.x*K(),p.y*K()); // p is in meters; need paper mm
+}
+// fix: evPt returns meters. Paper mm = meters * K()
+function paperFromEvent(e){
+  const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+  const q=p.matrixTransform(sv.getScreenCTM().inverse());
+  return{x:q.x,y:q.y}; // already in viewBox units = paper mm
+}
+
 function addPt(x,y,named=true){S.pts.push({x,y,n:named?letter(S.nn++):''});return S.pts.length-1}
 function addLine(a,b,k,len){
   const L={a,b,k:k||'m'};
@@ -91,7 +135,11 @@ function setLabDist(k,i){
 }
 function clearAll(){commit(()=>{S.pts=[];S.lines=[];S.labs=[];S.tris=[];S.texts=[];S.nn=0});sel=-1;txtSel=-1;say('Cleared (Undo brings it back). Click on paper for point A')}
 const snapOn=()=>$('sp').checked,angOn=()=>$('sa').checked;
-function evPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());return{x:q.x/K(),y:q.y/K()}}
+// mouse → meters (model space)
+function evPt(e){
+  const q=paperFromEvent(e);
+  return{x:q.x/K(),y:q.y/K()};
+}
 function near(p){let b=-1,r=(snapOn()?5:1.8)/K();S.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<r){r=d;b=i}});return b}
 function nearText(p){let b=-1,r=10/K();S.texts.forEach((t,i)=>{const d=Math.hypot(t.x-p.x,t.y-p.y);if(d<r){r=d;b=i}});return b}
 function dirTo(f,m){let a=Math.atan2(m.y-f.y,m.x-f.x);
@@ -105,7 +153,6 @@ function tri(P,Q,a,b,m){const dx=Q.x-P.x,dy=Q.y-P.y,d=Math.hypot(dx,dy);if(d<1e-
 function off(P,Q,dd,o,m){const dx=Q.x-P.x,dy=Q.y-P.y,d=Math.hypot(dx,dy);if(d<1e-9)return null;
  const ux=dx/d,uy=dy/d,fx=P.x+ux*dd,fy=P.y+uy*dd,s=(ux*(m.y-fy)-uy*(m.x-fx))>=0?1:-1;
  return{fx,fy,x:fx-uy*o*s,y:fy+ux*o*s}}
-// label geometry – distance controllable
 function lg(x1,y1,x2,y2,below,dist){
   let a=Math.atan2(y2-y1,x2-x1);if(a>Math.PI/2||a<-Math.PI/2)a+=Math.PI;
   const d=dist!=null?dist:(S.labOff||1.6);
@@ -134,7 +181,6 @@ function draw(){const k=K();
   h+=`<circle cx="${x}" cy="${y}" r="${p.n?1.1:0.6}" fill="#e11d48" data-pt="${i}" style="cursor:move;pointer-events:all"/>`;
   if(p.n && S.showPts)h+=`<text x="${x+1.6}" y="${y-1.5}" font-size="${S.ptFs||4}" font-weight="700" fill="#111" font-family="Noto Sans, Noto Sans Malayalam, sans-serif" pointer-events="none">${p.n}</text>`;
   if(i==sel||selSet.has(i))h+=`<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="#f59e0b" stroke-width=".45"/>`});
- // free texts (supports Malayalam)
  S.texts.forEach((tx,ti)=>{
    const x=tx.x*k,y=tx.y*k,align=tx.align||'middle',fsz=tx.size||(S.ptFs||4);
    const selSt=ti===txtSel?' stroke="#f59e0b" stroke-width=".35" paint-order="stroke"':'';
@@ -149,7 +195,7 @@ function draw(){const k=K();
     else if(m.t=='off2'){const o=off(p,S.pts[m.q],m.d,m.o,mouse);if(o)h+=D(o.fx*k,o.fy*k,o.x*k,o.y*k)}
     else if(m.t=='pen'){const j=near(mouse),e=j>=0?mm(j):{x:mouse.x*k,y:mouse.y*k};h+=D(A.x,A.y,e.x,e.y)}
   }
-  if(m.t=='text')h+=`<circle cx="${mouse.x*k}" cy="${mouse.y*k}" r="1.6" fill="none" stroke="#0ea5e9" stroke-width=".4"/>`;
+  if(m.t=='text'){const pp=paperFromEvent?null:null; h+=`<circle cx="${mouse.x*k}" cy="${mouse.y*k}" r="1.6" fill="none" stroke="#0ea5e9" stroke-width=".4"/>`}
  }
  if(box)h+=`<rect x="${Math.min(box.x1,box.x2)*k}" y="${Math.min(box.y1,box.y2)*k}" width="${Math.abs(box.x2-box.x1)*k}" height="${Math.abs(box.y2-box.y1)*k}" fill="#3b82f622" stroke="#3b82f6" stroke-width=".3" stroke-dasharray="1.5 1"/>`;
  const ar=areas();
@@ -195,12 +241,25 @@ document.onkeydown=e=>{
     else if(sel>=0){S.pts[sel].x+=dx;S.pts[sel].y+=dy}
     save();draw();
   }
+  // keyboard zoom
+  else if((e.key==='='||e.key==='+')&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();zoomBy(1.25)}
+  else if((e.key==='-'||e.key==='_')&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();zoomBy(0.8)}
+  else if(e.key==='0'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();zoomReset()}
 };
 $('sc').onchange=e=>{S.scale=Math.max(1,+e.target.value||500);save();draw()};
 $('showPts').onchange=e=>{S.showPts=e.target.checked;save();draw()};
 $('ptFs').onchange=e=>{S.ptFs=Math.max(2,Math.min(14,+e.target.value||4));save();draw()};
 $('msFs').onchange=e=>{S.msFs=Math.max(2,Math.min(12,+e.target.value||3.2));save();draw()};
 $('labOff').onchange=e=>{S.labOff=Math.max(0.5,Math.min(12,+e.target.value||1.6));save();draw()};
+
+// mouse wheel zoom toward cursor
+sv.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const factor=e.deltaY<0?1.15:1/1.15;
+  const pp=paperFromEvent(e);
+  zoomBy(factor,pp.x,pp.y);
+},{passive:false});
+
 // tools
 const sLine=i=>ask('Line length from '+nm(i)+' (m)',v=>{mode={t:'line',p:i,len:v};say('Move mouse to direction, then click')});
 const sTri=i=>ask('Length from '+nm(i)+' to new point (m)',v=>{mode={t:'tri1',p:i,l1:v};say('Click the 2nd point (e.g. B)')});
@@ -243,6 +302,7 @@ sv.oncontextmenu=e=>{
   }
   it.push(['⬚ Select all points',()=>{selSet=new Set(S.pts.keys());sel=-1;txtSel=-1;draw();say('All selected – drag any to move')}]);
   it.push(['+ Add free text',addTextMode]);
+  it.push(['🔍 Zoom in',()=>zoomBy(1.25)],['🔍 Zoom out',()=>zoomBy(0.8)],['1:1 Reset view',zoomReset]);
   it.push(['↶ Undo',undo],['✕ Cancel',cancel],['🗑 Clear all',clearAll]);
   const m=$('menu');m.innerHTML='';
   it.forEach(([t,f])=>{const d=document.createElement('div');d.textContent=t;d.onclick=()=>{hideMenu();f()};m.appendChild(d)});
@@ -251,29 +311,46 @@ sv.oncontextmenu=e=>{
   m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+'px';
   draw();
 };
-// mouse: single point drag + multi + text
+
+// pan with middle mouse or Alt+left drag
+let panDrag=null;
 sv.onmousedown=e=>{
+  // middle button or Alt+left = pan
+  if(e.button===1 || (e.button===0 && e.altKey)){
+    e.preventDefault();
+    panDrag={sx:e.clientX,sy:e.clientY,vx:V.x,vy:V.y};
+    sv.style.cursor='grabbing';
+    return;
+  }
   if(e.button||cb||mode)return;
   dragged=false;
   const p=evPt(e),i=near(p),ti=nearText(p);
-  // text drag
   if(ti>=0){
     txtSel=ti;sel=-1;selSet=new Set();
     drag={sx:e.clientX,sy:e.clientY,p,last:p,t:'txt',moved:false};
     return;
   }
-  // single point or multi
   if(i>=0){
-    // if not already in selection, select only this one
     if(!selSet.has(i)){selSet=new Set([i]);sel=i;txtSel=-1}
     drag={sx:e.clientX,sy:e.clientY,p,last:p,t:'move',moved:false};
     draw();
     return;
   }
-  // box select
   drag={sx:e.clientX,sy:e.clientY,p,last:p,t:'box',moved:false};
 };
 sv.onmousemove=e=>{
+  if(panDrag){
+    // convert screen delta to paper mm using current CTM
+    const ctm=sv.getScreenCTM();
+    if(ctm){
+      const dx=(e.clientX-panDrag.sx)/ctm.a;
+      const dy=(e.clientY-panDrag.sy)/ctm.d;
+      V.x=panDrag.vx-dx;
+      V.y=panDrag.vy-dy;
+      applyView();
+    }
+    return;
+  }
   mouse=evPt(e);
   if(drag){
     if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;
@@ -299,6 +376,7 @@ sv.onmousemove=e=>{
   if(mode)draw();
 };
 window.onmouseup=()=>{
+  if(panDrag){panDrag=null;sv.style.cursor='crosshair';return}
   if(!drag)return;
   const d=drag;drag=null;
   if(!d.moved)return;
@@ -322,7 +400,7 @@ sv.onclick=e=>{
     else{
       const ti=nearText(p);
       if(ti>=0){txtSel=ti;sel=-1;selSet=new Set();draw();say('Text selected')}
-      else{selSet=new Set();sel=-1;txtSel=-1;draw();say('Right-click a point for tools. Drag empty area to multi-select')}
+      else{selSet=new Set();sel=-1;txtSel=-1;draw();say('Right-click a point for tools. Wheel=zoom, Alt+drag=pan')}
     }
     return;
   }
@@ -364,7 +442,6 @@ sv.onclick=e=>{
 function pdf(){
   if(!window.jspdf){say('PDF library not loaded (need internet)');return}
   const d=new jspdf.jsPDF({unit:'mm',format:'a4'});
-  // Note: jsPDF has limited Malayalam support without custom font. English numbers & labels will be fine.
   const T=(g,t,c)=>{d.setTextColor(c);d.setFontSize(Math.max(6,S.msFs*2.6));const w=d.getTextWidth(t),r=g.deg*Math.PI/180;d.text(t,g.x-Math.cos(r)*w/2,g.y-Math.sin(r)*w/2,{angle:-g.deg})};
   d.setLineWidth(.4);d.setDrawColor('#000000');d.rect(5,5,200,287);d.setLineWidth(.35);
   S.lines.forEach(l=>{const a=mm(l.a),b=mm(l.b),c=l.k=='o'?'#1d4ed8':'#000000',L=LB(l.a,l.b,l.fl,l.len,l.off);d.setDrawColor(c);d.line(a.x,a.y,b.x,b.y);T(L.g,L.t,c)});
@@ -374,8 +451,7 @@ function pdf(){
   S.texts.forEach(tx=>{
     const x=tx.x*K(),y=tx.y*K();d.setTextColor('#0f172a');d.setFontSize(Math.max(7,(tx.size||S.ptFs)*2.5));
     const al=tx.align==='start'?'left':tx.align==='end'?'right':'center';
-    // Malayalam may not render perfectly in standard jsPDF – user can use SVG screenshot if needed
-    try{d.text(tx.t,x,y,{align:al})}catch(e){d.text('[text]',x,y,{align:al})}
+    try{d.text(tx.t,x,y,{align:al})}catch(err){d.text('[text]',x,y,{align:al})}
   });
   const ar=areas();d.setTextColor('#065f46');d.setFontSize(10);
   ar.forEach((t,i)=>d.text(t,10,287-(ar.length-1-i)*5));
@@ -384,6 +460,7 @@ function pdf(){
 }
 // init
 $('sc').value=S.scale;$('showPts').checked=S.showPts;$('ptFs').value=S.ptFs;$('msFs').value=S.msFs;$('labOff').value=S.labOff;
+applyView();
 draw();
-say(S.pts.length?'Drag points with mouse • Right-click for tools':'Click paper to place point A');
+say(S.pts.length?'Drag points • Wheel=zoom • Alt+drag=pan':'Click paper to place point A • Wheel to zoom');
 </script></body></html>
