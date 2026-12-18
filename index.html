@@ -11,6 +11,7 @@ body{margin:0;font:14px system-ui,sans-serif;background:#d9dde3;color:#222}
 #wrap{display:flex;justify-content:center;padding:10px}
 svg{background:#fff;box-shadow:0 2px 12px #0005;width:min(100%,calc((100vh - 120px)*210/297));height:auto;cursor:crosshair}
 #ar{max-width:700px;margin:0 auto 20px;padding:0 10px;color:#065f46;font-weight:600}
+#bd{position:fixed;pointer-events:none;display:none;z-index:15;font-size:14px;line-height:18px;padding:0 3px;background:#ffffffe0;border:1px solid #999;border-radius:4px}
 #menu{position:fixed;display:none;background:#fff;border:1px solid #999;border-radius:6px;box-shadow:0 4px 14px #0004;z-index:20;min-width:230px}
 #menu div{padding:8px 12px;cursor:pointer}#menu div:hover{background:#e0ecff}
 #dlg{position:fixed;top:60px;left:50%;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 4px 18px #0006;z-index:30}
@@ -20,20 +21,23 @@ svg{background:#fff;box-shadow:0 2px 12px #0005;width:min(100%,calc((100vh - 120
 <label>Scale 1:<input id="sc" type="number" min="1" value="500" style="width:70px"></label>
 <label><input type="checkbox" id="sp" checked> Snap to points</label>
 <label><input type="checkbox" id="sa"> Angle snap 15&deg;</label>
+<label>Points <select id="nf"><option value="A">A, B, C</option><option value="1">1, 2, 3</option></select></label>
+<button onclick="penTool()">&#9998; Pencil</button><button onclick="zoomBy(1/1.3)">&#65291;</button><button onclick="zoomBy(1.3)">&#65293;</button><button onclick="fit()">Fit</button>
 <button onclick="undo()">Undo</button><button onclick="pdf()">Download PDF</button>
 <span id="st"></span></div>
 <div id="dlg"><span id="dl"></span><input id="dv" type="number" step="any" min="0"><button id="dok">OK</button><button id="dx">&#10005;</button></div>
-<div id="menu"></div>
+<div id="menu"></div><div id="bd"></div>
 <div id="wrap"><svg id="sv" viewBox="0 0 210 297"></svg></div>
 <div id="ar"></div>
 <script>
 const $=id=>document.getElementById(id),sv=$('sv');
-let S={pts:[],lines:[],labs:[],tris:[],scale:500,nn:0},hist=[],mode=null,mouse={x:0,y:0},sel=-1,cb=null,selSet=new Set(),box=null,drag=null,dragged=false;
+let S={pts:[],lines:[],labs:[],tris:[],scale:500,nn:0},hist=[],mode=null,mouse={x:0,y:0},sel=-1,cb=null,selSet=new Set(),box=null,drag=null,dragged=false,pan=null,spaceDown=false,lastE=null,vb={x:0,y:0,w:210};
 try{const j=localStorage.getItem('bhumi_v1');if(j)S=JSON.parse(j)}catch(e){}
-const K=()=>1000/S.scale,say=t=>$('st').textContent=t,nm=i=>S.pts[i].n||'•';
+if(!S.fmt)S.fmt='A';{let c=0;S.pts.forEach(p=>{if(p.q===undefined)p.q=p.n?++c:0});S.nn=Math.max(S.nn||0,c)}
+const K=()=>1000/S.scale,say=t=>$('st').textContent=t,pn=p=>p.q?(S.fmt=='1'?''+p.q:letter(p.q-1)):'',nm=i=>pn(S.pts[i])||'•';
 const save=()=>{try{localStorage.setItem('bhumi_v1',JSON.stringify(S))}catch(e){}};
 const letter=n=>n<26?String.fromCharCode(65+n):String.fromCharCode(65+n%26)+Math.floor(n/26);
-function addPt(x,y,named=true){S.pts.push({x,y,n:named?letter(S.nn++):''});return S.pts.length-1}
+function addPt(x,y,named=true){S.pts.push({x,y,q:named?++S.nn:0});return S.pts.length-1}
 function addLine(a,b,k){S.lines.push({a,b,k:k||'m'})}
 function commit(f){hist.push(JSON.stringify(S));f();save();draw()}
 function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());mode=null;selSet=new Set();save();draw()}
@@ -41,7 +45,7 @@ function flipLab(k,i){commit(()=>{if(k=='l')S.lines[i].fl=S.lines[i].fl?0:1;else
 function clearAll(){commit(()=>{S.pts=[];S.lines=[];S.labs=[];S.tris=[];S.nn=0});sel=-1;say('Cleared (Undo brings it back). Click on paper for point A')}
 const snapOn=()=>$('sp').checked,angOn=()=>$('sa').checked;
 function evPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());return{x:q.x/K(),y:q.y/K()}}
-function near(p){let b=-1,r=(snapOn()?5:1.5)/K();S.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<r){r=d;b=i}});return b}
+function near(p){let b=-1,r=(snapOn()?5:1.5)*(vb.w/210)/K();S.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<r){r=d;b=i}});return b}
 function dirTo(f,m){let a=Math.atan2(m.y-f.y,m.x-f.x);
  if(angOn()){const s=Math.PI/12;a=Math.round(a/s)*s}
  if(snapOn())S.pts.forEach(q=>{if(q===f)return;const t=Math.atan2(q.y-f.y,q.x-f.x);let d=Math.abs(a-t);d=Math.min(d,2*Math.PI-d);if(d<.035)a=t});
@@ -60,7 +64,7 @@ const mm=i=>({x:S.pts[i].x*K(),y:S.pts[i].y*K()});
 function LB(a,b,below){const A=mm(a),B=mm(b);return{g:lg(A.x,A.y,B.x,B.y,below),t:Math.hypot(S.pts[a].x-S.pts[b].x,S.pts[a].y-S.pts[b].y).toFixed(2)}}
 function areas(){let T=0;const r=S.tris.map(t=>{const[A,B,C]=t.map(i=>S.pts[i]);
  const a=Math.abs((B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y))/2;T+=a;
- return`Triangle ${t.map(nm).join('')} = ${a.toFixed(2)} m² (${(a/40.4686).toFixed(2)} cents)`});
+ return`Triangle ${t.map(nm).join(S.fmt=='1'?'-':'')} = ${a.toFixed(2)} m² (${(a/40.4686).toFixed(2)} cents)`});
  if(S.tris.length>1)r.push(`Total = ${T.toFixed(2)} m² (${(T/40.4686).toFixed(2)} cents)`);return r}
 function draw(){const k=K();
  let h='<rect x="5" y="5" width="200" height="287" fill="none" stroke="#000" stroke-width=".4"/>';
@@ -69,10 +73,10 @@ function draw(){const k=K();
   h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width=".35"/>`+T(L.g,L.t,c,`data-k="l" data-i="${li}" style="cursor:pointer;pointer-events:all"`)});
  S.labs.forEach((l,li)=>{const L=LB(l.a,l.b,l.below);h+=T(L.g,L.t,'#1d4ed8',`data-k="b" data-i="${li}" style="cursor:pointer;pointer-events:all"`)});
  S.pts.forEach((p,i)=>{const x=p.x*k,y=p.y*k;
-  h+=`<circle cx="${x}" cy="${y}" r="${p.n?.8:.5}" fill="#e11d48"/>`;
-  if(p.n)h+=`<text x="${x+1.4}" y="${y-1.4}" font-size="4" font-weight="700">${p.n}</text>`;
+  h+=`<circle cx="${x}" cy="${y}" r="${p.q?.8:.5}" fill="#e11d48"/>`;
+  if(p.q)h+=`<text x="${x+1.4}" y="${y-1.4}" font-size="4" font-weight="700">${pn(p)}</text>`;
   if(i==sel||selSet.has(i))h+=`<circle cx="${x}" cy="${y}" r="2.4" fill="none" stroke="#f59e0b" stroke-width=".4"/>`});
- if(mode){const m=mode,p=S.pts[m.p],A=mm(m.p);
+ if(mode&&mode.p>=0){const m=mode,p=S.pts[m.p],A=mm(m.p);
   const D=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e11d48" stroke-width=".3" stroke-dasharray="1.5 1"/>`;
   h+=`<circle cx="${A.x}" cy="${A.y}" r="2.4" fill="none" stroke="#e11d48" stroke-width=".4"/>`;
   if(m.t=='line'){const a=dirTo(p,mouse);h+=D(A.x,A.y,(p.x+Math.cos(a)*m.len)*k,(p.y+Math.sin(a)*m.len)*k)}
@@ -83,7 +87,7 @@ function draw(){const k=K();
  const ar=areas();
  ar.forEach((t,i)=>h+=`<text x="10" y="${287-(ar.length-1-i)*5}" font-size="3.6" fill="#065f46">${t}</text>`);
  h+=`<text x="200" y="287" text-anchor="end" font-size="3" fill="#555">Scale 1:${S.scale}</text>`;
- sv.innerHTML=h;$('ar').innerHTML=ar.join('<br>')}
+ sv.innerHTML=h;$('ar').innerHTML=ar.join('<br>');if(lastE)badge(lastE)}
 // input dialog
 function ask(l,f){hideMenu();cb=f;$('dl').textContent=l;$('dv').value='';$('dlg').style.display='flex';$('dv').focus()}
 function okd(){const v=parseFloat($('dv').value);if(!(v>0))return;$('dlg').style.display='none';const f=cb;cb=null;f(v)}
@@ -103,14 +107,17 @@ function hideMenu(){$('menu').style.display='none'}
 document.addEventListener('mousedown',e=>{if(!$('menu').contains(e.target))hideMenu()});
 sv.oncontextmenu=e=>{e.preventDefault();if(cb)return;const i=near(evPt(e)),it=[],tg=e.target.dataset||{};
  if(tg.k)it.push(['⇄ Measurement on the other side',()=>flipLab(tg.k,+tg.i)]);
- if(i>=0){sel=i;const n=nm(i);it.push(['📏 Line from '+n+' (length → direction)',()=>sLine(i)],['△ Triangle point from '+n+' (2 sides)',()=>sTri(i)],['⟂ 90° Offset from '+n,()=>sOff(i)],['✎ Pen: connect '+n+' to other points',()=>{mode={t:'pen',p:i};say('Pen: click the points to connect, one after another. Esc to finish');draw()}])}
- it.push(['⬚ Select all',()=>{selSet=new Set(S.pts.keys());sel=-1;draw();say('All selected. Drag any point to move everything')}],['↶ Undo',undo],['✕ Cancel (Esc)',cancel],['🗑 Clear all',clearAll]);
+ if(i>=0){sel=i;const n=nm(i);it.push(['📏 Line from '+n+' (length → direction)',()=>sLine(i)],['△ Triangle point from '+n+' (2 sides)',()=>sTri(i)],['⟂ 90° Offset from '+n,()=>sOff(i)],['✎ Pencil from '+n+' (then click next point)',()=>{mode={t:'pen',p:i};say('Pencil: click the next point to connect');draw()}])}
+ it.push(['✎ Pencil tool (point → point)',penTool],['⬚ Select all',()=>{selSet=new Set(S.pts.keys());sel=-1;draw();say('All selected. Drag any point to move everything')}],['↶ Undo',undo],['✕ Cancel (Esc)',cancel],['🗑 Clear all',clearAll]);
  const m=$('menu');m.innerHTML='';
  it.forEach(([t,f])=>{const d=document.createElement('div');d.textContent=t;d.onclick=()=>{hideMenu();f()};m.appendChild(d)});
  m.style.display='block';m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-4)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-4)+'px';draw()};
-sv.onmousedown=e=>{if(e.button||cb||mode)return;dragged=false;const p=evPt(e),i=near(p);
+sv.onmousedown=e=>{dragged=false;if(e.button==1||(e.button==0&&spaceDown)){e.preventDefault();pan={sx:e.clientX,sy:e.clientY,x:vb.x,y:vb.y};if(e.button==0)dragged=true;return}
+ if(e.button||cb||mode)return;const p=evPt(e),i=near(p);
  drag={sx:e.clientX,sy:e.clientY,p,last:p,t:(i>=0&&selSet.has(i))?'move':'box',moved:false}};
-sv.onmousemove=e=>{mouse=evPt(e);
+sv.onmousemove=e=>{lastE=e;badge(e);
+ if(pan){const f=vb.w/sv.clientWidth;vb.x=pan.x-(e.clientX-pan.sx)*f;vb.y=pan.y-(e.clientY-pan.sy)*f;setVB();return}
+ mouse=evPt(e);
  if(drag){if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5)return;
   if(!drag.moved){drag.moved=true;dragged=true;if(drag.t=='move'){hist.push(JSON.stringify(S));
    if(S.lines.some(l=>selSet.has(l.a)!=selSet.has(l.b)))say('Moving only the selected points: lines joined to unselected points will change length')}}
@@ -118,7 +125,7 @@ sv.onmousemove=e=>{mouse=evPt(e);
   else box={x1:drag.p.x,y1:drag.p.y,x2:mouse.x,y2:mouse.y};
   draw();return}
  if(mode)draw()};
-window.onmouseup=()=>{if(!drag)return;const d=drag;drag=null;if(!d.moved)return;
+window.onmouseup=()=>{pan=null;if(!drag)return;const d=drag;drag=null;if(!d.moved)return;
  if(d.t=='move'){save();return}
  const b=box;box=null,x1=Math.min(b.x1,b.x2),x2=Math.max(b.x1,b.x2),y1=Math.min(b.y1,b.y2),y2=Math.max(b.y1,b.y2);
  selSet=new Set();S.pts.forEach((p,i)=>{if(p.x>=x1&&p.x<=x2&&p.y>=y1&&p.y<=y2)selSet.add(i)});sel=-1;draw();
@@ -142,20 +149,36 @@ sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=
   commit(()=>{const j=addPt(c.x,c.y);addLine(m.p,j);addLine(m.q,j);S.tris.push([m.p,m.q,j]);sel=j});say('Triangle added. Area is shown below')}
  else if(m.t=='off2'){const o=off(S.pts[m.p],S.pts[m.q],m.d,m.o,p);mode=null;if(!o)return;
   commit(()=>{const f=addPt(o.fx,o.fy,false),j=addPt(o.x,o.y);addLine(f,j,'o');S.labs.push({a:m.p,b:f,below:1});sel=j});say('Offset drawn')}
- else if(m.t=='pen'){if(i<0){say('Click an existing point (Snap to points ON)');return}if(i==m.p)return;
-  const a=m.p,ex=S.lines.some(l=>(l.a==a&&l.b==i)||(l.a==i&&l.b==a));mode={t:'pen',p:i};
-  if(!ex)commit(()=>addLine(a,i));else draw();say('Connected. Click next point, or Esc to finish')}};
+ else if(m.t=='pen'){if(i<0){say('Click on a point (Snap to points ON)');return}
+  if(m.p<0){mode={t:'pen',p:i};draw();say('Click the next point to connect');return}
+  if(i==m.p){mode={t:'pen',p:-1};draw();say('Pencil released. Click a point to start again');return}
+  const a=m.p,ex=S.lines.some(l=>(l.a==a&&l.b==i)||(l.a==i&&l.b==a));mode={t:'pen',p:-1};
+  if(!ex)commit(()=>addLine(a,i));else draw();say('Connected. Click a point to start the next line (Esc = stop pencil)')}};
 function pdf(){if(!window.jspdf){say('PDF library not loaded (internet needed)');return}
  const d=new jspdf.jsPDF({unit:'mm',format:'a4'});
  const T=(g,t,c)=>{d.setTextColor(c);d.setFontSize(9);const w=d.getTextWidth(t),r=g.deg*Math.PI/180;d.text(t,g.x-Math.cos(r)*w/2,g.y-Math.sin(r)*w/2,{angle:-g.deg})};
  d.setLineWidth(.4);d.setDrawColor('#000000');d.rect(5,5,200,287);d.setLineWidth(.35);
  S.lines.forEach(l=>{const a=mm(l.a),b=mm(l.b),c=l.k=='o'?'#1d4ed8':'#000000',L=LB(l.a,l.b,l.fl);d.setDrawColor(c);d.line(a.x,a.y,b.x,b.y);T(L.g,L.t,c)});
  S.labs.forEach(l=>{const L=LB(l.a,l.b,l.below);T(L.g,L.t,'#1d4ed8')});
- S.pts.forEach((p,i)=>{const q=mm(i);d.setFillColor('#e11d48');d.circle(q.x,q.y,p.n?.8:.5,'F');if(p.n){d.setTextColor('#000000');d.setFontSize(11);d.text(p.n,q.x+1.4,q.y-1.4)}});
+ S.pts.forEach((p,i)=>{const q=mm(i);d.setFillColor('#e11d48');d.circle(q.x,q.y,p.q?.8:.5,'F');if(p.q){d.setTextColor('#000000');d.setFontSize(11);d.text(pn(p),q.x+1.4,q.y-1.4)}});
  const ar=areas();d.setTextColor('#065f46');d.setFontSize(10);
  ar.forEach((t,i)=>d.text(t,10,287-(ar.length-1-i)*5));
  d.setTextColor('#555555');d.setFontSize(8);d.text('Scale 1:'+S.scale,200,287,{align:'right'});
  d.save('land-sketch.pdf')}
-$('sc').value=S.scale;draw();
-say(S.pts.length?'Right-click on a point for tools':'Click anywhere on the paper to place point A');
+const ICON={line:'📏',tri1:'△',tri2:'△',off1:'⟂',off2:'⟂',pen:'✏️'};
+function badge(e){const b=$('bd'),ic=mode?ICON[mode.t]:'';if(!ic||cb){b.style.display='none';return}
+ b.textContent=ic;b.style.display='block';b.style.left=(e.clientX+14)+'px';b.style.top=(e.clientY+14)+'px'}
+sv.onmouseleave=()=>{$('bd').style.display='none'};
+function penTool(){hideMenu();mode={t:'pen',p:-1};draw();say('Pencil: click a point to start, then click another point to connect. Esc to stop')}
+function setVB(){sv.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.w*297/210)}
+function mmPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
+function zoomAt(q,f){const w=Math.min(630,Math.max(8,vb.w*f)),r=w/vb.w;vb={x:q.x-(q.x-vb.x)*r,y:q.y-(q.y-vb.y)*r,w};setVB()}
+function zoomBy(f){zoomAt({x:vb.x+vb.w/2,y:vb.y+vb.w*297/420},f)}
+function fit(){vb={x:0,y:0,w:210};setVB()}
+sv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(mmPt(e),e.deltaY>0?1.15:1/1.15)},{passive:false});
+document.addEventListener('keydown',e=>{if(e.code=='Space'&&document.activeElement.tagName!='INPUT'){e.preventDefault();spaceDown=true}});
+document.addEventListener('keyup',e=>{if(e.code=='Space')spaceDown=false});
+$('nf').onchange=e=>{S.fmt=e.target.value;save();draw()};
+$('sc').value=S.scale;$('nf').value=S.fmt;draw();
+say(S.pts.length?'Right-click on a point for tools':'Click anywhere on the paper to place the first point. Mouse wheel = zoom, Space+drag = pan');
 </script></body></html>
