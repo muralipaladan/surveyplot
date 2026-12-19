@@ -56,6 +56,7 @@ function flipLab(k,i){commit(()=>{if(k=='l')S.lines[i].fl=S.lines[i].fl?0:1;else
 function clearAll(){commit(()=>{S.pts=[];S.lines=[];S.labs=[];S.tris=[];S.nn=0;S.tx=[]});sel=-1;say('Cleared (Undo brings it back). Click on paper for point A')}
 const snapOn=()=>$('sp').checked,angOn=()=>$('sa').checked;
 function evPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());return{x:q.x/K(),y:q.y/K()}}
+function nearLine(p){let b=-1,r=4*ZF()/K();S.lines.forEach((l,i)=>{const A=S.pts[l.a],B=S.pts[l.b],dx=B.x-A.x,dy=B.y-A.y,L=dx*dx+dy*dy;let t=L?((p.x-A.x)*dx+(p.y-A.y)*dy)/L:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(p.x-A.x-t*dx,p.y-A.y-t*dy);if(d<r){r=d;b=i}});return b}
 function near(p){let b=-1,r=(snapOn()?5:1.5)*ZF()/K();S.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<r){r=d;b=i}});return b}
 function dirTo(f,m){let a=Math.atan2(m.y-f.y,m.x-f.x);
  if(angOn()){const s=Math.PI/12;a=Math.round(a/s)*s}
@@ -107,7 +108,7 @@ function build(){const k=K(),z=ZF(),fs=(S.msz||9)*.3528*z,fn=(S.nsz||11)*.3528*z
  let h=`<rect x="0" y="0" width="210" height="297" fill="#fff" stroke="#8a93a0" stroke-width="${.3*z}"/><rect x="5" y="5" width="200" height="287" fill="none" stroke="#000" stroke-width="${.4*z}"/>`;
  const T=(g,t,c,a='')=>`<text ${a} transform="translate(${g.x} ${g.y}) rotate(${g.deg})" text-anchor="middle" font-family='${FAM(S.mfam)}' font-size="${fs}" fill="${c}">${t}</text>`;
  S.lines.forEach((l,li)=>{const a=mm(l.a),b=mm(l.b),c=l.k=='o'?'#1d4ed8':'#000';
-  h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${.35*z}"/>`;
+  h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${.35*z}"${{d:' stroke-dasharray="3 1.5"',t:' stroke-dasharray=".4 1.2"',dd:' stroke-dasharray="4 1.2 .4 1.2"'}[l.ls]||''}/>`;
   if(S.sm&&!l.h){const L=LB(l.a,l.b,l.fl,l.u,l.gd);h+=T(L.g,L.t,c,`data-k="l" data-i="${li}" style="cursor:pointer;pointer-events:all"`)}});
  if(S.sm)S.labs.forEach((l,li)=>{const L=LB(l.a,l.b,l.below,l.u,l.gd);h+=T(L.g,L.t,'#1d4ed8',`data-k="b" data-i="${li}" style="cursor:pointer;pointer-events:all"`)});
  S.pts.forEach((p,i)=>{const x=p.x*k,y=p.y*k;
@@ -148,7 +149,9 @@ const sOff=i=>ask('Distance along the line from '+nm(i)+' to offset foot (m)',v=
 function hideMenu(){$('menu').style.display='none'}
 document.addEventListener('mousedown',e=>{if(!$('menu').contains(e.target))hideMenu()});
 sv.oncontextmenu=e=>{e.preventDefault();if(cb)return;const i=near(evPt(e)),it=[],tg=e.target.dataset||{};
- const ti_=+tg.i;
+ const ti_=+tg.i,ln_=(i<0&&!tg.k)?nearLine(evPt(e)):-1;
+ if(ln_>=0){sel=-1;const LT=[['─  Solid line',0],['╌  Dash line','d'],['···  Dotted line','t'],['─·─  Dash-dot line','dd']];
+  LT.forEach(([n,v])=>it.push([n+((S.lines[ln_].ls||0)===v?'  ✓':''),()=>commit(()=>{if(v)S.lines[ln_].ls=v;else delete S.lines[ln_].ls})]))}
  if(tg.k=='l'||tg.k=='b'){it.push(['⇄ Measurement on the other side',()=>flipLab(tg.k,ti_)]);
   if(tg.k=='l')it.push(['↕ Distance from line…',()=>ask('Distance of this measurement from the line (mm)',v=>commit(()=>{S.lines[ti_].gd=v}))],['🙈 Hide this measurement',()=>commit(()=>{S.lines[ti_].h=1})],['↺ Reset measurement position',()=>commit(()=>{const l=S.lines[ti_];delete l.u;delete l.gd})])}
  if(tg.k=='n')it.push(['↺ Reset name position',()=>commit(()=>{delete S.pts[ti_].no})],['🙈 Hide this name',()=>commit(()=>{S.pts[ti_].hn=1})]);
