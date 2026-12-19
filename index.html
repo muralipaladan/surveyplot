@@ -1,147 +1,62 @@
 <!DOCTYPE html>
-<html lang="ml"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Land A4 Sketch — Improved</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Land A4 Sketch</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Malayalam&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chilanka&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Meera&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gayathri&display=swap">
 <style>
-body{margin:0;font:14px "Noto Sans","Noto Sans Malayalam",system-ui,sans-serif;background:#d9dde3;color:#222}
-#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 10px;background:#1e293b;color:#fff;position:sticky;top:0;z-index:5}
-#bar button{padding:5px 10px;border:0;border-radius:5px;background:#3b82f6;color:#fff;cursor:pointer;font-family:inherit}
-#bar button.sec{background:#475569}
-#bar button.zm{background:#0f766e;min-width:36px;font-weight:700}
-#bar label{display:flex;align-items:center;gap:4px;font-size:13px}
-#st{color:#fde68a;flex:1 1 180px;font-size:13px}
-#wrap{display:flex;justify-content:center;padding:10px;overflow:auto;max-height:calc(100vh - 120px)}
-svg{background:#fff;box-shadow:0 2px 12px #0005;width:min(100%,calc((100vh - 150px)*210/297));height:auto;cursor:crosshair;font-family:"Noto Sans","Noto Sans Malayalam",sans-serif;flex-shrink:0}
-#ar{max-width:700px;margin:0 auto 20px;padding:0 10px;color:#065f46;font-weight:600}
-#menu{position:fixed;display:none;background:#fff;border:1px solid #999;border-radius:6px;box-shadow:0 4px 14px #0004;z-index:20;min-width:260px;font-family:inherit}
-#menu div{padding:8px 12px;cursor:pointer;font-size:14px}#menu div:hover{background:#e0ecff}
-#dlg{position:fixed;top:55px;left:50%;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:#fff;padding:12px 16px;border-radius:8px;box-shadow:0 4px 18px #0006;z-index:30;flex-wrap:wrap;max-width:90vw;font-family:inherit}
-#dlg input,#dlg textarea{padding:6px;font-size:14px;font-family:"Noto Sans","Noto Sans Malayalam",sans-serif}
-#dlg textarea{width:240px;height:70px;resize:vertical}
-#dlg .row{display:flex;align-items:center;gap:6px;width:100%}
-#zinfo{font-size:12px;color:#94a3b8;min-width:48px}
+body{margin:0;font:14px system-ui,sans-serif;background:#d9dde3;color:#222}
+#bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 10px;background:#1e293b;color:#fff;position:fixed;left:0;right:0;top:0;z-index:5}
+#bar button{padding:5px 10px;border:0;border-radius:5px;background:#3b82f6;color:#fff;cursor:pointer}
+#st{color:#fde68a;flex:1 1 260px}
+#wrap{display:flex;justify-content:center;padding:10px}
+svg{position:fixed;left:0;top:0;width:100vw;height:100vh;background:#c4cad3;cursor:crosshair}
+#ar{position:fixed;left:8px;bottom:8px;max-width:60vw;padding:4px 8px;background:#ffffffd9;border-radius:6px;color:#065f46;font-weight:600;font-size:13px}#ar:empty{display:none}
+#set,#te{position:fixed;top:52px;display:none;background:#fff;padding:10px;border-radius:8px;box-shadow:0 4px 18px #0006;z-index:25;max-width:330px}#set{right:10px}#te{left:10px}
+#set label{display:block;margin:4px 0}#te textarea{width:300px}#te>div{margin-top:6px}
+#bd{position:fixed;pointer-events:none;display:none;z-index:15;font-size:14px;line-height:18px;padding:0 3px;background:#ffffffe0;border:1px solid #999;border-radius:4px}
+#menu{position:fixed;display:none;background:#fff;border:1px solid #999;border-radius:6px;box-shadow:0 4px 14px #0004;z-index:20;min-width:230px}
+#menu div{padding:8px 12px;cursor:pointer}#menu div:hover{background:#e0ecff}
+#dlg{position:fixed;top:60px;left:50%;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 4px 18px #0006;z-index:30}
+#dlg input{width:100px;padding:5px}
 </style></head><body>
-<div id="bar">
-  <b>Land A4 Sketch</b>
-  <label>Scale 1:<input id="sc" type="number" min="1" value="500" style="width:65px"></label>
-  <label><input type="checkbox" id="sp" checked> Snap</label>
-  <label><input type="checkbox" id="sa"> ∠15°</label>
-  <label><input type="checkbox" id="showPts" checked> Point labels</label>
-  <label>Pt font<input id="ptFs" type="number" min="2" max="14" value="4" step="0.5" style="width:48px"></label>
-  <label>Meas font<input id="msFs" type="number" min="2" max="12" value="3.2" step="0.2" style="width:48px"></label>
-  <label>Label dist<input id="labOff" type="number" min="0.5" max="12" value="1.6" step="0.2" style="width:48px" title="Default distance of measurement from line (mm on paper)"></label>
-  <button class="zm" onclick="zoomBy(1.25)" title="Zoom in (or mouse wheel)">+</button>
-  <button class="zm" onclick="zoomBy(0.8)" title="Zoom out (or mouse wheel)">−</button>
-  <button class="sec" onclick="zoomReset()" title="Reset zoom &amp; pan">1:1</button>
-  <span id="zinfo">100%</span>
-  <button onclick="undo()">Undo</button>
-  <button class="sec" onclick="addTextMode()">+ Text</button>
-  <button onclick="pdf()">PDF</button>
-  <span id="st"></span>
-</div>
-<div id="dlg">
-  <div class="row"><span id="dl"></span></div>
-  <input id="dv" type="number" step="any" min="0">
-  <textarea id="dt" style="display:none" placeholder="മലയാളം / English text..."></textarea>
-  <div class="row" id="txtOpts" style="display:none">
-    <label>Font size <input id="tfs" type="number" min="2" max="16" value="4" step="0.5" style="width:55px"></label>
-  </div>
-  <button id="dok">OK</button><button id="dx">✕</button>
-</div>
-<div id="menu"></div>
+<div id="bar"><b>Land A4 Sketch</b>
+<label>Scale 1:<input id="sc" type="number" min="1" value="500" style="width:70px"></label>
+<label><input type="checkbox" id="sp" checked> Snap to points</label>
+<label><input type="checkbox" id="sa"> Angle snap 15&deg;</label>
+<label>Points <select id="nf"><option value="A">A, B, C</option><option value="1">1, 2, 3</option></select></label>
+<button onclick="addTx({x:105,y:20})">T Text</button><button onclick="$('set').style.display=$('set').style.display=='block'?'none':'block'">&#9881; Settings</button><button onclick="penTool()">&#9998; Pencil</button><button onclick="zoomBy(1/1.3)">&#65291;</button><button onclick="zoomBy(1.3)">&#65293;</button><button onclick="fit()">Fit</button><span id="zm"></span>
+<button onclick="undo()">Undo</button><button onclick="pdf()">Download PDF</button>
+<span id="st"></span></div>
+<div id="dlg"><span id="dl"></span><input id="dv" type="number" step="any" min="0"><button id="dok">OK</button><button id="dx">&#10005;</button></div>
+<div id="set"><label>Measurement distance from line <input id="sg" type="number" step=".1" min=".2" style="width:54px"> mm</label>
+<label>Measurement font <select id="mf"></select> <input id="mz" type="number" min="4" max="40" style="width:46px"> pt</label>
+<label>Point name font <select id="nf2"></select> <input id="nz" type="number" min="4" max="40" style="width:46px"> pt</label>
+<label><input type="checkbox" id="shn"> Show point names (A,B,C / 1,2,3)</label><label><input type="checkbox" id="shm"> Show measurements</label><button id="uh">Unhide all hidden</button></div>
+<div id="te"><textarea id="tt" rows="3"></textarea><div><select id="tf"></select> <input id="ts" type="number" min="4" max="100" style="width:50px"> pt
+<select id="ta"><option value="l">Left</option><option value="c">Centre</option><option value="r">Right</option></select>
+<label><input type="checkbox" id="tb">Bold</label> Rotate <input id="tr" type="number" style="width:52px">&deg;</div>
+<div><button id="tc">Centre on page</button> <button id="td">Delete</button> <button id="tk">Done</button></div></div>
+<div id="menu"></div><div id="bd"></div>
 <div id="wrap"><svg id="sv" viewBox="0 0 210 297"></svg></div>
 <div id="ar"></div>
 <script>
 const $=id=>document.getElementById(id),sv=$('sv');
-let S={pts:[],lines:[],labs:[],tris:[],texts:[],scale:500,nn:0,showPts:true,ptFs:4,msFs:3.2,labOff:1.6},
-    hist=[],mode=null,mouse={x:0,y:0},sel=-1,cb=null,selSet=new Set(),box=null,drag=null,dragged=false,txtSel=-1,
-    // view zoom/pan (paper mm space)
-    V={z:1,x:0,y:0}; // z=1 shows full 210x297
-try{
-  const j=localStorage.getItem('bhumi_v3');
-  if(j){const o=JSON.parse(j);S={...S,...o};if(!S.texts)S.texts=[];if(S.ptFs==null)S.ptFs=4;if(S.msFs==null)S.msFs=3.2;if(S.labOff==null)S.labOff=1.6}
-}catch(e){}
-const K=()=>1000/S.scale,say=t=>$('st').textContent=t,nm=i=>S.pts[i]?.n||'•';
-const save=()=>{try{localStorage.setItem('bhumi_v3',JSON.stringify(S))}catch(e){}};
+let S={pts:[],lines:[],labs:[],tris:[],scale:500,nn:0},hist=[],mode=null,mouse={x:0,y:0},sel=-1,cb=null,selSet=new Set(),box=null,drag=null,dragged=false,pan=null,spaceDown=false,lastE=null,vb={x:0,y:0,w:210};
+try{const j=localStorage.getItem('bhumi_v1');if(j)S=JSON.parse(j)}catch(e){}
+if(!S.fmt)S.fmt='A';{let c=0;S.pts.forEach(p=>{if(p.q===undefined)p.q=p.n?++c:0});S.nn=Math.max(S.nn||0,c)}
+const K=()=>1000/S.scale,say=t=>$('st').textContent=t,pn=p=>p.q?(S.fmt=='1'?''+p.q:letter(p.q-1)):'',nm=i=>pn(S.pts[i])||'•';
+const save=()=>{try{localStorage.setItem('bhumi_v1',JSON.stringify(S))}catch(e){}};
 const letter=n=>n<26?String.fromCharCode(65+n):String.fromCharCode(65+n%26)+Math.floor(n/26);
-
-function applyView(){
-  const w=210/V.z, h=297/V.z;
-  // clamp pan so paper stays somewhat visible
-  V.x=Math.max(-20,Math.min(210-w+20,V.x));
-  V.y=Math.max(-20,Math.min(297-h+20,V.y));
-  sv.setAttribute('viewBox',`${V.x} ${V.y} ${w} ${h}`);
-  $('zinfo').textContent=Math.round(V.z*100)+'%';
-}
-function zoomBy(factor,cx,cy){
-  // cx,cy = paper coords to keep under cursor (optional)
-  const oldZ=V.z;
-  V.z=Math.max(0.5,Math.min(8,V.z*factor));
-  if(cx!=null&&cy!=null){
-    // keep (cx,cy) stable in view
-    V.x=cx-(cx-V.x)*(oldZ/V.z);
-    V.y=cy-(cy-V.y)*(oldZ/V.z);
-  }else{
-    // zoom toward center of current view
-    const cx2=V.x+(210/oldZ)/2, cy2=V.y+(297/oldZ)/2;
-    V.x=cx2-(210/V.z)/2;
-    V.y=cy2-(297/V.z)/2;
-  }
-  applyView();
-}
-function zoomReset(){V={z:1,x:0,y:0};applyView();say('View reset to 100%')}
-function zoomAtEvent(e,factor){
-  const p=evPt(e);
-  zoomBy(factor,p.x*K(),p.y*K()); // p is in meters; need paper mm
-}
-// fix: evPt returns meters. Paper mm = meters * K()
-function paperFromEvent(e){
-  const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
-  const q=p.matrixTransform(sv.getScreenCTM().inverse());
-  return{x:q.x,y:q.y}; // already in viewBox units = paper mm
-}
-
-function addPt(x,y,named=true){S.pts.push({x,y,n:named?letter(S.nn++):''});return S.pts.length-1}
-function addLine(a,b,k,len){
-  const L={a,b,k:k||'m'};
-  if(len!=null)L.len=+Number(len).toFixed(4);
-  else L.len=+Math.hypot(S.pts[a].x-S.pts[b].x,S.pts[a].y-S.pts[b].y).toFixed(4);
-  S.lines.push(L);
-}
+function addPt(x,y,named=true){S.pts.push({x,y,q:named?++S.nn:0});return S.pts.length-1}
+function addLine(a,b,k){S.lines.push({a,b,k:k||'m'})}
 function commit(f){hist.push(JSON.stringify(S));f();save();draw()}
-function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());mode=null;selSet=new Set();txtSel=-1;save();draw()}
-function flipLab(k,i){
-  commit(()=>{
-    if(k=='l')S.lines[i].fl=S.lines[i].fl?0:1;
-    else if(k=='b')S.labs[i].below=S.labs[i].below?0:1;
-    else if(k=='t')S.texts[i].align=(S.texts[i].align||'middle')==='middle'?'start':(S.texts[i].align==='start'?'end':'middle');
-  });
-  say(k=='t'?'Text alignment changed':'Measurement moved to the other side');
-}
-function setLabDist(k,i){
-  const cur=(k==='l'?S.lines[i].off:S.labs[i].off);
-  const def=S.labOff||1.6;
-  ask('Label distance from line (paper mm, current: '+(cur!=null?cur:def)+')',v=>{
-    commit(()=>{
-      if(k==='l')S.lines[i].off=v;
-      else S.labs[i].off=v;
-    });
-    say('Label distance set to '+v);
-  });
-}
-function clearAll(){commit(()=>{S.pts=[];S.lines=[];S.labs=[];S.tris=[];S.texts=[];S.nn=0});sel=-1;txtSel=-1;say('Cleared (Undo brings it back). Click on paper for point A')}
+function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());mode=null;selSet=new Set();save();draw()}
+function flipLab(k,i){commit(()=>{if(k=='l')S.lines[i].fl=S.lines[i].fl?0:1;else S.labs[i].below=S.labs[i].below?0:1});say('Measurement moved to the other side')}
+function clearAll(){commit(()=>{S.pts=[];S.lines=[];S.labs=[];S.tris=[];S.nn=0;S.tx=[]});sel=-1;say('Cleared (Undo brings it back). Click on paper for point A')}
 const snapOn=()=>$('sp').checked,angOn=()=>$('sa').checked;
-// mouse → meters (model space)
-function evPt(e){
-  const q=paperFromEvent(e);
-  return{x:q.x/K(),y:q.y/K()};
-}
-function near(p){let b=-1,r=(snapOn()?5:1.8)/K();S.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<r){r=d;b=i}});return b}
-function nearText(p){let b=-1,r=10/K();S.texts.forEach((t,i)=>{const d=Math.hypot(t.x-p.x,t.y-p.y);if(d<r){r=d;b=i}});return b}
+function evPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());return{x:q.x/K(),y:q.y/K()}}
+function near(p){let b=-1,r=(snapOn()?5:1.5)*ZF()/K();S.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<r){r=d;b=i}});return b}
 function dirTo(f,m){let a=Math.atan2(m.y-f.y,m.x-f.x);
  if(angOn()){const s=Math.PI/12;a=Math.round(a/s)*s}
  if(snapOn())S.pts.forEach(q=>{if(q===f)return;const t=Math.atan2(q.y-f.y,q.x-f.x);let d=Math.abs(a-t);d=Math.min(d,2*Math.PI-d);if(d<.035)a=t});
@@ -153,314 +68,182 @@ function tri(P,Q,a,b,m){const dx=Q.x-P.x,dy=Q.y-P.y,d=Math.hypot(dx,dy);if(d<1e-
 function off(P,Q,dd,o,m){const dx=Q.x-P.x,dy=Q.y-P.y,d=Math.hypot(dx,dy);if(d<1e-9)return null;
  const ux=dx/d,uy=dy/d,fx=P.x+ux*dd,fy=P.y+uy*dd,s=(ux*(m.y-fy)-uy*(m.x-fx))>=0?1:-1;
  return{fx,fy,x:fx-uy*o*s,y:fy+ux*o*s}}
-function lg(x1,y1,x2,y2,below,dist){
-  let a=Math.atan2(y2-y1,x2-x1);if(a>Math.PI/2||a<-Math.PI/2)a+=Math.PI;
-  const d=dist!=null?dist:(S.labOff||1.6);
-  const s=below?-1:1;
-  return{x:(x1+x2)/2+Math.sin(a)*d*s,y:(y1+y2)/2-Math.cos(a)*d*s,deg:a*180/Math.PI};
-}
+// label geometry + layout: text keeps a constant screen size and is placed to avoid overlaps
+let pdfMode=false,lay=null,layKey='';
+function fitW(){const cw=sv.clientWidth||innerWidth,ch=(sv.clientHeight||innerHeight)-$('bar').offsetHeight;return Math.max(210*1.06,297*1.06*cw/Math.max(100,ch))}
+const ZF=()=>pdfMode?1:vb.w/fitW();
 const mm=i=>({x:S.pts[i].x*K(),y:S.pts[i].y*K()});
-function LB(a,b,below,storedLen,off){
-  const A=mm(a),B=mm(b);
-  const t=(storedLen!=null?storedLen:Math.hypot(S.pts[a].x-S.pts[b].x,S.pts[a].y-S.pts[b].y)).toFixed(2);
-  return{g:lg(A.x,A.y,B.x,B.y,below,off),t};
-}
+function lg(x1,y1,x2,y2,below,u,gd){const z=ZF(),fs=(S.msz||9)*.3528*z;let a=Math.atan2(y2-y1,x2-x1);if(a>Math.PI/2||a<-Math.PI/2)a+=Math.PI;
+ const g=(gd===undefined?(S.gap===undefined?1.2:S.gap):gd)*z,o=below?-(g+.75*fs):g,t=u===undefined?.5:u;
+ return{x:x1+(x2-x1)*t+Math.sin(a)*o,y:y1+(y2-y1)*t-Math.cos(a)*o,deg:a*180/Math.PI,a}}
+function LB(a,b,below,u,gd){const A=mm(a),B=mm(b);return{g:lg(A.x,A.y,B.x,B.y,below,u,gd),t:Math.hypot(S.pts[a].x-S.pts[b].x,S.pts[a].y-S.pts[b].y).toFixed(2)}}
+function lrect(g,t){const fs=3.2*ZF();return{cx:g.x+Math.sin(g.a)*.4*fs,cy:g.y-Math.cos(g.a)*.4*fs,hw:t.length*.58*fs/2,hh:.45*fs,a:g.a}}
+function hit(A,B){const ax=[[Math.cos(A.a),Math.sin(A.a)],[-Math.sin(A.a),Math.cos(A.a)],[Math.cos(B.a),Math.sin(B.a)],[-Math.sin(B.a),Math.cos(B.a)]];
+ for(const[x,y]of ax){const pr=R=>{const c=R.cx*x+R.cy*y,e=R.hw*Math.abs(Math.cos(R.a)*x+Math.sin(R.a)*y)+R.hh*Math.abs(-Math.sin(R.a)*x+Math.cos(R.a)*y);return[c-e,c+e]},p=pr(A),q=pr(B);
+  if(p[1]<q[0]||q[1]<p[0])return false}return true}
+function segHit(R,x1,y1,x2,y2){const c=Math.cos(R.a),s=Math.sin(R.a),f=(x,y)=>[(x-R.cx)*c+(y-R.cy)*s,-(x-R.cx)*s+(y-R.cy)*c],[ax,ay]=f(x1,y1),[bx,by]=f(x2,y2),dx=bx-ax,dy=by-ay;let t0=0,t1=1;
+ for(const[p,q]of[[-dx,ax+R.hw],[dx,R.hw-ax],[-dy,ay+R.hh],[dy,R.hh-ay]]){if(p===0){if(q<0)return false}else{const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}
+ return true}
+function layout(){const z=ZF(),fsn=4*z,segs=S.lines.map(l=>[mm(l.a),mm(l.b)]),placed=[],out={n:[],l:[],b:[]};
+ S.pts.forEach((p,i)=>{const q=mm(i);placed.push({cx:q.x,cy:q.y,hw:.9*z,hh:.9*z,a:0})});
+ const cost=(R,skip)=>{let c=0;placed.forEach(P=>{if(hit(R,P))c+=3});segs.forEach((g,k)=>{if(k!==skip&&segHit(R,g[0].x,g[0].y,g[1].x,g[1].y))c+=1});return c};
+ S.pts.forEach((p,i)=>{if(!p.q)return;const q=mm(i),w=pn(p).length*.65*fsn,h=.8*fsn;let best=null,bc=1e9;
+  for(const[dx,dy]of[[1,-1],[1,1],[-1,-1],[-1,1],[0,-1],[0,1],[1,0],[-1,0]]){
+   const R={cx:q.x+dx*(w/2+1.3*z),cy:q.y+dy*(h/2+1.3*z),hw:w/2,hh:h/2,a:0},c=cost(R,-1);if(c<bc){bc=c;best=R;if(!c)break}}
+  placed.push(best);out.n[i]=best});
+ const place=(a,b,fl,skip,store,k)=>{let best=null,bc=1e9;
+  [[!!fl,0],[!fl,.5]].forEach(([sd,pen])=>[.5,.38,.62,.26,.74,.14,.86].forEach(u=>{const L=LB(a,b,sd,u),R=lrect(L.g,L.t),c=cost(R,skip)+pen;if(c<bc){bc=c;best={L,R}}}));
+  placed.push(best.R);store[k]=best.L};
+ S.lines.forEach((l,k)=>place(l.a,l.b,l.fl,k,out.l,k));
+ S.labs.forEach((l,k)=>place(l.a,l.b,l.below,-1,out.b,k));
+ return out}
 function areas(){let T=0;const r=S.tris.map(t=>{const[A,B,C]=t.map(i=>S.pts[i]);
  const a=Math.abs((B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y))/2;T+=a;
- return`Triangle ${t.map(nm).join('')} = ${a.toFixed(2)} m² (${(a/40.4686).toFixed(2)} cents)`});
+ return`Triangle ${t.map(nm).join(S.fmt=='1'?'-':'')} = ${a.toFixed(2)} m² (${(a/40.4686).toFixed(2)} cents)`});
  if(S.tris.length>1)r.push(`Total = ${T.toFixed(2)} m² (${(T/40.4686).toFixed(2)} cents)`);return r}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'&#10;')}
-function draw(){const k=K();
- let h='<rect x="5" y="5" width="200" height="287" fill="none" stroke="#000" stroke-width=".4"/>';
- const fs=S.msFs||3.2;
- const T=(g,t,c,a='')=>`<text ${a} transform="translate(${g.x} ${g.y}) rotate(${g.deg})" text-anchor="middle" font-size="${fs}" fill="${c}" font-family="Noto Sans, Noto Sans Malayalam, sans-serif">${t}</text>`;
- S.lines.forEach((l,li)=>{const a=mm(l.a),b=mm(l.b),c=l.k=='o'?'#1d4ed8':'#000',L=LB(l.a,l.b,l.fl,l.len,l.off);
-  h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width=".35"/>`+T(L.g,L.t,c,`data-k="l" data-i="${li}" style="cursor:pointer;pointer-events:all"`)});
- S.labs.forEach((l,li)=>{const L=LB(l.a,l.b,l.below,l.len,l.off);h+=T(L.g,L.t,'#1d4ed8',`data-k="b" data-i="${li}" style="cursor:pointer;pointer-events:all"`)});
+const FONTS={'Default':'system-ui,"Noto Sans Malayalam",sans-serif','Noto Sans Malayalam':'"Noto Sans Malayalam",sans-serif','Noto Serif Malayalam':'"Noto Serif Malayalam",serif','Manjari':'Manjari,sans-serif','Anek Malayalam':'"Anek Malayalam",sans-serif','Baloo Chettan 2':'"Baloo Chettan 2",sans-serif','Chilanka':'Chilanka,cursive','Meera':'Meera,sans-serif','Gayathri':'Gayathri,sans-serif','Arial':'Arial,"Noto Sans Malayalam",sans-serif','Times':'"Times New Roman","Noto Serif Malayalam",serif','Courier':'"Courier New",monospace'};
+const FAM=k=>FONTS[k]||FONTS.Default,esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function build(){const k=K(),z=ZF(),fs=(S.msz||9)*.3528*z,fn=(S.nsz||11)*.3528*z,P=!pdfMode;
+ let h=`<rect x="0" y="0" width="210" height="297" fill="#fff" stroke="#8a93a0" stroke-width="${.3*z}"/><rect x="5" y="5" width="200" height="287" fill="none" stroke="#000" stroke-width="${.4*z}"/>`;
+ const T=(g,t,c,a='')=>`<text ${a} transform="translate(${g.x} ${g.y}) rotate(${g.deg})" text-anchor="middle" font-family='${FAM(S.mfam)}' font-size="${fs}" fill="${c}">${t}</text>`;
+ S.lines.forEach((l,li)=>{const a=mm(l.a),b=mm(l.b),c=l.k=='o'?'#1d4ed8':'#000';
+  h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${.35*z}"/>`;
+  if(S.sm&&!l.h){const L=LB(l.a,l.b,l.fl,l.u,l.gd);h+=T(L.g,L.t,c,`data-k="l" data-i="${li}" style="cursor:pointer;pointer-events:all"`)}});
+ if(S.sm)S.labs.forEach((l,li)=>{const L=LB(l.a,l.b,l.below,l.u,l.gd);h+=T(L.g,L.t,'#1d4ed8',`data-k="b" data-i="${li}" style="cursor:pointer;pointer-events:all"`)});
  S.pts.forEach((p,i)=>{const x=p.x*k,y=p.y*k;
-  h+=`<circle cx="${x}" cy="${y}" r="${p.n?1.1:0.6}" fill="#e11d48" data-pt="${i}" style="cursor:move;pointer-events:all"/>`;
-  if(p.n && S.showPts)h+=`<text x="${x+1.6}" y="${y-1.5}" font-size="${S.ptFs||4}" font-weight="700" fill="#111" font-family="Noto Sans, Noto Sans Malayalam, sans-serif" pointer-events="none">${p.n}</text>`;
-  if(i==sel||selSet.has(i))h+=`<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="#f59e0b" stroke-width=".45"/>`});
- S.texts.forEach((tx,ti)=>{
-   const x=tx.x*k,y=tx.y*k,align=tx.align||'middle',fsz=tx.size||(S.ptFs||4);
-   const selSt=ti===txtSel?' stroke="#f59e0b" stroke-width=".35" paint-order="stroke"':'';
-   h+=`<text x="${x}" y="${y}" font-size="${fsz}" fill="#0f172a" text-anchor="${align}" font-family="Noto Sans, Noto Sans Malayalam, sans-serif" data-k="t" data-i="${ti}" style="cursor:move;pointer-events:all"${selSt}>${esc(tx.t)}</text>`;
- });
- if(mode){const m=mode;
-  const D=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e11d48" stroke-width=".3" stroke-dasharray="1.5 1"/>`;
-  if(m.t!=='text' && m.p!=null){const p=S.pts[m.p],A=mm(m.p);
-    h+=`<circle cx="${A.x}" cy="${A.y}" r="2.4" fill="none" stroke="#e11d48" stroke-width=".4"/>`;
-    if(m.t=='line'){const a=dirTo(p,mouse);h+=D(A.x,A.y,(p.x+Math.cos(a)*m.len)*k,(p.y+Math.sin(a)*m.len)*k)}
-    else if(m.t=='tri2'){const c=tri(p,S.pts[m.q],m.l1,m.l2,mouse);if(c){const B=mm(m.q);h+=D(A.x,A.y,c.x*k,c.y*k)+D(B.x,B.y,c.x*k,c.y*k)}}
-    else if(m.t=='off2'){const o=off(p,S.pts[m.q],m.d,m.o,mouse);if(o)h+=D(o.fx*k,o.fy*k,o.x*k,o.y*k)}
-    else if(m.t=='pen'){const j=near(mouse),e=j>=0?mm(j):{x:mouse.x*k,y:mouse.y*k};h+=D(A.x,A.y,e.x,e.y)}
-  }
-  if(m.t=='text'){const pp=paperFromEvent?null:null; h+=`<circle cx="${mouse.x*k}" cy="${mouse.y*k}" r="1.6" fill="none" stroke="#0ea5e9" stroke-width=".4"/>`}
- }
- if(box)h+=`<rect x="${Math.min(box.x1,box.x2)*k}" y="${Math.min(box.y1,box.y2)*k}" width="${Math.abs(box.x2-box.x1)*k}" height="${Math.abs(box.y2-box.y1)*k}" fill="#3b82f622" stroke="#3b82f6" stroke-width=".3" stroke-dasharray="1.5 1"/>`;
+  h+=`<circle cx="${x}" cy="${y}" r="${(p.q?.8:.5)*z}" fill="#e11d48"/>`;
+  if(p.q&&S.sn&&!p.hn){const t=pn(p),w=t.length*.62*fn,o=p.no?{x:p.no.x*z,y:p.no.y*z}:{x:1.3*z+w/2,y:-(1.3*z+.4*fn)};
+   h+=`<text data-k="n" data-i="${i}" x="${x+o.x}" y="${y+o.y+.35*fn}" text-anchor="middle" font-family='${FAM(S.nfam)}' font-size="${fn}" font-weight="700" style="cursor:move;pointer-events:all">${t}</text>`}
+  if(P&&(i==sel||selSet.has(i)))h+=`<circle cx="${x}" cy="${y}" r="${2.4*z}" fill="none" stroke="#f59e0b" stroke-width="${.4*z}"/>`});
+ if(P&&mode&&mode.p>=0){const m=mode,p=S.pts[m.p],A=mm(m.p);
+  const D=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e11d48" stroke-width="${.3*z}" stroke-dasharray="${1.5*z} ${z}"/>`;
+  h+=`<circle cx="${A.x}" cy="${A.y}" r="${2.4*z}" fill="none" stroke="#e11d48" stroke-width="${.4*z}"/>`;
+  if(m.t=='line'){const a=dirTo(p,mouse);h+=D(A.x,A.y,(p.x+Math.cos(a)*m.len)*k,(p.y+Math.sin(a)*m.len)*k)}
+  else if(m.t=='tri2'){const c=tri(p,S.pts[m.q],m.l1,m.l2,mouse);if(c){const B=mm(m.q);h+=D(A.x,A.y,c.x*k,c.y*k)+D(B.x,B.y,c.x*k,c.y*k)}}
+  else if(m.t=='off2'){const o=off(p,S.pts[m.q],m.d,m.o,mouse);if(o)h+=D(o.fx*k,o.fy*k,o.x*k,o.y*k)}
+  else if(m.t=='pen'){const j=near(mouse),e=j>=0?mm(j):{x:mouse.x*k,y:mouse.y*k};h+=D(A.x,A.y,e.x,e.y)}}
+ if(P&&box)h+=`<rect x="${Math.min(box.x1,box.x2)*k}" y="${Math.min(box.y1,box.y2)*k}" width="${Math.abs(box.x2-box.x1)*k}" height="${Math.abs(box.y2-box.y1)*k}" fill="#3b82f622" stroke="#3b82f6" stroke-width="${.3*z}" stroke-dasharray="${1.5*z} ${z}"/>`;
+ (S.tx||[]).forEach((t,i)=>{const f=t.fs*.3528*z;
+  h+=`<text data-k="t" data-i="${i}" transform="translate(${t.x} ${t.y}) rotate(${t.rot||0})" text-anchor="${t.al=='c'?'middle':t.al=='r'?'end':'start'}" font-family='${FAM(t.fam)}' font-size="${f}" font-weight="${t.b?700:400}" fill="#000" style="cursor:move;pointer-events:all">${t.s.split('\n').map((ln,j)=>`<tspan x="0" dy="${j?1.25*f:0}">${esc(ln)}</tspan>`).join('')}</text>`});
  const ar=areas();
- ar.forEach((t,i)=>h+=`<text x="10" y="${287-(ar.length-1-i)*5}" font-size="3.6" fill="#065f46" font-family="Noto Sans, Noto Sans Malayalam, sans-serif">${t}</text>`);
- h+=`<text x="200" y="287" text-anchor="end" font-size="3" fill="#555">Scale 1:${S.scale}</text>`;
- sv.innerHTML=h;$('ar').innerHTML=ar.join('<br>')}
-// dialog
-function ask(l,f,isText,opts){
-  hideMenu();cb=f;$('dl').textContent=l;
-  if(isText){
-    $('dv').style.display='none';$('dt').style.display='block';$('txtOpts').style.display='flex';
-    $('dt').value=opts?.text||'';$('tfs').value=opts?.size||(S.ptFs||4);$('dt').focus();
-  }else{
-    $('dt').style.display='none';$('txtOpts').style.display='none';$('dv').style.display='inline-block';
-    $('dv').value=opts?.val!=null?opts.val:'';$('dv').focus();
-  }
-  $('dlg').style.display='flex';
-}
-function okd(){
-  if($('dt').style.display!=='none'){
-    const v=$('dt').value.trim();if(!v)return;
-    const size=parseFloat($('tfs').value)||(S.ptFs||4);
-    $('dlg').style.display='none';const f=cb;cb=null;f(v,size);return;
-  }
-  const v=parseFloat($('dv').value);if(!(v>0)&&v!==0)return;$('dlg').style.display='none';const f=cb;cb=null;f(v);
-}
+ ar.forEach((t,i)=>h+=`<text x="10" y="${287-(ar.length-1-i)*5*z}" font-size="${3.6*z}" fill="#065f46">${t}</text>`);
+ h+=`<text x="200" y="287" text-anchor="end" font-size="${3*z}" fill="#555">Scale 1:${S.scale}</text>`;
+ return h}
+function draw(){sv.innerHTML=build();$('ar').innerHTML=areas().join('<br>');if(lastE)badge(lastE)}
+// input dialog
+function ask(l,f){hideMenu();cb=f;$('dl').textContent=l;$('dv').value='';$('dlg').style.display='flex';$('dv').focus()}
+function okd(){const v=parseFloat($('dv').value);if(!(v>0))return;$('dlg').style.display='none';const f=cb;cb=null;f(v)}
 function cancel(){$('dlg').style.display='none';cb=null;mode=null;say('Cancelled');draw()}
 $('dok').onclick=okd;$('dx').onclick=cancel;
 $('dv').onkeydown=e=>{if(e.key=='Enter')okd()};
-$('dt').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();okd()}};
-document.onkeydown=e=>{
-  if(e.key=='Escape')cancel();
-  else if(e.ctrlKey&&e.key=='z'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))undo();
-  else if((e.key==='Delete'||e.key==='Backspace')&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){
-    if(txtSel>=0){commit(()=>{S.texts.splice(txtSel,1);txtSel=-1});say('Text deleted');return}
-  }
-  else if(e.key.startsWith('Arrow')&&(selSet.size||sel>=0||txtSel>=0)&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){
-    e.preventDefault();
-    const st=(e.shiftKey?5:1)/K(),dx=e.key=='ArrowLeft'?-st:e.key=='ArrowRight'?st:0,dy=e.key=='ArrowUp'?-st:e.key=='ArrowDown'?st:0;
-    hist.push(JSON.stringify(S));
-    if(txtSel>=0){S.texts[txtSel].x+=dx;S.texts[txtSel].y+=dy}
-    else if(selSet.size)selSet.forEach(i=>{S.pts[i].x+=dx;S.pts[i].y+=dy});
-    else if(sel>=0){S.pts[sel].x+=dx;S.pts[sel].y+=dy}
-    save();draw();
-  }
-  // keyboard zoom
-  else if((e.key==='='||e.key==='+')&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();zoomBy(1.25)}
-  else if((e.key==='-'||e.key==='_')&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();zoomBy(0.8)}
-  else if(e.key==='0'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();zoomReset()}
-};
+document.onkeydown=e=>{if(e.key=='Escape')cancel();else if(e.ctrlKey&&e.key=='z'&&document.activeElement.tagName!='INPUT')undo();
+ else if(e.key.startsWith('Arrow')&&selSet.size&&document.activeElement.tagName!='INPUT'){e.preventDefault();
+  const st=(e.shiftKey?5:1)/K(),dx=e.key=='ArrowLeft'?-st:e.key=='ArrowRight'?st:0,dy=e.key=='ArrowUp'?-st:e.key=='ArrowDown'?st:0;
+  hist.push(JSON.stringify(S));selSet.forEach(i=>{S.pts[i].x+=dx;S.pts[i].y+=dy});save();draw()}};
 $('sc').onchange=e=>{S.scale=Math.max(1,+e.target.value||500);save();draw()};
-$('showPts').onchange=e=>{S.showPts=e.target.checked;save();draw()};
-$('ptFs').onchange=e=>{S.ptFs=Math.max(2,Math.min(14,+e.target.value||4));save();draw()};
-$('msFs').onchange=e=>{S.msFs=Math.max(2,Math.min(12,+e.target.value||3.2));save();draw()};
-$('labOff').onchange=e=>{S.labOff=Math.max(0.5,Math.min(12,+e.target.value||1.6));save();draw()};
-
-// mouse wheel zoom toward cursor
-sv.addEventListener('wheel',e=>{
-  e.preventDefault();
-  const factor=e.deltaY<0?1.15:1/1.15;
-  const pp=paperFromEvent(e);
-  zoomBy(factor,pp.x,pp.y);
-},{passive:false});
-
 // tools
-const sLine=i=>ask('Line length from '+nm(i)+' (m)',v=>{mode={t:'line',p:i,len:v};say('Move mouse to direction, then click')});
-const sTri=i=>ask('Length from '+nm(i)+' to new point (m)',v=>{mode={t:'tri1',p:i,l1:v};say('Click the 2nd point (e.g. B)')});
-const sOff=i=>ask('Distance along line from '+nm(i)+' to offset foot (m)',v=>{mode={t:'off1',p:i,d:v};say('Click the end point of baseline (e.g. B)')});
-function addTextMode(){mode={t:'text'};say('Click where you want the text (Malayalam supported). Esc to cancel');draw()}
+const sLine=i=>ask('Line length from '+nm(i)+' (m)',v=>{mode={t:'line',p:i,len:v};say('Move mouse to the direction you want, then click')});
+const sTri=i=>ask('Length from '+nm(i)+' to the new point (m)',v=>{mode={t:'tri1',p:i,l1:v};say('Now click the 2nd point (e.g. B)')});
+const sOff=i=>ask('Distance along the line from '+nm(i)+' to offset foot (m)',v=>{mode={t:'off1',p:i,d:v};say('Click the end point of that baseline (e.g. B)')});
 function hideMenu(){$('menu').style.display='none'}
 document.addEventListener('mousedown',e=>{if(!$('menu').contains(e.target))hideMenu()});
-sv.oncontextmenu=e=>{
-  e.preventDefault();if(cb)return;
-  const p=evPt(e),i=near(p),ti=nearText(p),it=[],tg=e.target.dataset||{};
-  if(tg.k==='l'||tg.k==='b'){
-    it.push(['⇄ Measurement other side',()=>flipLab(tg.k,+tg.i)]);
-    it.push(['↔ Label distance from line…',()=>setLabDist(tg.k,+tg.i)]);
-  }
-  if(tg.k==='t'){
-    it.push(['⇄ Change text align',()=>flipLab('t',+tg.i)]);
-    it.push(['✎ Edit text + font size',()=>{
-      const tx=S.texts[+tg.i];
-      ask('Edit text', (v,sz)=>{commit(()=>{S.texts[+tg.i].t=v;S.texts[+tg.i].size=sz});say('Text updated')},true,{text:tx.t,size:tx.size||S.ptFs});
-    }]);
-    it.push(['🗑 Delete text',()=>{commit(()=>{S.texts.splice(+tg.i,1);txtSel=-1});say('Text deleted')}]);
-  }
-  if(ti>=0 && !tg.k){
-    txtSel=ti;sel=-1;selSet=new Set();
-    it.push(['✎ Edit text + font size',()=>{
-      const tx=S.texts[ti];
-      ask('Edit text',(v,sz)=>{commit(()=>{S.texts[ti].t=v;S.texts[ti].size=sz});say('Text updated')},true,{text:tx.t,size:tx.size||S.ptFs});
-    }]);
-    it.push(['⇄ Align start / middle / end',()=>flipLab('t',ti)]);
-    it.push(['🗑 Delete text',()=>{commit(()=>{S.texts.splice(ti,1);txtSel=-1});say('Text deleted')}]);
-  }
-  if(i>=0){
-    sel=i;txtSel=-1;
-    const n=nm(i);
-    it.push(['📏 Line from '+n,()=>sLine(i)]);
-    it.push(['△ Triangle from '+n,()=>sTri(i)]);
-    it.push(['⟂ 90° Offset from '+n,()=>sOff(i)]);
-    it.push(['✎ Pen connect from '+n,()=>{mode={t:'pen',p:i};say('Pen: click points to connect. Esc finish');draw()}]);
-    it.push([S.showPts?'👁 Hide point labels':'👁 Show point labels',()=>{S.showPts=!S.showPts;$('showPts').checked=S.showPts;save();draw()}]);
-  }
-  it.push(['⬚ Select all points',()=>{selSet=new Set(S.pts.keys());sel=-1;txtSel=-1;draw();say('All selected – drag any to move')}]);
-  it.push(['+ Add free text',addTextMode]);
-  it.push(['🔍 Zoom in',()=>zoomBy(1.25)],['🔍 Zoom out',()=>zoomBy(0.8)],['1:1 Reset view',zoomReset]);
-  it.push(['↶ Undo',undo],['✕ Cancel',cancel],['🗑 Clear all',clearAll]);
-  const m=$('menu');m.innerHTML='';
-  it.forEach(([t,f])=>{const d=document.createElement('div');d.textContent=t;d.onclick=()=>{hideMenu();f()};m.appendChild(d)});
-  m.style.display='block';
-  m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-8)+'px';
-  m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+'px';
-  draw();
-};
-
-// pan with middle mouse or Alt+left drag
-let panDrag=null;
-sv.onmousedown=e=>{
-  // middle button or Alt+left = pan
-  if(e.button===1 || (e.button===0 && e.altKey)){
-    e.preventDefault();
-    panDrag={sx:e.clientX,sy:e.clientY,vx:V.x,vy:V.y};
-    sv.style.cursor='grabbing';
-    return;
-  }
-  if(e.button||cb||mode)return;
-  dragged=false;
-  const p=evPt(e),i=near(p),ti=nearText(p);
-  if(ti>=0){
-    txtSel=ti;sel=-1;selSet=new Set();
-    drag={sx:e.clientX,sy:e.clientY,p,last:p,t:'txt',moved:false};
-    return;
-  }
-  if(i>=0){
-    if(!selSet.has(i)){selSet=new Set([i]);sel=i;txtSel=-1}
-    drag={sx:e.clientX,sy:e.clientY,p,last:p,t:'move',moved:false};
-    draw();
-    return;
-  }
-  drag={sx:e.clientX,sy:e.clientY,p,last:p,t:'box',moved:false};
-};
-sv.onmousemove=e=>{
-  if(panDrag){
-    // convert screen delta to paper mm using current CTM
-    const ctm=sv.getScreenCTM();
-    if(ctm){
-      const dx=(e.clientX-panDrag.sx)/ctm.a;
-      const dy=(e.clientY-panDrag.sy)/ctm.d;
-      V.x=panDrag.vx-dx;
-      V.y=panDrag.vy-dy;
-      applyView();
-    }
-    return;
-  }
-  mouse=evPt(e);
-  if(drag){
-    if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;
-    if(!drag.moved){
-      drag.moved=true;dragged=true;
-      if(drag.t==='move'||drag.t==='txt'){
-        hist.push(JSON.stringify(S));
-        if(drag.t==='move'&&S.lines.some(l=>selSet.has(l.a)!==selSet.has(l.b)))
-          say('Geometry may change, but stored measurements stay fixed');
-      }
-    }
-    if(drag.t==='move'){
-      const dx=mouse.x-drag.last.x,dy=mouse.y-drag.last.y;
-      selSet.forEach(i=>{S.pts[i].x+=dx;S.pts[i].y+=dy});
-      drag.last=mouse;
-    }else if(drag.t==='txt'){
-      const dx=mouse.x-drag.last.x,dy=mouse.y-drag.last.y;
-      S.texts[txtSel].x+=dx;S.texts[txtSel].y+=dy;
-      drag.last=mouse;
-    }else box={x1:drag.p.x,y1:drag.p.y,x2:mouse.x,y2:mouse.y};
-    draw();return;
-  }
-  if(mode)draw();
-};
-window.onmouseup=()=>{
-  if(panDrag){panDrag=null;sv.style.cursor='crosshair';return}
-  if(!drag)return;
-  const d=drag;drag=null;
-  if(!d.moved)return;
-  if(d.t==='move'||d.t==='txt'){save();return}
-  const b=box;box=null;
-  const x1=Math.min(b.x1,b.x2),x2=Math.max(b.x1,b.x2),y1=Math.min(b.y1,b.y2),y2=Math.max(b.y1,b.y2);
-  selSet=new Set();S.pts.forEach((p,i)=>{if(p.x>=x1&&p.x<=x2&&p.y>=y1&&p.y<=y2)selSet.add(i)});
-  sel=-1;txtSel=-1;draw();
-  say(selSet.size?selSet.size+' points selected. Drag to move (arrows nudge)':'Nothing selected');
-};
-sv.onclick=e=>{
-  if(dragged){dragged=false;return}
-  if(cb)return;
-  hideMenu();
-  const p=evPt(e),i=near(p),m=mode,tg=e.target.dataset||{};
-  if(!m&&(tg.k==='l'||tg.k==='b')){flipLab(tg.k,+tg.i);return}
-  if(!m&&tg.k==='t'){txtSel=+tg.i;sel=-1;selSet=new Set();draw();say('Text selected – drag / right-click / Delete');return}
-  if(!m){
-    if(!S.pts.length){commit(()=>{sel=addPt(p.x,p.y);selSet=new Set([sel])});say('Point A placed. Drag it or right-click for tools')}
-    else if(i>=0){selSet=new Set([i]);sel=i;txtSel=-1;draw();say(nm(i)+' selected – drag to move, right-click for tools')}
-    else{
-      const ti=nearText(p);
-      if(ti>=0){txtSel=ti;sel=-1;selSet=new Set();draw();say('Text selected')}
-      else{selSet=new Set();sel=-1;txtSel=-1;draw();say('Right-click a point for tools. Wheel=zoom, Alt+drag=pan')}
-    }
-    return;
-  }
-  if(m.t==='text'){
-    mode=null;
-    ask('Enter text (Malayalam OK). Font size below.',(v,sz)=>{
-      commit(()=>S.texts.push({x:p.x,y:p.y,t:v,align:'middle',size:sz}));
-      say('Text added. Drag to move, right-click to edit/align/size');
-    },true,{size:S.ptFs||4});
-    return;
-  }
-  if(m.t==='line'){
-    const a=dirTo(S.pts[m.p],p),q=S.pts[m.p];mode=null;
-    commit(()=>{const j=addPt(q.x+Math.cos(a)*m.len,q.y+Math.sin(a)*m.len);addLine(m.p,j,'m',m.len);sel=j;selSet=new Set([j])});
-    say('Line drawn (length locked). Right-click new point to continue');
-  }else if(m.t==='tri1'||m.t==='off1'){
-    if(i<0||i===m.p){say('Click an existing point (Snap ON)');return}
-    mode=null;
-    if(m.t==='tri1')ask('Length from '+nm(i)+' to new point (m)',v=>{mode={t:'tri2',p:m.p,q:i,l1:m.l1,l2:v};say('Move mouse to side, then click')});
-    else ask('Offset distance at 90° (m)',v=>{mode={t:'off2',p:m.p,q:i,d:m.d,o:v};say('Move mouse to side, then click')});
-  }else if(m.t==='tri2'){
-    const c=tri(S.pts[m.p],S.pts[m.q],m.l1,m.l2,p);mode=null;
-    if(!c){say('Triangle not possible with these lengths');draw();return}
-    commit(()=>{const j=addPt(c.x,c.y);addLine(m.p,j,'m',m.l1);addLine(m.q,j,'m',m.l2);S.tris.push([m.p,m.q,j]);sel=j;selSet=new Set([j])});
-    say('Triangle added. Lengths locked.');
-  }else if(m.t==='off2'){
-    const o=off(S.pts[m.p],S.pts[m.q],m.d,m.o,p);mode=null;if(!o)return;
-    commit(()=>{const f=addPt(o.fx,o.fy,false),j=addPt(o.x,o.y);addLine(f,j,'o',m.o);S.labs.push({a:m.p,b:f,below:1,len:m.d});sel=j;selSet=new Set([j])});
-    say('Offset drawn (lengths locked)');
-  }else if(m.t==='pen'){
-    if(i<0){say('Click an existing point (Snap ON)');return}
-    if(i===m.p)return;
-    const a=m.p,ex=S.lines.some(l=>(l.a===a&&l.b===i)||(l.a===i&&l.b===a));
-    mode={t:'pen',p:i};
-    if(!ex)commit(()=>addLine(a,i));else draw();
-    say('Connected (length locked). Next point or Esc');
-  }
-};
-function pdf(){
-  if(!window.jspdf){say('PDF library not loaded (need internet)');return}
-  const d=new jspdf.jsPDF({unit:'mm',format:'a4'});
-  const T=(g,t,c)=>{d.setTextColor(c);d.setFontSize(Math.max(6,S.msFs*2.6));const w=d.getTextWidth(t),r=g.deg*Math.PI/180;d.text(t,g.x-Math.cos(r)*w/2,g.y-Math.sin(r)*w/2,{angle:-g.deg})};
-  d.setLineWidth(.4);d.setDrawColor('#000000');d.rect(5,5,200,287);d.setLineWidth(.35);
-  S.lines.forEach(l=>{const a=mm(l.a),b=mm(l.b),c=l.k=='o'?'#1d4ed8':'#000000',L=LB(l.a,l.b,l.fl,l.len,l.off);d.setDrawColor(c);d.line(a.x,a.y,b.x,b.y);T(L.g,L.t,c)});
-  S.labs.forEach(l=>{const L=LB(l.a,l.b,l.below,l.len,l.off);T(L.g,L.t,'#1d4ed8')});
-  S.pts.forEach((p,i)=>{const q=mm(i);d.setFillColor('#e11d48');d.circle(q.x,q.y,p.n?0.9:0.5,'F');
-    if(p.n&&S.showPts){d.setTextColor('#000000');d.setFontSize(Math.max(8,S.ptFs*2.5));d.text(p.n,q.x+1.5,q.y-1.5)}});
-  S.texts.forEach(tx=>{
-    const x=tx.x*K(),y=tx.y*K();d.setTextColor('#0f172a');d.setFontSize(Math.max(7,(tx.size||S.ptFs)*2.5));
-    const al=tx.align==='start'?'left':tx.align==='end'?'right':'center';
-    try{d.text(tx.t,x,y,{align:al})}catch(err){d.text('[text]',x,y,{align:al})}
-  });
-  const ar=areas();d.setTextColor('#065f46');d.setFontSize(10);
-  ar.forEach((t,i)=>d.text(t,10,287-(ar.length-1-i)*5));
-  d.setTextColor('#555555');d.setFontSize(8);d.text('Scale 1:'+S.scale,200,287,{align:'right'});
-  d.save('land-sketch.pdf');
-}
-// init
-$('sc').value=S.scale;$('showPts').checked=S.showPts;$('ptFs').value=S.ptFs;$('msFs').value=S.msFs;$('labOff').value=S.labOff;
-applyView();
-draw();
-say(S.pts.length?'Drag points • Wheel=zoom • Alt+drag=pan':'Click paper to place point A • Wheel to zoom');
+sv.oncontextmenu=e=>{e.preventDefault();if(cb)return;const i=near(evPt(e)),it=[],tg=e.target.dataset||{};
+ const ti_=+tg.i;
+ if(tg.k=='l'||tg.k=='b'){it.push(['⇄ Measurement on the other side',()=>flipLab(tg.k,ti_)]);
+  if(tg.k=='l')it.push(['↕ Distance from line…',()=>ask('Distance of this measurement from the line (mm)',v=>commit(()=>{S.lines[ti_].gd=v}))],['🙈 Hide this measurement',()=>commit(()=>{S.lines[ti_].h=1})],['↺ Reset measurement position',()=>commit(()=>{const l=S.lines[ti_];delete l.u;delete l.gd})])}
+ if(tg.k=='n')it.push(['↺ Reset name position',()=>commit(()=>{delete S.pts[ti_].no})],['🙈 Hide this name',()=>commit(()=>{S.pts[ti_].hn=1})]);
+ if(tg.k=='t')it.push(['✎ Edit text box',()=>openTE(ti_)],['🗑 Delete text box',()=>commit(()=>S.tx.splice(ti_,1))]);
+ if(i>=0){sel=i;const n=nm(i);it.push(['📏 Line from '+n+' (length → direction)',()=>sLine(i)],['△ Triangle point from '+n+' (2 sides)',()=>sTri(i)],['⟂ 90° Offset from '+n,()=>sOff(i)],['✎ Pencil from '+n+' (then click next point)',()=>{mode={t:'pen',p:i};say('Pencil: click the next point to connect');draw()}])}
+ it.push(['T Add text box here',()=>addTx(mmPt(e))],['✎ Pencil tool (point → point)',penTool],['⬚ Select all',()=>{selSet=new Set(S.pts.keys());sel=-1;draw();say('All selected. Drag any point to move everything')}],['↶ Undo',undo],['✕ Cancel (Esc)',cancel],['🗑 Clear all',clearAll]);
+ const m=$('menu');m.innerHTML='';
+ it.forEach(([t,f])=>{const d=document.createElement('div');d.textContent=t;d.onclick=()=>{hideMenu();f()};m.appendChild(d)});
+ m.style.display='block';m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-4)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-4)+'px';draw()};
+sv.onmousedown=e=>{dragged=false;if(e.button==1||(e.button==0&&spaceDown)){e.preventDefault();pan={sx:e.clientX,sy:e.clientY,x:vb.x,y:vb.y};if(e.button==0)dragged=true;return}
+ if(e.button||cb||mode)return;const p=evPt(e),i=near(p);
+ const dk=e.target.dataset||{},kk=dk.k,di=+dk.i;
+ drag={sx:e.clientX,sy:e.clientY,p,last:p,i:di,t:kk=='n'?'name':kk=='l'?'lab':kk=='t'?'tx':(i>=0&&selSet.has(i))?'move':'box',moved:false};
+ if(kk=='t'){const t=S.tx[di];drag.o={x:t.x-p.x*K(),y:t.y-p.y*K()}}};
+sv.onmousemove=e=>{lastE=e;badge(e);
+ if(pan){const f=vb.w/sv.clientWidth;vb.x=pan.x-(e.clientX-pan.sx)*f;vb.y=pan.y-(e.clientY-pan.sy)*f;setVB();return}
+ mouse=evPt(e);
+ if(drag){if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5)return;
+  if(!drag.moved){drag.moved=true;dragged=true;if(drag.t!='box')hist.push(JSON.stringify(S));if(drag.t=='move'){
+   if(S.lines.some(l=>selSet.has(l.a)!=selSet.has(l.b)))say('Moving only the selected points: lines joined to unselected points will change length')}}
+  if(drag.t=='move'){const dx=mouse.x-drag.last.x,dy=mouse.y-drag.last.y;selSet.forEach(i=>{S.pts[i].x+=dx;S.pts[i].y+=dy});drag.last=mouse}
+  else if(drag.t=='name'){const q=S.pts[drag.i],z=ZF();q.no={x:(mouse.x-q.x)*K()/z,y:(mouse.y-q.y)*K()/z}}
+  else if(drag.t=='lab'){const l=S.lines[drag.i],k=K(),z=ZF(),A=mm(l.a),B=mm(l.b),m={x:mouse.x*k,y:mouse.y*k},dx=B.x-A.x,dy=B.y-A.y;let a=Math.atan2(dy,dx);if(a>Math.PI/2||a<-Math.PI/2)a+=Math.PI;
+   l.u=Math.min(.95,Math.max(.05,((m.x-A.x)*dx+(m.y-A.y)*dy)/(dx*dx+dy*dy)));
+   const sd=(m.x-(A.x+dx*l.u))*Math.sin(a)-(m.y-(A.y+dy*l.u))*Math.cos(a),f=(S.msz||9)*.3528*z;l.fl=sd<0?1:0;l.gd=Math.max(.2,(sd<0?-sd-.35*f:sd-.4*f)/z)}
+  else if(drag.t=='tx'){const t=S.tx[drag.i];t.x=mouse.x*K()+drag.o.x;t.y=mouse.y*K()+drag.o.y}
+  else box={x1:drag.p.x,y1:drag.p.y,x2:mouse.x,y2:mouse.y};
+  draw();return}
+ if(mode)draw()};
+window.onmouseup=()=>{pan=null;if(!drag)return;const d=drag;drag=null;if(!d.moved)return;
+ if(d.t!='box'){save();return}
+ const b=box;box=null,x1=Math.min(b.x1,b.x2),x2=Math.max(b.x1,b.x2),y1=Math.min(b.y1,b.y2),y2=Math.max(b.y1,b.y2);
+ selSet=new Set();S.pts.forEach((p,i)=>{if(p.x>=x1&&p.x<=x2&&p.y>=y1&&p.y<=y2)selSet.add(i)});sel=-1;draw();
+ say(selSet.size?selSet.size+' points selected. Drag one of them to move all (arrow keys nudge)':'Nothing selected')};
+sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=evPt(e),i=near(p),m=mode,tg=e.target.dataset||{};
+ if(!m&&tg.k){if(tg.k=='t')openTE(+tg.i);else if(tg.k!='n')flipLab(tg.k,+tg.i);return}
+ if(!m){
+  if(!S.pts.length){commit(()=>{sel=addPt(p.x,p.y)});say('Point A placed. Right-click on A for tools')}
+  else if(i>=0){selSet=new Set();sel=i;draw();say(nm(i)+' selected. Right-click on it for tools')}
+  else{selSet=new Set();sel=-1;draw();say('Right-click on a point to open the tools. Drag on empty paper to select')};
+  return}
+ if(m.t=='line'){const a=dirTo(S.pts[m.p],p),q=S.pts[m.p];mode=null;
+  commit(()=>{const j=addPt(q.x+Math.cos(a)*m.len,q.y+Math.sin(a)*m.len);addLine(m.p,j);sel=j});say('Line drawn. Right-click on the new point to continue')}
+ else if(m.t=='tri1'||m.t=='off1'){
+  if(i<0||i==m.p){say('Click on an existing point (Snap to points ON)');return}
+  mode=null;
+  if(m.t=='tri1')ask('Length from '+nm(i)+' to the new point (m)',v=>{mode={t:'tri2',p:m.p,q:i,l1:m.l1,l2:v};say('Move mouse to the side you want, then click')});
+  else ask('Offset distance at 90° (m)',v=>{mode={t:'off2',p:m.p,q:i,d:m.d,o:v};say('Move mouse to the side you want, then click')})}
+ else if(m.t=='tri2'){const c=tri(S.pts[m.p],S.pts[m.q],m.l1,m.l2,p);mode=null;
+  if(!c){say('Triangle not possible with these lengths');draw();return}
+  commit(()=>{const j=addPt(c.x,c.y);addLine(m.p,j);addLine(m.q,j);S.tris.push([m.p,m.q,j]);sel=j});say('Triangle added. Area is shown below')}
+ else if(m.t=='off2'){const o=off(S.pts[m.p],S.pts[m.q],m.d,m.o,p);mode=null;if(!o)return;
+  commit(()=>{const f=addPt(o.fx,o.fy,false),j=addPt(o.x,o.y);addLine(f,j,'o');S.labs.push({a:m.p,b:f,below:1});sel=j});say('Offset drawn')}
+ else if(m.t=='pen'){if(i<0){say('Click on a point (Snap to points ON)');return}
+  if(m.p<0){mode={t:'pen',p:i};draw();say('Click the next point to connect');return}
+  if(i==m.p){mode={t:'pen',p:-1};draw();say('Pencil released. Click a point to start again');return}
+  const a=m.p,ex=S.lines.some(l=>(l.a==a&&l.b==i)||(l.a==i&&l.b==a));mode={t:'pen',p:-1};
+  if(!ex)commit(()=>addLine(a,i));else draw();say('Connected. Click a point to start the next line (Esc = stop pencil)')}};
+function pdf(){if(!window.jspdf){say('PDF library not loaded (internet needed)');return}
+ pdfMode=true;const h=build();pdfMode=false;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="2067" height="2923" viewBox="0 0 210 297">${h}</svg>`,img=new Image();
+ img.onload=()=>{const c=document.createElement('canvas');c.width=2067;c.height=2923;c.getContext('2d').drawImage(img,0,0);
+  const d=new jspdf.jsPDF({unit:'mm',format:'a4'});d.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);d.save('land-sketch.pdf')};
+ img.onerror=()=>say('PDF export failed');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+const ICON={line:'📏',tri1:'△',tri2:'△',off1:'⟂',off2:'⟂',pen:'✏️'};
+function badge(e){const b=$('bd'),ic=mode?ICON[mode.t]:'';if(!ic||cb){b.style.display='none';return}
+ b.textContent=ic;b.style.display='block';b.style.left=(e.clientX+14)+'px';b.style.top=(e.clientY+14)+'px'}
+sv.onmouseleave=()=>{$('bd').style.display='none'};
+function penTool(){hideMenu();mode={t:'pen',p:-1};draw();say('Pencil: click a point to start, then click another point to connect. Esc to stop')}
+function setVB(){const cw=sv.clientWidth||innerWidth,ch=sv.clientHeight||innerHeight;sv.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.w*ch/cw);$('zm').textContent=Math.round(100*fitW()/vb.w)+'%';draw()}
+function mmPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
+function zoomAt(q,f){const w=Math.min(fitW()*4,Math.max(4,vb.w*f)),r=w/vb.w;vb={x:q.x-(q.x-vb.x)*r,y:q.y-(q.y-vb.y)*r,w};setVB()}
+function zoomBy(f){zoomAt({x:vb.x+vb.w/2,y:vb.y+vb.w*sv.clientHeight/sv.clientWidth/2},f)}
+function fit(){const cw=sv.clientWidth||innerWidth,ch=sv.clientHeight||innerHeight,bh=$('bar').offsetHeight,w=fitW(),f=w/cw;vb={w,x:105-w/2,y:148.5-(bh+(ch-bh)/2)*f};setVB()}
+document.addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#bar,#dlg,#menu,#set,#te'))return;
+ e.preventDefault();const d=e.deltaY*(e.deltaMode==1?33:1);zoomAt(mmPt(e),Math.exp(d*0.0018))},{passive:false});
+document.addEventListener('keydown',e=>{if(document.activeElement.tagName=='INPUT'||e.ctrlKey)return;
+ if(e.key=='+'||e.key=='=')zoomBy(1/1.3);else if(e.key=='-')zoomBy(1.3);else if(e.key=='0')fit()});
+document.addEventListener('keydown',e=>{if(e.code=='Space'&&document.activeElement.tagName!='INPUT'){e.preventDefault();spaceDown=true}});
+document.addEventListener('keyup',e=>{if(e.code=='Space')spaceDown=false});
+$('nf').onchange=e=>{S.fmt=e.target.value;save();draw()};
+let ti=-1;
+function addTx(p){commit(()=>{S.tx.push({x:p.x,y:p.y,s:'Text / ടെക്സ്റ്റ്',fs:12,fam:'Default',al:'l',b:0,rot:0})});openTE(S.tx.length-1)}
+function openTE(i){ti=i;const t=S.tx[i];$('tt').value=t.s;$('tf').value=t.fam;$('ts').value=t.fs;$('ta').value=t.al;$('tb').checked=!!t.b;$('tr').value=t.rot||0;$('te').style.display='block';$('tt').focus();$('tt').select()}
+function teUp(){const t=S.tx[ti];if(!t)return;t.s=$('tt').value;t.fam=$('tf').value;t.fs=+$('ts').value||12;t.al=$('ta').value;t.b=$('tb').checked?1:0;t.rot=+$('tr').value||0;save();draw()}
+['tt','tf','ts','ta','tb','tr'].forEach(id=>$(id).oninput=teUp);
+$('tk').onclick=()=>{$('te').style.display='none';ti=-1};
+$('td').onclick=()=>{if(ti>=0)commit(()=>S.tx.splice(ti,1));$('tk').onclick()};
+$('tc').onclick=()=>{const t=S.tx[ti];if(!t)return;t.x=105;t.al='c';$('ta').value='c';save();draw()};
+function initUI(){['mf','nf2','tf'].forEach(id=>{$(id).innerHTML=Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('')});
+ const d=(k,v)=>{if(S[k]===undefined)S[k]=v};d('gap',1.2);d('mfam','Default');d('msz',9);d('nfam','Default');d('nsz',11);d('sn',1);d('sm',1);if(!S.tx)S.tx=[];
+ $('sg').value=S.gap;$('mf').value=S.mfam;$('mz').value=S.msz;$('nf2').value=S.nfam;$('nz').value=S.nsz;$('shn').checked=!!S.sn;$('shm').checked=!!S.sm;
+ ['sg','mf','mz','nf2','nz','shn','shm'].forEach(id=>$(id).oninput=()=>{S.gap=Math.max(.2,+$('sg').value||1.2);S.mfam=$('mf').value;S.msz=+$('mz').value||9;S.nfam=$('nf2').value;S.nsz=+$('nz').value||11;S.sn=$('shn').checked?1:0;S.sm=$('shm').checked?1:0;save();draw()});
+ $('uh').onclick=()=>commit(()=>{S.lines.forEach(l=>delete l.h);S.pts.forEach(p=>delete p.hn)})}
+onresize=()=>setVB();
+$('sc').value=S.scale;$('nf').value=S.fmt;initUI();fit();
+say(S.pts.length?'Right-click on a point for tools':'Click anywhere on the paper to place the first point. Mouse wheel = zoom, Space+drag = pan');
 </script></body></html>
