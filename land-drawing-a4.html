@@ -3,14 +3,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Land A4 Sketch</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Malayalam&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chilanka&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Meera&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gayathri&display=swap">
 <style>
 body{margin:0;font:14px system-ui,sans-serif;background:#d9dde3;color:#222}
-#bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 10px;background:#1e293b;color:#fff;position:sticky;top:0;z-index:5}
+#bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 10px;background:#1e293b;color:#fff;position:fixed;left:0;right:0;top:0;z-index:5}
 #bar button{padding:5px 10px;border:0;border-radius:5px;background:#3b82f6;color:#fff;cursor:pointer}
 #st{color:#fde68a;flex:1 1 260px}
 #wrap{display:flex;justify-content:center;padding:10px}
-svg{background:#fff;box-shadow:0 2px 12px #0005;width:min(100%,calc((100vh - 120px)*210/297));height:auto;cursor:crosshair}
-#ar{max-width:700px;margin:0 auto 20px;padding:0 10px;color:#065f46;font-weight:600}
+svg{position:fixed;left:0;top:0;width:100vw;height:100vh;background:#c4cad3;cursor:crosshair}
+#ar{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;padding:4px 10px;background:#fffffff2;border-top:2px solid #065f46;z-index:6;font-size:13px}#ar .ah{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#065f46}#ar table{border-collapse:collapse;margin-top:4px}#ar td{padding:2px 6px}#ar input.al{width:200px}#ar input.av{width:90px}#ar button{cursor:pointer}
+#hp{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:40}#hp .hb{background:#fff;width:min(780px,94vw);max-height:88vh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden}#hp .ht{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#1e293b;color:#fff}#hp .ht button,#hp .tabs button{padding:5px 10px;border:0;border-radius:5px;cursor:pointer}#hp .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;background:#e2e8f0}#hp .tabs button.on{background:#3b82f6;color:#fff}#hc{padding:6px 18px 16px;overflow:auto;line-height:1.55}#hc h3{margin:14px 0 4px;color:#0f172a}#hc kbd{background:#f1f5f9;border:1px solid #94a3b8;border-radius:4px;padding:0 5px;font-size:12px}#hc table{border-collapse:collapse;width:100%}#hc td{padding:3px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}#hc td:first-child{white-space:nowrap}
+#set,#te{position:fixed;top:52px;display:none;background:#fff;padding:10px;border-radius:8px;box-shadow:0 4px 18px #0006;z-index:25;max-width:330px}#set{right:10px}#te{left:10px}
+#set label{display:block;margin:4px 0}#te textarea{width:300px}#te>div{margin-top:6px}
+#bd{position:fixed;pointer-events:none;display:none;z-index:15;font-size:14px;line-height:18px;padding:0 3px;background:#ffffffe0;border:1px solid #999;border-radius:4px}
 #menu{position:fixed;display:none;background:#fff;border:1px solid #999;border-radius:6px;box-shadow:0 4px 14px #0004;z-index:20;min-width:230px}
 #menu div{padding:8px 12px;cursor:pointer}#menu div:hover{background:#e0ecff}
 #dlg{position:fixed;top:60px;left:50%;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 4px 18px #0006;z-index:30}
@@ -20,28 +25,61 @@ svg{background:#fff;box-shadow:0 2px 12px #0005;width:min(100%,calc((100vh - 120
 <label>Scale 1:<input id="sc" type="number" min="1" value="500" style="width:70px"></label>
 <label><input type="checkbox" id="sp" checked> Snap to points</label>
 <label><input type="checkbox" id="sa"> Angle snap 15&deg;</label>
-<button onclick="undo()">Undo</button><button onclick="pdf()">Download PDF</button>
+<label>Points <select id="nf"><option value="A">A, B, C</option><option value="1">1, 2, 3</option></select></label>
+<button onclick="addTx({x:105,y:20})">T Text</button><button onclick="$('set').style.display=$('set').style.display=='block'?'none':'block'">&#9881; Settings</button><button onclick="penTool()">&#9998; Pencil</button><button onclick="zoomBy(1/1.3)">&#65291;</button><button onclick="zoomBy(1.3)">&#65293;</button><button onclick="fit()">Fit</button><span id="zm"></span>
+<button onclick="undo()">Undo</button><button onclick="redo()">Redo</button><button onclick="delSel()">&#128465; Delete</button><button onclick="openHelp()">&#10067; Help</button><button onclick="pdf()">Download PDF</button><button onclick="exportJ()">&#128190; Save file</button><button onclick="$('fi').click()">&#128194; Open file</button><input type="file" id="fi" accept=".json,application/json" hidden><span id="sd" style="font-size:12px;color:#86efac"></span>
 <span id="st"></span></div>
 <div id="dlg"><span id="dl"></span><input id="dv" type="number" step="any" min="0"><button id="dok">OK</button><button id="dx">&#10005;</button></div>
-<div id="menu"></div>
+<div id="set"><label>Measurement distance from line <input id="sg" type="number" step=".1" min=".2" style="width:54px"> mm</label>
+<label>Measurement font <select id="mf"></select> <input id="mz" type="number" min="4" max="40" style="width:46px"> pt</label>
+<label>Point name font <select id="nf2"></select> <input id="nz" type="number" min="4" max="40" style="width:46px"> pt</label>
+<label><input type="checkbox" id="shn"> Show point names (A,B,C / 1,2,3)</label><label><input type="checkbox" id="shm"> Show measurements</label><button id="uh">Unhide all hidden</button></div>
+<div id="te"><textarea id="tt" rows="3"></textarea><div><select id="tf"></select> <input id="ts" type="number" min="4" max="100" style="width:50px"> pt
+<select id="ta"><option value="l">Left</option><option value="c">Centre</option><option value="r">Right</option></select>
+<label><input type="checkbox" id="tb">Bold</label> Rotate <input id="tr" type="number" style="width:52px">&deg;</div>
+<div><button id="tc">Centre on page</button> <button id="td">Delete</button> <button id="tk">Done</button></div></div>
+<div id="hp"><div class="hb"><div class="ht"><b>Help &amp; Tutorial</b><button id="hx">&#10005;</button></div><div class="tabs" id="hta"></div><div id="hc"></div></div></div>
+<div id="menu"></div><div id="bd"></div>
 <div id="wrap"><svg id="sv" viewBox="0 0 210 297"></svg></div>
 <div id="ar"></div>
 <script>
 const $=id=>document.getElementById(id),sv=$('sv');
-let S={pts:[],lines:[],labs:[],tris:[],scale:500,nn:0},hist=[],mode=null,mouse={x:0,y:0},sel=-1,cb=null,selSet=new Set(),box=null,drag=null,dragged=false;
+let S={pts:[],lines:[],labs:[],tris:[],scale:500,nn:0},hist=[],mode=null,mouse={x:0,y:0},sel=-1,cb=null,selSet=new Set(),box=null,drag=null,dragged=false,pan=null,spaceDown=false,lastE=null,vb={x:0,y:0,w:210},redoS=[],selLn=-1;
 try{const j=localStorage.getItem('bhumi_v1');if(j)S=JSON.parse(j)}catch(e){}
-const K=()=>1000/S.scale,say=t=>$('st').textContent=t,nm=i=>S.pts[i].n||'•';
-const save=()=>{try{localStorage.setItem('bhumi_v1',JSON.stringify(S))}catch(e){}};
+if(!S.fmt)S.fmt='A';{let c=0;S.pts.forEach(p=>{if(p.q===undefined)p.q=p.n?++c:0});S.nn=Math.max(S.nn||0,c)}
+const K=()=>1000/S.scale,say=t=>$('st').textContent=t,pn=p=>p.q?(S.fmt=='1'?''+p.q:letter(p.q-1)):'',nm=i=>pn(S.pts[i])||'•';
+const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+function pushH(){hist.push(JSON.stringify(S));redoS=[]}
+const save=()=>{try{localStorage.setItem('bhumi_v1',JSON.stringify(S));$('sd').textContent='✓ Saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){$('sd').textContent='⚠ Not saved (browser storage blocked) – use Save file'}};
+const saveView=()=>{try{localStorage.setItem('bhumi_view',JSON.stringify(vb))}catch(e){}};
+function loadView(){try{const v=JSON.parse(localStorage.getItem('bhumi_view'));if(v&&v.w>0&&isFinite(v.x)&&isFinite(v.y)){vb=v;setVB();return true}}catch(e){}return false}
+function exportJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='land-drawing.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function loadData(o){if(!o||!Array.isArray(o.pts)||!Array.isArray(o.lines)){say('This file is not a drawing file');return false}
+ pushH();S=o;['labs','tris','tx','bd'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});S.scale=S.scale||500;mode=null;selSet=new Set();
+ initUI();$('sc').value=S.scale;$('nf').value=S.fmt;save();draw();say('Drawing loaded');return true}
+addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 const letter=n=>n<26?String.fromCharCode(65+n):String.fromCharCode(65+n%26)+Math.floor(n/26);
-function addPt(x,y,named=true){S.pts.push({x,y,n:named?letter(S.nn++):''});return S.pts.length-1}
+function addPt(x,y,named=true){S.pts.push({x,y,q:named?++S.nn:0});return S.pts.length-1}
 function addLine(a,b,k){S.lines.push({a,b,k:k||'m'})}
-function commit(f){hist.push(JSON.stringify(S));f();save();draw()}
-function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());mode=null;selSet=new Set();save();draw()}
+function commit(f){pushH();f();save();draw()}
+function redo(){if(!redoS.length)return;hist.push(JSON.stringify(S));S=JSON.parse(redoS.pop());mode=null;selSet=new Set();sel=-1;selLn=-1;save();draw()}
+function undo(){if(!hist.length)return;redoS.push(JSON.stringify(S));S=JSON.parse(hist.pop());mode=null;selSet=new Set();selLn=-1;save();draw()}
 function flipLab(k,i){commit(()=>{if(k=='l')S.lines[i].fl=S.lines[i].fl?0:1;else S.labs[i].below=S.labs[i].below?0:1});say('Measurement moved to the other side')}
-function clearAll(){commit(()=>{S.pts=[];S.lines=[];S.labs=[];S.tris=[];S.nn=0});sel=-1;say('Cleared (Undo brings it back). Click on paper for point A')}
+function reindex(keep){const m=[];let n=0;S.pts=S.pts.filter((q,i)=>keep[i]?(m[i]=n++,true):false);
+ const ok=a=>a.every(j=>m[j]!==undefined);
+ S.lines=S.lines.filter(l=>ok([l.a,l.b])).map(l=>({...l,a:m[l.a],b:m[l.b]}));S.labs=S.labs.filter(l=>ok([l.a,l.b])).map(l=>({...l,a:m[l.a],b:m[l.b]}));
+ S.tris=S.tris.filter(t=>ok(t.p)).map(t=>({...t,p:t.p.map(j=>m[j])}));S.bd=(S.bd||[]).filter(b=>ok(b.p)).map(b=>({...b,p:b.p.map(j=>m[j])}));
+ selSet=new Set();sel=-1;selLn=-1;mode=null}
+function dropOrphans(){const u=new Set();S.lines.forEach(l=>{u.add(l.a);u.add(l.b)});S.labs.forEach(l=>{u.add(l.a);u.add(l.b)});
+ const k=S.pts.map((q,i)=>!!(q.q||u.has(i)));if(k.some(x=>!x))reindex(k)}
+function delSel(){if(selLn>=0){const li=selLn;commit(()=>{const l=S.lines.splice(li,1)[0];S.labs=S.labs.filter(x=>x.b!==l.a);dropOrphans();selLn=-1;selSet=new Set()});say('Line deleted (Undo = Ctrl+Z)');return}
+ const ids=selSet.size?[...selSet]:(sel>=0?[sel]:[]);if(!ids.length){say('Nothing selected. Click a point or a line first');return}
+ commit(()=>{reindex(S.pts.map((q,i)=>!ids.includes(i)));dropOrphans()});say(ids.length+' point(s) deleted together with their lines (Undo = Ctrl+Z)')}
+function clearAll(){commit(()=>{S.pts=[];S.lines=[];S.labs=[];S.tris=[];S.nn=0;S.tx=[];S.bd=[]});sel=-1;say('Cleared (Undo brings it back). Click on paper for point A')}
 const snapOn=()=>$('sp').checked,angOn=()=>$('sa').checked;
 function evPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());return{x:q.x/K(),y:q.y/K()}}
-function near(p){let b=-1,r=(snapOn()?5:1.5)/K();S.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<r){r=d;b=i}});return b}
+function nearLine(p){let b=-1,r=4*ZF()/K();S.lines.forEach((l,i)=>{const A=S.pts[l.a],B=S.pts[l.b],dx=B.x-A.x,dy=B.y-A.y,L=dx*dx+dy*dy;let t=L?((p.x-A.x)*dx+(p.y-A.y)*dy)/L:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(p.x-A.x-t*dx,p.y-A.y-t*dy);if(d<r){r=d;b=i}});return b}
+function near(p){let b=-1,r=(snapOn()?5:1.5)*ZF()/K();S.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<r){r=d;b=i}});return b}
 function dirTo(f,m){let a=Math.atan2(m.y-f.y,m.x-f.x);
  if(angOn()){const s=Math.PI/12;a=Math.round(a/s)*s}
  if(snapOn())S.pts.forEach(q=>{if(q===f)return;const t=Math.atan2(q.y-f.y,q.x-f.x);let d=Math.abs(a-t);d=Math.min(d,2*Math.PI-d);if(d<.035)a=t});
@@ -53,47 +91,97 @@ function tri(P,Q,a,b,m){const dx=Q.x-P.x,dy=Q.y-P.y,d=Math.hypot(dx,dy);if(d<1e-
 function off(P,Q,dd,o,m){const dx=Q.x-P.x,dy=Q.y-P.y,d=Math.hypot(dx,dy);if(d<1e-9)return null;
  const ux=dx/d,uy=dy/d,fx=P.x+ux*dd,fy=P.y+uy*dd,s=(ux*(m.y-fy)-uy*(m.x-fx))>=0?1:-1;
  return{fx,fy,x:fx-uy*o*s,y:fy+ux*o*s}}
-// label geometry (paper mm), text kept upright and parallel to the line
-function lg(x1,y1,x2,y2,below){let a=Math.atan2(y2-y1,x2-x1);if(a>Math.PI/2||a<-Math.PI/2)a+=Math.PI;
- const s=below?-1:1;return{x:(x1+x2)/2+Math.sin(a)*1.6*s,y:(y1+y2)/2-Math.cos(a)*1.6*s,deg:a*180/Math.PI}}
+// label geometry + layout: text keeps a constant screen size and is placed to avoid overlaps
+let pdfMode=false,lay=null,layKey='';
+function fitW(){const cw=sv.clientWidth||innerWidth,ch=(sv.clientHeight||innerHeight)-$('bar').offsetHeight-40;return Math.max(210*1.06,297*1.06*cw/Math.max(100,ch))}
+const ZF=()=>pdfMode?1:vb.w/fitW();
 const mm=i=>({x:S.pts[i].x*K(),y:S.pts[i].y*K()});
-function LB(a,b,below){const A=mm(a),B=mm(b);return{g:lg(A.x,A.y,B.x,B.y,below),t:Math.hypot(S.pts[a].x-S.pts[b].x,S.pts[a].y-S.pts[b].y).toFixed(2)}}
-function areas(){let T=0;const r=S.tris.map(t=>{const[A,B,C]=t.map(i=>S.pts[i]);
- const a=Math.abs((B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y))/2;T+=a;
- return`Triangle ${t.map(nm).join('')} = ${a.toFixed(2)} m² (${(a/40.4686).toFixed(2)} cents)`});
- if(S.tris.length>1)r.push(`Total = ${T.toFixed(2)} m² (${(T/40.4686).toFixed(2)} cents)`);return r}
-function draw(){const k=K();
- let h='<rect x="5" y="5" width="200" height="287" fill="none" stroke="#000" stroke-width=".4"/>';
- const T=(g,t,c,a='')=>`<text ${a} transform="translate(${g.x} ${g.y}) rotate(${g.deg})" text-anchor="middle" font-size="3.2" fill="${c}">${t}</text>`;
- S.lines.forEach((l,li)=>{const a=mm(l.a),b=mm(l.b),c=l.k=='o'?'#1d4ed8':'#000',L=LB(l.a,l.b,l.fl);
-  h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width=".35"/>`+T(L.g,L.t,c,`data-k="l" data-i="${li}" style="cursor:pointer;pointer-events:all"`)});
- S.labs.forEach((l,li)=>{const L=LB(l.a,l.b,l.below);h+=T(L.g,L.t,'#1d4ed8',`data-k="b" data-i="${li}" style="cursor:pointer;pointer-events:all"`)});
+function lg(x1,y1,x2,y2,below,u,gd){const z=ZF(),fs=(S.msz||9)*.3528*z;let a=Math.atan2(y2-y1,x2-x1);if(a>Math.PI/2||a<-Math.PI/2)a+=Math.PI;
+ const g=(gd===undefined?(S.gap===undefined?1.2:S.gap):gd)*z,o=below?-(g+.75*fs):g,t=u===undefined?.5:u;
+ return{x:x1+(x2-x1)*t+Math.sin(a)*o,y:y1+(y2-y1)*t-Math.cos(a)*o,deg:a*180/Math.PI,a}}
+function LB(a,b,below,u,gd){const A=mm(a),B=mm(b);return{g:lg(A.x,A.y,B.x,B.y,below,u,gd),t:Math.hypot(S.pts[a].x-S.pts[b].x,S.pts[a].y-S.pts[b].y).toFixed(2)}}
+function lrect(g,t){const fs=3.2*ZF();return{cx:g.x+Math.sin(g.a)*.4*fs,cy:g.y-Math.cos(g.a)*.4*fs,hw:t.length*.58*fs/2,hh:.45*fs,a:g.a}}
+function hit(A,B){const ax=[[Math.cos(A.a),Math.sin(A.a)],[-Math.sin(A.a),Math.cos(A.a)],[Math.cos(B.a),Math.sin(B.a)],[-Math.sin(B.a),Math.cos(B.a)]];
+ for(const[x,y]of ax){const pr=R=>{const c=R.cx*x+R.cy*y,e=R.hw*Math.abs(Math.cos(R.a)*x+Math.sin(R.a)*y)+R.hh*Math.abs(-Math.sin(R.a)*x+Math.cos(R.a)*y);return[c-e,c+e]},p=pr(A),q=pr(B);
+  if(p[1]<q[0]||q[1]<p[0])return false}return true}
+function segHit(R,x1,y1,x2,y2){const c=Math.cos(R.a),s=Math.sin(R.a),f=(x,y)=>[(x-R.cx)*c+(y-R.cy)*s,-(x-R.cx)*s+(y-R.cy)*c],[ax,ay]=f(x1,y1),[bx,by]=f(x2,y2),dx=bx-ax,dy=by-ay;let t0=0,t1=1;
+ for(const[p,q]of[[-dx,ax+R.hw],[dx,R.hw-ax],[-dy,ay+R.hh],[dy,R.hh-ay]]){if(p===0){if(q<0)return false}else{const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}}
+ return true}
+function layout(){const z=ZF(),fsn=4*z,segs=S.lines.map(l=>[mm(l.a),mm(l.b)]),placed=[],out={n:[],l:[],b:[]};
+ S.pts.forEach((p,i)=>{const q=mm(i);placed.push({cx:q.x,cy:q.y,hw:.9*z,hh:.9*z,a:0})});
+ const cost=(R,skip)=>{let c=0;placed.forEach(P=>{if(hit(R,P))c+=3});segs.forEach((g,k)=>{if(k!==skip&&segHit(R,g[0].x,g[0].y,g[1].x,g[1].y))c+=1});return c};
+ S.pts.forEach((p,i)=>{if(!p.q)return;const q=mm(i),w=pn(p).length*.65*fsn,h=.8*fsn;let best=null,bc=1e9;
+  for(const[dx,dy]of[[1,-1],[1,1],[-1,-1],[-1,1],[0,-1],[0,1],[1,0],[-1,0]]){
+   const R={cx:q.x+dx*(w/2+1.3*z),cy:q.y+dy*(h/2+1.3*z),hw:w/2,hh:h/2,a:0},c=cost(R,-1);if(c<bc){bc=c;best=R;if(!c)break}}
+  placed.push(best);out.n[i]=best});
+ const place=(a,b,fl,skip,store,k)=>{let best=null,bc=1e9;
+  [[!!fl,0],[!fl,.5]].forEach(([sd,pen])=>[.5,.38,.62,.26,.74,.14,.86].forEach(u=>{const L=LB(a,b,sd,u),R=lrect(L.g,L.t),c=cost(R,skip)+pen;if(c<bc){bc=c;best={L,R}}}));
+  placed.push(best.R);store[k]=best.L};
+ S.lines.forEach((l,k)=>place(l.a,l.b,l.fl,k,out.l,k));
+ S.labs.forEach((l,k)=>place(l.a,l.b,l.below,-1,out.b,k));
+ return out}
+let lastAr='';
+const polyA=q=>{let a=0,pm=0;q.forEach((P,n)=>{const Q=q[(n+1)%q.length];a+=P.x*Q.y-Q.x*P.y;pm+=Math.hypot(Q.x-P.x,Q.y-P.y)});return{a:Math.abs(a)/2,pm}};
+function bdData(){return (S.bd||[]).map((b,i)=>({i,lb:b.lb||'Outer boundary',...polyA(b.p.map(j=>S.pts[j]))}))}
+function startPoly(){hideMenu();mode={t:'poly',pts:[]};say('Boundary check: click the OUTER points one by one (in order). Click the first point again or press Enter to finish');draw()}
+function finishPoly(){if(!mode||mode.t!='poly')return;if(mode.pts.length<3){say('Click at least 3 points');return}const q=mode.pts;mode=null;commit(()=>{S.bd.push({p:q})});say('Boundary area added below')}
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&!typing()&&mode&&mode.t=='poly')finishPoly()});
+function triData(){return S.tris.map((t,i)=>{const[A,B,C]=t.p.map(j=>S.pts[j]),c=Math.abs((B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y))/2;
+ return{i,lb:t.lb||('Triangle '+t.p.map(nm).join(S.fmt=='1'?'-':'')),a:t.ov!==undefined?t.ov:c,ov:t.ov!==undefined}})}
+function areas(){const d=triData();let T=0;const r=d.map(x=>{T+=x.a;return`${x.lb} = ${x.a.toFixed(2)} m² (${(x.a/40.4686).toFixed(2)} cents)`});
+ if(d.length>1)r.push(`Total = ${T.toFixed(2)} m² (${(T/40.4686).toFixed(2)} cents)`);bdData().forEach(x=>r.push(`${x.lb} = ${x.a.toFixed(2)} m² (${(x.a/40.4686).toFixed(2)} cents)`));return r}
+function arPanel(){const d=triData();let T=0;d.forEach(x=>T+=x.a);
+ const f=`<div class="ah"><b>Areas</b><button id="aa">＋ Triangle (click 3 points)</button><button id="ab">⬡ Check outer boundary</button><button id="at">${S.ao?'▴ Show':'▾ Hide'}</button><span>${d.length?`Total: <b>${T.toFixed(2)} m²</b> = ${(T/40.4686).toFixed(2)} cents`:'No triangles yet'}</span></div>`+
+ (S.ao?'':!d.length?'':'<table>'+d.map(x=>`<tr><td><input class="al" data-f="l" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}"></td><td><input class="av" data-f="v" data-i="${x.i}" type="number" step="any" min="0" value="${x.a.toFixed(2)}"${x.ov?' style="background:#fef3c7"':''}> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>${x.ov?`<button data-r="${x.i}" title="Back to calculated area">↺</button>`:''}<button data-d="${x.i}" title="Delete">🗑</button></td></tr>`).join('')+'</table>')+(S.ao?'':bdData().map(x=>{const df=T-x.a,ok=Math.abs(df)<=Math.max(.05,x.a*.001);return`<table><tr><td><input class="al" data-f="bl" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}"></td><td><b>${x.a.toFixed(2)}</b> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>Perimeter ${x.pm.toFixed(2)} m</td><td>${d.length?(ok?'<span style="color:#15803d">✓ matches triangles total</span>':`<span style="color:#b91c1c">✗ triangles total − boundary = ${df.toFixed(2)} m²</span>`):''}</td><td><button data-bd="${x.i}" title="Delete">🗑</button></td></tr></table>`}).join(''));
+ if(f!==lastAr){$('ar').innerHTML=f;lastAr=f}}
+function addArea(){hideMenu();mode={t:'tarea',pts:[]};say('Click 3 points to add a triangle area');draw()}
+$('ar').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;if(t.dataset.f=='l')commit(()=>{S.tris[i].lb=t.value.trim()||undefined});
+ else if(t.dataset.f=='bl')commit(()=>{S.bd[i].lb=t.value.trim()||undefined});
+ else if(t.dataset.f=='v'){const v=parseFloat(t.value);commit(()=>{if(v>=0)S.tris[i].ov=v;else delete S.tris[i].ov})}});
+$('ar').addEventListener('click',e=>{const t=e.target,d=t.dataset;if(d.d!==undefined)commit(()=>S.tris.splice(+d.d,1));else if(d.r!==undefined)commit(()=>{delete S.tris[+d.r].ov});
+ else if(d.bd!==undefined)commit(()=>S.bd.splice(+d.bd,1));else if(t.id=='ab')startPoly();else if(t.id=='aa')addArea();else if(t.id=='at'){S.ao=S.ao?0:1;save();draw()}});
+const FONTS={'Default':'system-ui,"Noto Sans Malayalam",sans-serif','Noto Sans Malayalam':'"Noto Sans Malayalam",sans-serif','Noto Serif Malayalam':'"Noto Serif Malayalam",serif','Manjari':'Manjari,sans-serif','Anek Malayalam':'"Anek Malayalam",sans-serif','Baloo Chettan 2':'"Baloo Chettan 2",sans-serif','Chilanka':'Chilanka,cursive','Meera':'Meera,sans-serif','Gayathri':'Gayathri,sans-serif','Arial':'Arial,"Noto Sans Malayalam",sans-serif','Times':'"Times New Roman","Noto Serif Malayalam",serif','Courier':'"Courier New",monospace'};
+const FAM=k=>FONTS[k]||FONTS.Default,esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function build(){const k=K(),z=ZF(),fs=(S.msz||9)*.3528*z,fn=(S.nsz||11)*.3528*z,P=!pdfMode;
+ let h=`<rect x="0" y="0" width="210" height="297" fill="#fff" stroke="#8a93a0" stroke-width="${.3*z}"/><rect x="5" y="5" width="200" height="287" fill="none" stroke="#000" stroke-width="${.4*z}"/>`;
+ const T=(g,t,c,a='')=>`<text ${a} transform="translate(${g.x} ${g.y}) rotate(${g.deg})" text-anchor="middle" font-family='${FAM(S.mfam)}' font-size="${fs}" fill="${c}">${t}</text>`;
+ if(P){(S.bd||[]).forEach(b=>{h+=`<polygon points="${b.p.map(j=>{const q=mm(j);return q.x+','+q.y}).join(' ')}" fill="#10b98122" stroke="#059669" stroke-width="${.5*z}" stroke-dasharray="${2*z} ${z}" pointer-events="none"/>`});
+  if(mode&&mode.t=='poly'&&mode.pts.length)h+=`<polyline points="${mode.pts.map(j=>{const q=mm(j);return q.x+','+q.y}).join(' ')} ${mouse.x*k},${mouse.y*k}" fill="#10b98122" stroke="#059669" stroke-width="${.5*z}" stroke-dasharray="${2*z} ${z}" pointer-events="none"/>`}
+ S.lines.forEach((l,li)=>{const a=mm(l.a),b=mm(l.b),c=l.k=='o'?'#1d4ed8':'#000';
+  if(P&&li==selLn)h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f59e0b" stroke-width="${1.6*z}" opacity=".5"/>`;
+  h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${.35*z}"${{d:' stroke-dasharray="3 1.5"',t:' stroke-dasharray=".4 1.2"',dd:' stroke-dasharray="4 1.2 .4 1.2"'}[l.ls]||''}/>`;
+  if(S.sm&&!l.h){const L=LB(l.a,l.b,l.fl,l.u,l.gd);h+=T(L.g,L.t,c,`data-k="l" data-i="${li}" style="cursor:pointer;pointer-events:all"`)}});
+ if(S.sm)S.labs.forEach((l,li)=>{const L=LB(l.a,l.b,l.below,l.u,l.gd);h+=T(L.g,L.t,'#1d4ed8',`data-k="b" data-i="${li}" style="cursor:pointer;pointer-events:all"`)});
  S.pts.forEach((p,i)=>{const x=p.x*k,y=p.y*k;
-  h+=`<circle cx="${x}" cy="${y}" r="${p.n?.8:.5}" fill="#e11d48"/>`;
-  if(p.n)h+=`<text x="${x+1.4}" y="${y-1.4}" font-size="4" font-weight="700">${p.n}</text>`;
-  if(i==sel||selSet.has(i))h+=`<circle cx="${x}" cy="${y}" r="2.4" fill="none" stroke="#f59e0b" stroke-width=".4"/>`});
- if(mode){const m=mode,p=S.pts[m.p],A=mm(m.p);
-  const D=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e11d48" stroke-width=".3" stroke-dasharray="1.5 1"/>`;
-  h+=`<circle cx="${A.x}" cy="${A.y}" r="2.4" fill="none" stroke="#e11d48" stroke-width=".4"/>`;
+  h+=`<circle cx="${x}" cy="${y}" r="${(p.q?.8:.5)*z}" fill="#e11d48"/>`;
+  if(p.q&&S.sn&&!p.hn){const t=pn(p),w=t.length*.62*fn,o=p.no?{x:p.no.x*z,y:p.no.y*z}:{x:1.3*z+w/2,y:-(1.3*z+.4*fn)};
+   h+=`<text data-k="n" data-i="${i}" x="${x+o.x}" y="${y+o.y+.35*fn}" text-anchor="middle" font-family='${FAM(S.nfam)}' font-size="${fn}" font-weight="700" style="cursor:move;pointer-events:all">${t}</text>`}
+  if(P&&(i==sel||selSet.has(i)))h+=`<circle cx="${x}" cy="${y}" r="${2.4*z}" fill="none" stroke="#f59e0b" stroke-width="${.4*z}"/>`});
+ if(P&&mode&&mode.p>=0){const m=mode,p=S.pts[m.p],A=mm(m.p);
+  const D=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e11d48" stroke-width="${.3*z}" stroke-dasharray="${1.5*z} ${z}"/>`;
+  h+=`<circle cx="${A.x}" cy="${A.y}" r="${2.4*z}" fill="none" stroke="#e11d48" stroke-width="${.4*z}"/>`;
   if(m.t=='line'){const a=dirTo(p,mouse);h+=D(A.x,A.y,(p.x+Math.cos(a)*m.len)*k,(p.y+Math.sin(a)*m.len)*k)}
   else if(m.t=='tri2'){const c=tri(p,S.pts[m.q],m.l1,m.l2,mouse);if(c){const B=mm(m.q);h+=D(A.x,A.y,c.x*k,c.y*k)+D(B.x,B.y,c.x*k,c.y*k)}}
   else if(m.t=='off2'){const o=off(p,S.pts[m.q],m.d,m.o,mouse);if(o)h+=D(o.fx*k,o.fy*k,o.x*k,o.y*k)}
   else if(m.t=='pen'){const j=near(mouse),e=j>=0?mm(j):{x:mouse.x*k,y:mouse.y*k};h+=D(A.x,A.y,e.x,e.y)}}
- if(box)h+=`<rect x="${Math.min(box.x1,box.x2)*k}" y="${Math.min(box.y1,box.y2)*k}" width="${Math.abs(box.x2-box.x1)*k}" height="${Math.abs(box.y2-box.y1)*k}" fill="#3b82f622" stroke="#3b82f6" stroke-width=".3" stroke-dasharray="1.5 1"/>`;
+ if(P&&box)h+=`<rect x="${Math.min(box.x1,box.x2)*k}" y="${Math.min(box.y1,box.y2)*k}" width="${Math.abs(box.x2-box.x1)*k}" height="${Math.abs(box.y2-box.y1)*k}" fill="#3b82f622" stroke="#3b82f6" stroke-width="${.3*z}" stroke-dasharray="${1.5*z} ${z}"/>`;
+ (S.tx||[]).forEach((t,i)=>{const f=t.fs*.3528*z;
+  h+=`<text data-k="t" data-i="${i}" transform="translate(${t.x} ${t.y}) rotate(${t.rot||0})" text-anchor="${t.al=='c'?'middle':t.al=='r'?'end':'start'}" font-family='${FAM(t.fam)}' font-size="${f}" font-weight="${t.b?700:400}" fill="#000" style="cursor:move;pointer-events:all">${t.s.split('\n').map((ln,j)=>`<tspan x="0" dy="${j?1.25*f:0}">${esc(ln)}</tspan>`).join('')}</text>`});
  const ar=areas();
- ar.forEach((t,i)=>h+=`<text x="10" y="${287-(ar.length-1-i)*5}" font-size="3.6" fill="#065f46">${t}</text>`);
- h+=`<text x="200" y="287" text-anchor="end" font-size="3" fill="#555">Scale 1:${S.scale}</text>`;
- sv.innerHTML=h;$('ar').innerHTML=ar.join('<br>')}
+ ar.forEach((t,i)=>h+=`<text x="10" y="${287-(ar.length-1-i)*5*z}" font-size="${3.6*z}" fill="#065f46">${t}</text>`);
+ h+=`<text x="200" y="287" text-anchor="end" font-size="${3*z}" fill="#555">Scale 1:${S.scale}</text>`;
+ return h}
+function draw(){sv.innerHTML=build();arPanel();if(lastE)badge(lastE)}
 // input dialog
 function ask(l,f){hideMenu();cb=f;$('dl').textContent=l;$('dv').value='';$('dlg').style.display='flex';$('dv').focus()}
-function okd(){const v=parseFloat($('dv').value);if(!(v>0))return;$('dlg').style.display='none';const f=cb;cb=null;f(v)}
-function cancel(){$('dlg').style.display='none';cb=null;mode=null;say('Cancelled');draw()}
+function okd(){const v=parseFloat($('dv').value);if(!(v>0))return;if(document.activeElement)document.activeElement.blur();$('dlg').style.display='none';const f=cb;cb=null;f(v)}
+function cancel(){if(document.activeElement)document.activeElement.blur();$('dlg').style.display='none';cb=null;mode=null;say('Cancelled');draw()}
 $('dok').onclick=okd;$('dx').onclick=cancel;
 $('dv').onkeydown=e=>{if(e.key=='Enter')okd()};
-document.onkeydown=e=>{if(e.key=='Escape')cancel();else if(e.ctrlKey&&e.key=='z'&&document.activeElement.tagName!='INPUT')undo();
- else if(e.key.startsWith('Arrow')&&selSet.size&&document.activeElement.tagName!='INPUT'){e.preventDefault();
+document.onkeydown=e=>{if(e.key=='Escape')cancel();else if(e.ctrlKey&&e.key=='z'&&!typing())undo();
+ else if(e.key.startsWith('Arrow')&&selSet.size&&!typing()){e.preventDefault();
   const st=(e.shiftKey?5:1)/K(),dx=e.key=='ArrowLeft'?-st:e.key=='ArrowRight'?st:0,dy=e.key=='ArrowUp'?-st:e.key=='ArrowDown'?st:0;
-  hist.push(JSON.stringify(S));selSet.forEach(i=>{S.pts[i].x+=dx;S.pts[i].y+=dy});save();draw()}};
+  pushH();selSet.forEach(i=>{S.pts[i].x+=dx;S.pts[i].y+=dy});save();draw()}};
 $('sc').onchange=e=>{S.scale=Math.max(1,+e.target.value||500);save();draw()};
 // tools
 const sLine=i=>ask('Line length from '+nm(i)+' (m)',v=>{mode={t:'line',p:i,len:v};say('Move mouse to the direction you want, then click')});
@@ -102,33 +190,50 @@ const sOff=i=>ask('Distance along the line from '+nm(i)+' to offset foot (m)',v=
 function hideMenu(){$('menu').style.display='none'}
 document.addEventListener('mousedown',e=>{if(!$('menu').contains(e.target))hideMenu()});
 sv.oncontextmenu=e=>{e.preventDefault();if(cb)return;const i=near(evPt(e)),it=[],tg=e.target.dataset||{};
- if(tg.k)it.push(['⇄ Measurement on the other side',()=>flipLab(tg.k,+tg.i)]);
- if(i>=0){sel=i;const n=nm(i);it.push(['📏 Line from '+n+' (length → direction)',()=>sLine(i)],['△ Triangle point from '+n+' (2 sides)',()=>sTri(i)],['⟂ 90° Offset from '+n,()=>sOff(i)],['✎ Pen: connect '+n+' to other points',()=>{mode={t:'pen',p:i};say('Pen: click the points to connect, one after another. Esc to finish');draw()}])}
- it.push(['⬚ Select all',()=>{selSet=new Set(S.pts.keys());sel=-1;draw();say('All selected. Drag any point to move everything')}],['↶ Undo',undo],['✕ Cancel (Esc)',cancel],['🗑 Clear all',clearAll]);
+ const ti_=+tg.i,ln_=(i<0&&!tg.k)?nearLine(evPt(e)):-1;
+ if(ln_>=0){sel=-1;const LT=[['─  Solid line',0],['╌  Dash line','d'],['···  Dotted line','t'],['─·─  Dash-dot line','dd']];
+  LT.forEach(([n,v])=>it.push([n+((S.lines[ln_].ls||0)===v?'  ✓':''),()=>commit(()=>{if(v)S.lines[ln_].ls=v;else delete S.lines[ln_].ls})]));it.push(['🗑 Delete this line',()=>{selLn=ln_;selSet=new Set();sel=-1;delSel()}])}
+ if(tg.k=='l'||tg.k=='b'){it.push(['⇄ Measurement on the other side',()=>flipLab(tg.k,ti_)]);
+  if(tg.k=='l')it.push(['↕ Distance from line…',()=>ask('Distance of this measurement from the line (mm)',v=>commit(()=>{S.lines[ti_].gd=v}))],['🙈 Hide this measurement',()=>commit(()=>{S.lines[ti_].h=1})],['↺ Reset measurement position',()=>commit(()=>{const l=S.lines[ti_];delete l.u;delete l.gd})])}
+ if(tg.k=='n')it.push(['↺ Reset name position',()=>commit(()=>{delete S.pts[ti_].no})],['🙈 Hide this name',()=>commit(()=>{S.pts[ti_].hn=1})]);
+ if(tg.k=='t')it.push(['✎ Edit text box',()=>openTE(ti_)],['🗑 Delete text box',()=>commit(()=>S.tx.splice(ti_,1))]);
+ if(i>=0){sel=i;const n=nm(i);it.push(['📏 Line from '+n+' (length → direction)',()=>sLine(i)],['△ Triangle point from '+n+' (2 sides)',()=>sTri(i)],['⟂ 90° Offset from '+n,()=>sOff(i)],['✎ Pencil from '+n+' (then click next point)',()=>{mode={t:'pen',p:i};say('Pencil: click the next point to connect');draw()}],['🗑 Delete '+(selSet.size>1&&selSet.has(i)?selSet.size+' selected points':'point '+n),()=>{if(!(selSet.size>1&&selSet.has(i))){selSet=new Set();sel=i}selLn=-1;delSel()}])}
+ if(selSet.size>1&&i<0)it.push(['🗑 Delete '+selSet.size+' selected points',delSel]);
+ it.push(['⬡ Check outer boundary area (click points)',startPoly],['△ Add triangle area (click 3 points)',addArea],['T Add text box here',()=>addTx(mmPt(e))],['✎ Pencil tool (point → point)',penTool],['⬚ Select all',()=>{selSet=new Set(S.pts.keys());sel=-1;draw();say('All selected. Drag any point to move everything')}],['↶ Undo',undo],['✕ Cancel (Esc)',cancel],['🗑 Clear all',clearAll],['❓ Help / Tutorial (F1)',()=>openHelp()]);
  const m=$('menu');m.innerHTML='';
  it.forEach(([t,f])=>{const d=document.createElement('div');d.textContent=t;d.onclick=()=>{hideMenu();f()};m.appendChild(d)});
  m.style.display='block';m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-4)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-4)+'px';draw()};
-sv.onmousedown=e=>{if(e.button||cb||mode)return;dragged=false;const p=evPt(e),i=near(p);
- drag={sx:e.clientX,sy:e.clientY,p,last:p,t:(i>=0&&selSet.has(i))?'move':'box',moved:false}};
-sv.onmousemove=e=>{mouse=evPt(e);
+sv.onmousedown=e=>{dragged=false;if(e.button==1||(e.button==0&&spaceDown)){e.preventDefault();pan={sx:e.clientX,sy:e.clientY,x:vb.x,y:vb.y};if(e.button==0)dragged=true;return}
+ if(e.button||cb||mode)return;const p=evPt(e),i=near(p);
+ const dk=e.target.dataset||{},kk=dk.k,di=+dk.i;
+ drag={sx:e.clientX,sy:e.clientY,p,last:p,i:di,t:kk=='n'?'name':kk=='l'?'lab':kk=='t'?'tx':(i>=0&&selSet.has(i))?'move':'box',moved:false};
+ if(kk=='t'){const t=S.tx[di];drag.o={x:t.x-p.x*K(),y:t.y-p.y*K()}}};
+sv.onmousemove=e=>{lastE=e;badge(e);
+ if(pan){const f=vb.w/sv.clientWidth;vb.x=pan.x-(e.clientX-pan.sx)*f;vb.y=pan.y-(e.clientY-pan.sy)*f;setVB();return}
+ mouse=evPt(e);
  if(drag){if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5)return;
-  if(!drag.moved){drag.moved=true;dragged=true;if(drag.t=='move'){hist.push(JSON.stringify(S));
+  if(!drag.moved){drag.moved=true;dragged=true;if(drag.t!='box')pushH();if(drag.t=='move'){
    if(S.lines.some(l=>selSet.has(l.a)!=selSet.has(l.b)))say('Moving only the selected points: lines joined to unselected points will change length')}}
   if(drag.t=='move'){const dx=mouse.x-drag.last.x,dy=mouse.y-drag.last.y;selSet.forEach(i=>{S.pts[i].x+=dx;S.pts[i].y+=dy});drag.last=mouse}
+  else if(drag.t=='name'){const q=S.pts[drag.i],z=ZF();q.no={x:(mouse.x-q.x)*K()/z,y:(mouse.y-q.y)*K()/z}}
+  else if(drag.t=='lab'){const l=S.lines[drag.i],k=K(),z=ZF(),A=mm(l.a),B=mm(l.b),m={x:mouse.x*k,y:mouse.y*k},dx=B.x-A.x,dy=B.y-A.y;let a=Math.atan2(dy,dx);if(a>Math.PI/2||a<-Math.PI/2)a+=Math.PI;
+   l.u=Math.min(.95,Math.max(.05,((m.x-A.x)*dx+(m.y-A.y)*dy)/(dx*dx+dy*dy)));
+   const sd=(m.x-(A.x+dx*l.u))*Math.sin(a)-(m.y-(A.y+dy*l.u))*Math.cos(a),f=(S.msz||9)*.3528*z;l.fl=sd<0?1:0;l.gd=Math.max(.2,(sd<0?-sd-.35*f:sd-.4*f)/z)}
+  else if(drag.t=='tx'){const t=S.tx[drag.i];t.x=mouse.x*K()+drag.o.x;t.y=mouse.y*K()+drag.o.y}
   else box={x1:drag.p.x,y1:drag.p.y,x2:mouse.x,y2:mouse.y};
   draw();return}
  if(mode)draw()};
-window.onmouseup=()=>{if(!drag)return;const d=drag;drag=null;if(!d.moved)return;
- if(d.t=='move'){save();return}
+window.onmouseup=()=>{pan=null;if(!drag)return;const d=drag;drag=null;if(!d.moved)return;
+ if(d.t!='box'){save();return}
  const b=box;box=null,x1=Math.min(b.x1,b.x2),x2=Math.max(b.x1,b.x2),y1=Math.min(b.y1,b.y2),y2=Math.max(b.y1,b.y2);
  selSet=new Set();S.pts.forEach((p,i)=>{if(p.x>=x1&&p.x<=x2&&p.y>=y1&&p.y<=y2)selSet.add(i)});sel=-1;draw();
  say(selSet.size?selSet.size+' points selected. Drag one of them to move all (arrow keys nudge)':'Nothing selected')};
 sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=evPt(e),i=near(p),m=mode,tg=e.target.dataset||{};
- if(!m&&tg.k){flipLab(tg.k,+tg.i);return}
+ if(!m&&tg.k){if(tg.k=='t')openTE(+tg.i);else if(tg.k!='n')flipLab(tg.k,+tg.i);return}
  if(!m){
   if(!S.pts.length){commit(()=>{sel=addPt(p.x,p.y)});say('Point A placed. Right-click on A for tools')}
-  else if(i>=0){selSet=new Set();sel=i;draw();say(nm(i)+' selected. Right-click on it for tools')}
-  else{selSet=new Set();sel=-1;draw();say('Right-click on a point to open the tools. Drag on empty paper to select')};
+  else if(i>=0){selSet=new Set();sel=i;selLn=-1;draw();say(nm(i)+' selected. Right-click on it for tools')}
+  else{selSet=new Set();sel=-1;selLn=nearLine(p);draw();say(selLn>=0?'Line selected. Press Delete to remove it, right-click to change line type':'Right-click on a point to open the tools. Drag on empty paper to select. F1 = Help')};
   return}
  if(m.t=='line'){const a=dirTo(S.pts[m.p],p),q=S.pts[m.p];mode=null;
   commit(()=>{const j=addPt(q.x+Math.cos(a)*m.len,q.y+Math.sin(a)*m.len);addLine(m.p,j);sel=j});say('Line drawn. Right-click on the new point to continue')}
@@ -139,23 +244,105 @@ sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=
   else ask('Offset distance at 90° (m)',v=>{mode={t:'off2',p:m.p,q:i,d:m.d,o:v};say('Move mouse to the side you want, then click')})}
  else if(m.t=='tri2'){const c=tri(S.pts[m.p],S.pts[m.q],m.l1,m.l2,p);mode=null;
   if(!c){say('Triangle not possible with these lengths');draw();return}
-  commit(()=>{const j=addPt(c.x,c.y);addLine(m.p,j);addLine(m.q,j);S.tris.push([m.p,m.q,j]);sel=j});say('Triangle added. Area is shown below')}
+  commit(()=>{const j=addPt(c.x,c.y);addLine(m.p,j);addLine(m.q,j);S.tris.push({p:[m.p,m.q,j]});sel=j});say('Triangle added. Area is shown below')}
  else if(m.t=='off2'){const o=off(S.pts[m.p],S.pts[m.q],m.d,m.o,p);mode=null;if(!o)return;
   commit(()=>{const f=addPt(o.fx,o.fy,false),j=addPt(o.x,o.y);addLine(f,j,'o');S.labs.push({a:m.p,b:f,below:1});sel=j});say('Offset drawn')}
- else if(m.t=='pen'){if(i<0){say('Click an existing point (Snap to points ON)');return}if(i==m.p)return;
-  const a=m.p,ex=S.lines.some(l=>(l.a==a&&l.b==i)||(l.a==i&&l.b==a));mode={t:'pen',p:i};
-  if(!ex)commit(()=>addLine(a,i));else draw();say('Connected. Click next point, or Esc to finish')}};
+ else if(m.t=='pen'){if(i<0){say('Click on a point (Snap to points ON)');return}
+  if(m.p<0){mode={t:'pen',p:i};draw();say('Click the next point to connect');return}
+  if(i==m.p){mode={t:'pen',p:-1};draw();say('Pencil released. Click a point to start again');return}
+  const a=m.p,ex=S.lines.some(l=>(l.a==a&&l.b==i)||(l.a==i&&l.b==a));mode={t:'pen',p:-1};
+  if(!ex)commit(()=>addLine(a,i));else draw();say('Connected. Click a point to start the next line (Esc = stop pencil)')}
+ else if(m.t=='tarea'){if(i<0){say('Click on a point (Snap to points ON)');return}if(m.pts.includes(i))return;m.pts.push(i);
+  if(m.pts.length==3){const q=m.pts;mode=null;commit(()=>{S.tris.push({p:q})});say('Triangle area added below')}else say('Click point '+(m.pts.length+1)+' of 3')}
+ else if(m.t=='poly'){if(i<0){say('Click on a point (Snap to points ON)');return}
+  if(i==m.pts[0]&&m.pts.length>=3){finishPoly();return}if(m.pts.includes(i))return;m.pts.push(i);
+  const a=polyA(m.pts.map(j=>S.pts[j])).a;say('Boundary: '+m.pts.length+' points, area '+a.toFixed(2)+' m² ('+(a/40.4686).toFixed(2)+' cents). Click the first point again or press Enter to finish');draw()}};
 function pdf(){if(!window.jspdf){say('PDF library not loaded (internet needed)');return}
- const d=new jspdf.jsPDF({unit:'mm',format:'a4'});
- const T=(g,t,c)=>{d.setTextColor(c);d.setFontSize(9);const w=d.getTextWidth(t),r=g.deg*Math.PI/180;d.text(t,g.x-Math.cos(r)*w/2,g.y-Math.sin(r)*w/2,{angle:-g.deg})};
- d.setLineWidth(.4);d.setDrawColor('#000000');d.rect(5,5,200,287);d.setLineWidth(.35);
- S.lines.forEach(l=>{const a=mm(l.a),b=mm(l.b),c=l.k=='o'?'#1d4ed8':'#000000',L=LB(l.a,l.b,l.fl);d.setDrawColor(c);d.line(a.x,a.y,b.x,b.y);T(L.g,L.t,c)});
- S.labs.forEach(l=>{const L=LB(l.a,l.b,l.below);T(L.g,L.t,'#1d4ed8')});
- S.pts.forEach((p,i)=>{const q=mm(i);d.setFillColor('#e11d48');d.circle(q.x,q.y,p.n?.8:.5,'F');if(p.n){d.setTextColor('#000000');d.setFontSize(11);d.text(p.n,q.x+1.4,q.y-1.4)}});
- const ar=areas();d.setTextColor('#065f46');d.setFontSize(10);
- ar.forEach((t,i)=>d.text(t,10,287-(ar.length-1-i)*5));
- d.setTextColor('#555555');d.setFontSize(8);d.text('Scale 1:'+S.scale,200,287,{align:'right'});
- d.save('land-sketch.pdf')}
-$('sc').value=S.scale;draw();
-say(S.pts.length?'Right-click on a point for tools':'Click anywhere on the paper to place point A');
+ pdfMode=true;const h=build();pdfMode=false;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="2067" height="2923" viewBox="0 0 210 297">${h}</svg>`,img=new Image();
+ img.onload=()=>{const c=document.createElement('canvas');c.width=2067;c.height=2923;c.getContext('2d').drawImage(img,0,0);
+  const d=new jspdf.jsPDF({unit:'mm',format:'a4'});d.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);d.save('land-sketch.pdf')};
+ img.onerror=()=>say('PDF export failed');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+const ICON={line:'📏',tri1:'△',tri2:'△',off1:'⟂',off2:'⟂',pen:'✏️',tarea:'△',poly:'⬡'};
+function badge(e){const b=$('bd'),ic=mode?ICON[mode.t]:'';if(!ic||cb){b.style.display='none';return}
+ b.textContent=ic;b.style.display='block';b.style.left=(e.clientX+14)+'px';b.style.top=(e.clientY+14)+'px'}
+sv.onmouseleave=()=>{$('bd').style.display='none'};
+function penTool(){hideMenu();mode={t:'pen',p:-1};draw();say('Pencil: click a point to start, then click another point to connect. Esc to stop')}
+function setVB(){const cw=sv.clientWidth||innerWidth,ch=sv.clientHeight||innerHeight;sv.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.w*ch/cw);$('zm').textContent=Math.round(100*fitW()/vb.w)+'%';saveView();draw()}
+function mmPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
+function zoomAt(q,f){const w=Math.min(fitW()*4,Math.max(4,vb.w*f)),r=w/vb.w;vb={x:q.x-(q.x-vb.x)*r,y:q.y-(q.y-vb.y)*r,w};setVB()}
+function zoomBy(f){zoomAt({x:vb.x+vb.w/2,y:vb.y+vb.w*sv.clientHeight/sv.clientWidth/2},f)}
+function fit(){const cw=sv.clientWidth||innerWidth,ch=sv.clientHeight||innerHeight,bh=$('bar').offsetHeight,w=fitW(),f=w/cw;vb={w,x:105-w/2,y:148.5-(bh+(ch-bh-40)/2)*f};setVB()}
+document.addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#bar,#dlg,#menu,#set,#te,#ar,#hp'))return;
+ e.preventDefault();const d=e.deltaY*(e.deltaMode==1?33:1);zoomAt(mmPt(e),Math.exp(d*0.0018))},{passive:false});
+document.addEventListener('keydown',e=>{if(typing()||e.ctrlKey)return;
+ if(e.key=='+'||e.key=='=')zoomBy(1/1.3);else if(e.key=='-')zoomBy(1.3);else if(e.key=='0')fit()});
+document.addEventListener('keydown',e=>{if(e.code=='Space'&&!typing()){e.preventDefault();spaceDown=true}});
+document.addEventListener('keyup',e=>{if(e.code=='Space')spaceDown=false});
+$('nf').onchange=e=>{S.fmt=e.target.value;save();draw()};
+let ti=-1;
+function addTx(p){commit(()=>{S.tx.push({x:p.x,y:p.y,s:'Text / ടെക്സ്റ്റ്',fs:12,fam:'Default',al:'l',b:0,rot:0})});openTE(S.tx.length-1)}
+function openTE(i){ti=i;const t=S.tx[i];$('tt').value=t.s;$('tf').value=t.fam;$('ts').value=t.fs;$('ta').value=t.al;$('tb').checked=!!t.b;$('tr').value=t.rot||0;$('te').style.display='block';$('tt').focus();$('tt').select()}
+function teUp(){const t=S.tx[ti];if(!t)return;t.s=$('tt').value;t.fam=$('tf').value;t.fs=+$('ts').value||12;t.al=$('ta').value;t.b=$('tb').checked?1:0;t.rot=+$('tr').value||0;save();draw()}
+['tt','tf','ts','ta','tb','tr'].forEach(id=>$(id).oninput=teUp);
+$('tk').onclick=()=>{if(document.activeElement)document.activeElement.blur();$('te').style.display='none';ti=-1};
+$('td').onclick=()=>{if(ti>=0)commit(()=>S.tx.splice(ti,1));$('tk').onclick()};
+$('tc').onclick=()=>{const t=S.tx[ti];if(!t)return;t.x=105;t.al='c';$('ta').value='c';save();draw()};
+function initUI(){['mf','nf2','tf'].forEach(id=>{$(id).innerHTML=Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('')});
+ const d=(k,v)=>{if(S[k]===undefined)S[k]=v};d('gap',1.2);d('mfam','Default');d('msz',9);d('nfam','Default');d('nsz',11);d('sn',1);d('sm',1);if(!S.tx)S.tx=[];if(!S.bd)S.bd=[];S.tris=S.tris.map(t=>Array.isArray(t)?{p:t}:t);
+ $('sg').value=S.gap;$('mf').value=S.mfam;$('mz').value=S.msz;$('nf2').value=S.nfam;$('nz').value=S.nsz;$('shn').checked=!!S.sn;$('shm').checked=!!S.sm;
+ ['sg','mf','mz','nf2','nz','shn','shm'].forEach(id=>$(id).oninput=()=>{S.gap=Math.max(.2,+$('sg').value||1.2);S.mfam=$('mf').value;S.msz=+$('mz').value||9;S.nfam=$('nf2').value;S.nsz=+$('nz').value||11;S.sn=$('shn').checked?1:0;S.sm=$('shm').checked?1:0;save();draw()});
+ $('uh').onclick=()=>commit(()=>{S.lines.forEach(l=>delete l.h);S.pts.forEach(p=>delete p.hn)})}
+onresize=()=>setVB();
+const K_=t=>`<kbd>${t}</kbd>`;
+const HELP=[['Start',`<h3>1. Thudangan</h3><p>Paper (white page) il evideyum <b>left-click</b> cheyyuka: ath <b>first point</b> (A) aakum. Pinne ethu point lum <b>right-click</b> cheythal tools menu varum.</p>
+<h3>2. Page kaanan</h3><p><b>Mouse wheel</b> = zoom in/out. ${K_('Space')} pidichu drag (allenkil middle button drag) = page move. <b>Fit</b> button = full A4 kaanikkum. Zoom cheythalum letters/numbers ore size il thanne nilkkum.</p>
+<h3>3. Save</h3><p>Ellaa maattavum aa browser il <b>automatic save</b> aakum (bar il "✓ Saved"). Refresh cheythaalum thirichu varum. Vere device il maattan <b>💾 Save file</b> use cheyyuka.</p>
+<h3>4. Meters, scale</h3><p>Length ellam <b>meter</b> il type cheyyuka. Mukalile <b>Scale 1:N</b> (default 1:500) aanu paper il ethra valuthaakum ennu theerumaanikkunnath.</p>`],
+['Draw tools',`<h3>📏 Line (length + direction)</h3><p>Point il right-click → <b>Line</b> → length type cheythu Enter → mouse kondu direction kaanikkuka → click. <b>Angle snap 15°</b> on aakkiyal direction 15° step il nilkkum. <b>Snap to points</b> on aanenkil nilavilulla point inte direction il snap aakum.</p>
+<h3>△ Triangle point (2 sides)</h3><p>A il right-click → <b>Triangle point</b> → A→C length type cheyyuka → B point click cheyyuka → B→C length type cheyyuka → mouse left/right kondu side nokki click. C point um randu line um varum, triangle nte area thazhe panel il kaanum.</p>
+<h3>⟂ 90° Offset</h3><p>A il right-click → <b>Offset</b> → baseline il A yil ninnulla distance (chainage) type cheyyuka → baseline nte end point (B) click cheyyuka → offset length type cheyyuka → side nokki click. Neela offset line varum, chainage um offset um ezhuthum.</p>
+<h3>✏ Pencil</h3><p>Bar il <b>✏ Pencil</b> (allenkil ${K_('P')}). Oru point click = thudakkam, adutha point click = line varum, pencil release aakum. Veendum point click cheythu adutha line. ${K_('Esc')} = pencil nirthaan.</p>
+<h3>Line type</h3><p>Line il <b>right-click</b> → Solid / Dash / Dotted / Dash-dot.</p>`],
+['Edit & Delete',`<h3>Select cheyyal</h3><p>Point/line il click. Ozhinja paper il <b>drag</b> cheythal box select. ${K_('Ctrl')}+${K_('A')} = ellaa points. Select cheytha oru point <b>drag</b> cheythal ellam onnichu move aakum. ${K_('←')}${K_('→')}${K_('↑')}${K_('↓')} = cheriya nudge (${K_('Shift')} = 5 mm).</p>
+<h3>🗑 Delete</h3><p>Point/line select cheythu ${K_('Delete')} (allenkil bar il <b>🗑 Delete</b>), allenkil right-click → <b>Delete point / Delete this line</b>. Point delete cheythal aa point nte lines um, athu ulla triangle/boundary area kalum povum. Thettiyal ${K_('Ctrl')}+${K_('Z')} (Undo), veendum venamenkil ${K_('Ctrl')}+${K_('Y')} (Redo).</p>
+<h3>Measurements (lines nte length)</h3><p>Measurement il <b>click</b> = line nte maru side lekku maarum. <b>Drag</b> = evideyum maattaam (line nu parallel aayi). Right-click: <b>Distance from line…</b>, hide, reset. ⚙ Settings il ellaa measurement num ulla default distance, font, size, show/hide. Measurement thaanaayi maarilla, nee edit cheyyumbol mathram.</p>
+<h3>Point names (A,B,C / 1,2,3)</h3><p>Mukalile <b>Points</b> dropdown kondu A,B,C allenkil 1,2,3. Name il <b>drag</b> cheythu maattaam; right-click → reset/hide. ⚙ Settings il <b>Show point names</b> off aakkiyal ellam hide. <b>Unhide all</b> kondu hide cheythath thirichu kondu varaam.</p>`],
+['Text & Fonts',`<h3>Text box</h3><p>Bar il <b>T Text</b> (allenkil ${K_('N')}, allenkil right-click → Add text box here). Panel il: type cheyyuka, <b>font</b> (Malayalam fonts: Noto Sans/Serif Malayalam, Manjari, Anek, Baloo Chettan 2, Chilanka, Meera, Gayathri), <b>size</b> (pt), <b>Left/Centre/Right</b>, Bold, Rotate, <b>Centre on page</b>.</p>
+<p>Drag cheythu move cheyyaam. Click cheythal veendum edit cheyyaam. Right-click → Delete text box. Malayalam type cheyyan ninte keyboard il Malayalam enable cheyyuka.</p><h3>Letter/number fonts</h3><p>⚙ Settings → Measurement font/size, Point name font/size.</p>`],
+['Areas',`<h3>Triangle areas</h3><p>Page nte thazhe <b>Areas panel</b>. Oro triangle num peru, area (m²), cents. Peru maattam, area manual aayi maattam (manjayaakum, <b>↺</b> kondu veendum calculate cheytha value), <b>🗑</b> kondu delete. <b>＋ Triangle</b> (allenkil ${K_('A')}) = ethu 3 points click cheythu area add cheyyaam. 1 cent = 40.4686 m².</p>
+<h3>⬡ Outer boundary check</h3><p><b>⬡ Check outer boundary</b> (allenkil ${K_('B')}): purathe points order il click cheyyuka. Aadya point veendum click (allenkil ${K_('Enter')}) = finish. Total area, perimeter um, triangles total ayi compare cheythu <b>✓ matches</b> allenkil <b>✗ difference</b> kaanikkum. Cross cheythu click cheyyaruthu, order shariyaayirikkanam.</p>`],
+['Save & PDF',`<p><b>Auto save</b>: aa browser il save aakum. <b>💾 Save file</b> = land-drawing.json download. <b>📂 Open file</b> = veendum thurakkaam. Browser data clear cheythaal / vere device il maattan file use cheyyuka.</p>
+<p><b>Download PDF</b> = A4 PDF (image aayi, 300 dpi aayi). Paper il scale um areas um varum. Malayalam ninte device il ulla font il kaanikkum.</p>`],
+['Shortcuts',`<table>
+<tr><td>Left click</td><td>Point place cheyyuka / select (first click = first point)</td></tr>
+<tr><td>Right click</td><td>Tools menu (point, line, measurement, name, text, paper)</td></tr>
+<tr><td>Drag (empty)</td><td>Box select</td></tr><tr><td>Drag (selected point)</td><td>Selection move</td></tr>
+<tr><td>Wheel / ${K_('+')} ${K_('−')} ${K_('0')}</td><td>Zoom in / out / Fit</td></tr><tr><td>${K_('Space')}+drag</td><td>Page pan</td></tr>
+<tr><td>${K_('Delete')} / ${K_('Backspace')}</td><td>Selected point(s) allenkil line delete</td></tr>
+<tr><td>${K_('Ctrl')}+${K_('Z')} / ${K_('Ctrl')}+${K_('Y')}</td><td>Undo / Redo</td></tr><tr><td>${K_('Ctrl')}+${K_('A')}</td><td>Select all points</td></tr>
+<tr><td>${K_('Ctrl')}+${K_('S')} / ${K_('Ctrl')}+${K_('E')}</td><td>Save file / Download PDF</td></tr>
+<tr><td>${K_('Esc')}</td><td>Cancel tool / close dialog</td></tr><tr><td>${K_('Enter')}</td><td>Boundary check finish</td></tr>
+<tr><td>(point select cheythu) ${K_('L')}</td><td>Line</td></tr><tr><td>(point select cheythu) ${K_('T')}</td><td>Triangle point</td></tr><tr><td>(point select cheythu) ${K_('O')}</td><td>90° Offset</td></tr>
+<tr><td>${K_('P')}</td><td>Pencil</td></tr><tr><td>${K_('A')}</td><td>Triangle area (3 points)</td></tr><tr><td>${K_('B')}</td><td>Outer boundary check</td></tr><tr><td>${K_('N')}</td><td>New text box</td></tr>
+<tr><td>${K_('S')} / ${K_('G')}</td><td>Snap to points / Angle snap on-off</td></tr><tr><td>${K_('Arrows')}</td><td>Selection nudge (${K_('Shift')} = bigger)</td></tr><tr><td>${K_('F1')} / ${K_('?')} / ${K_('H')}</td><td>Ee Help</td></tr></table>`]];
+function openHelp(i){const t=$('hta');if(!t.children.length){t.innerHTML=HELP.map((h,j)=>`<button data-j="${j}">${h[0]}</button>`).join('');t.onclick=e=>{if(e.target.dataset.j!==undefined)showHelp(+e.target.dataset.j)}}showHelp(i||0);$('hp').style.display='flex'}
+function showHelp(j){[...$('hta').children].forEach((b,x)=>b.classList.toggle('on',x==j));$('hc').innerHTML=HELP[j][1];$('hc').scrollTop=0}
+function closeHelp(){$('hp').style.display='none'}
+$('hx').onclick=closeHelp;$('hp').onclick=e=>{if(e.target.id=='hp')closeHelp()};
+document.addEventListener('keydown',e=>{if(typing()||cb||e.altKey)return;const k=e.key,lc=k.toLowerCase(),C=e.ctrlKey||e.metaKey;
+ if($('hp').style.display=='flex'){if(k=='Escape')closeHelp();return}
+ if(k=='F1'||k=='?'||(!C&&lc=='h')){e.preventDefault();openHelp();return}
+ if(C){if(lc=='y'||(lc=='z'&&e.shiftKey)){e.preventDefault();redo()}else if(lc=='s'){e.preventDefault();exportJ()}else if(lc=='e'){e.preventDefault();pdf()}
+  else if(lc=='a'){e.preventDefault();selSet=new Set(S.pts.keys());sel=-1;selLn=-1;draw();say('All points selected')}return}
+ if(k=='Delete'||k=='Backspace'){e.preventDefault();delSel();return}
+ const pt=sel>=0?sel:(selSet.size==1?[...selSet][0]:-1),need=f=>pt>=0?f(pt):say('First click the point you want to start from');
+ if(lc=='l')need(sLine);else if(lc=='t')need(sTri);else if(lc=='o')need(sOff);else if(lc=='p')penTool();else if(lc=='a')addArea();else if(lc=='b')startPoly();
+ else if(lc=='n')addTx({x:vb.x+vb.w/2,y:vb.y+vb.w*sv.clientHeight/sv.clientWidth/2});
+ else if(lc=='s'){$('sp').checked=!$('sp').checked;say('Snap to points '+($('sp').checked?'ON':'OFF'))}
+ else if(lc=='g'){$('sa').checked=!$('sa').checked;say('Angle snap 15° '+($('sa').checked?'ON':'OFF'))}});
+$('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{loadData(JSON.parse(rd.result))}catch(x){say('Could not read the file')}};rd.readAsText(f);e.target.value=''};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+$('sc').value=S.scale;$('nf').value=S.fmt;initUI();loadView()||fit();save();
+say(S.pts.length?'Right-click on a point for tools':'Click anywhere on the paper to place the first point. Mouse wheel = zoom, Space+drag = pan. Press F1 for Help');
 </script></body></html>
