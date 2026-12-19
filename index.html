@@ -13,6 +13,7 @@ body{margin:0;font:14px system-ui,sans-serif;background:#d9dde3;color:#222}
 svg{position:fixed;left:0;top:0;width:100vw;height:100vh;background:#c4cad3;cursor:crosshair}
 #ar{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;padding:4px 10px;background:#fffffff2;border-top:2px solid #065f46;z-index:6;font-size:13px}#ar .ah{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#065f46}#ar table{border-collapse:collapse;margin-top:4px}#ar td{padding:2px 6px}#ar input.al{width:200px}#ar input.av{width:90px}#ar button{cursor:pointer}
 #hp{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:40}#hp .hb{background:#fff;width:min(780px,94vw);max-height:88vh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden}#hp .ht{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#1e293b;color:#fff}#hp .ht button,#hp .tabs button{padding:5px 10px;border:0;border-radius:5px;cursor:pointer}#hp .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;background:#e2e8f0}#hp .tabs button.on{background:#3b82f6;color:#fff}#hc{padding:6px 18px 16px;overflow:auto;line-height:1.55}#hc h3{margin:14px 0 4px;color:#0f172a}#hc kbd{background:#f1f5f9;border:1px solid #94a3b8;border-radius:4px;padding:0 5px;font-size:12px}#hc table{border-collapse:collapse;width:100%}#hc td{padding:3px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}#hc td:first-child{white-space:nowrap}
+#hp{font-family:'Noto Sans Malayalam','Manjari','Anek Malayalam',system-ui,sans-serif}#hp button{font-family:inherit}
 #set,#te{position:fixed;top:52px;display:none;background:#fff;padding:10px;border-radius:8px;box-shadow:0 4px 18px #0006;z-index:25;max-width:330px}#set{right:10px}#te{left:10px}
 #set label{display:block;margin:4px 0}#te textarea{width:300px}#te>div{margin-top:6px}
 #bd{position:fixed;pointer-events:none;display:none;z-index:15;font-size:14px;line-height:18px;padding:0 3px;background:#ffffffe0;border:1px solid #999;border-radius:4px}
@@ -26,7 +27,7 @@ svg{position:fixed;left:0;top:0;width:100vw;height:100vh;background:#c4cad3;curs
 <label><input type="checkbox" id="sp" checked> Snap to points</label>
 <label><input type="checkbox" id="sa"> Angle snap 15&deg;</label>
 <label>Points <select id="nf"><option value="A">A, B, C</option><option value="1">1, 2, 3</option></select></label>
-<button onclick="addTx({x:105,y:20})">T Text</button><button onclick="$('set').style.display=$('set').style.display=='block'?'none':'block'">&#9881; Settings</button><button onclick="penTool()">&#9998; Pencil</button><button onclick="zoomBy(1/1.3)">&#65291;</button><button onclick="zoomBy(1.3)">&#65293;</button><button onclick="fit()">Fit</button><span id="zm"></span>
+<button onclick="tboxTool()">T Text box</button><button onclick="$('set').style.display=$('set').style.display=='block'?'none':'block'">&#9881; Settings</button><button onclick="penTool()">&#9998; Pencil</button><button onclick="zoomBy(1/1.3)">&#65291;</button><button onclick="zoomBy(1.3)">&#65293;</button><button onclick="fit()">Fit</button><span id="zm"></span>
 <button onclick="undo()">Undo</button><button onclick="redo()">Redo</button><button onclick="delSel()">&#128465; Delete</button><button onclick="openHelp()">&#10067; Help</button><button onclick="pdf()">Download PDF</button><button onclick="exportJ()">&#128190; Save file</button><button onclick="$('fi').click()">&#128194; Open file</button><input type="file" id="fi" accept=".json,application/json" hidden><span id="sd" style="font-size:12px;color:#86efac"></span>
 <span id="st"></span></div>
 <div id="dlg"><span id="dl"></span><input id="dv" type="number" step="any" min="0"><button id="dok">OK</button><button id="dx">&#10005;</button></div>
@@ -37,14 +38,16 @@ svg{position:fixed;left:0;top:0;width:100vw;height:100vh;background:#c4cad3;curs
 <div id="te"><textarea id="tt" rows="3"></textarea><div><select id="tf"></select> <input id="ts" type="number" min="4" max="100" style="width:50px"> pt
 <select id="ta"><option value="l">Left</option><option value="c">Centre</option><option value="r">Right</option></select>
 <label><input type="checkbox" id="tb">Bold</label> Rotate <input id="tr" type="number" style="width:52px">&deg;</div>
+<div>Width <input id="tw" type="number" min="10" style="width:56px"> Height <input id="thh" type="number" min="6" style="width:56px"> mm &nbsp;Vertical <select id="tva"><option value="t">Top</option><option value="m">Middle</option><option value="b">Bottom</option></select></div>
+<div>Text <input id="tcol" type="color" value="#000000"> <label><input type="checkbox" id="tbd">Border</label> <label><input type="checkbox" id="tfl">Fill</label> <input id="tfc" type="color" value="#fff7cc"></div>
 <div><button id="tc">Centre on page</button> <button id="td">Delete</button> <button id="tk">Done</button></div></div>
-<div id="hp"><div class="hb"><div class="ht"><b>Help &amp; Tutorial</b><button id="hx">&#10005;</button></div><div class="tabs" id="hta"></div><div id="hc"></div></div></div>
+<div id="hp"><div class="hb"><div class="ht"><b>സഹായം (Help &amp; Tutorial)</b><button id="hx">&#10005;</button></div><div class="tabs" id="hta"></div><div id="hc"></div></div></div>
 <div id="menu"></div><div id="bd"></div>
 <div id="wrap"><svg id="sv" viewBox="0 0 210 297"></svg></div>
 <div id="ar"></div>
 <script>
 const $=id=>document.getElementById(id),sv=$('sv');
-let S={pts:[],lines:[],labs:[],tris:[],scale:500,nn:0},hist=[],mode=null,mouse={x:0,y:0},sel=-1,cb=null,selSet=new Set(),box=null,drag=null,dragged=false,pan=null,spaceDown=false,lastE=null,vb={x:0,y:0,w:210},redoS=[],selLn=-1;
+let S={pts:[],lines:[],labs:[],tris:[],scale:500,nn:0},hist=[],mode=null,mouse={x:0,y:0},sel=-1,cb=null,selSet=new Set(),box=null,drag=null,dragged=false,pan=null,spaceDown=false,lastE=null,vb={x:0,y:0,w:210},redoS=[],selLn=-1,selTx=-1;
 try{const j=localStorage.getItem('bhumi_v1');if(j)S=JSON.parse(j)}catch(e){}
 if(!S.fmt)S.fmt='A';{let c=0;S.pts.forEach(p=>{if(p.q===undefined)p.q=p.n?++c:0});S.nn=Math.max(S.nn||0,c)}
 const K=()=>1000/S.scale,say=t=>$('st').textContent=t,pn=p=>p.q?(S.fmt=='1'?''+p.q:letter(p.q-1)):'',nm=i=>pn(S.pts[i])||'•';
@@ -57,7 +60,7 @@ function exportJ(){const a=document.createElement('a');a.href=URL.createObjectUR
 function loadData(o){if(!o||!Array.isArray(o.pts)||!Array.isArray(o.lines)){say('This file is not a drawing file');return false}
  pushH();S=o;['labs','tris','tx','bd'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});S.scale=S.scale||500;mode=null;selSet=new Set();
  initUI();$('sc').value=S.scale;$('nf').value=S.fmt;save();draw();say('Drawing loaded');return true}
-addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+addEventListener('pagehide',()=>save());document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>draw());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 const letter=n=>n<26?String.fromCharCode(65+n):String.fromCharCode(65+n%26)+Math.floor(n/26);
 function addPt(x,y,named=true){S.pts.push({x,y,q:named?++S.nn:0});return S.pts.length-1}
 function addLine(a,b,k){S.lines.push({a,b,k:k||'m'})}
@@ -72,7 +75,8 @@ function reindex(keep){const m=[];let n=0;S.pts=S.pts.filter((q,i)=>keep[i]?(m[i
  selSet=new Set();sel=-1;selLn=-1;mode=null}
 function dropOrphans(){const u=new Set();S.lines.forEach(l=>{u.add(l.a);u.add(l.b)});S.labs.forEach(l=>{u.add(l.a);u.add(l.b)});
  const k=S.pts.map((q,i)=>!!(q.q||u.has(i)));if(k.some(x=>!x))reindex(k)}
-function delSel(){if(selLn>=0){const li=selLn;commit(()=>{const l=S.lines.splice(li,1)[0];S.labs=S.labs.filter(x=>x.b!==l.a);dropOrphans();selLn=-1;selSet=new Set()});say('Line deleted (Undo = Ctrl+Z)');return}
+function delSel(){if(selTx>=0&&S.tx[selTx]){const i=selTx;selTx=-1;$('te').style.display='none';ti=-1;commit(()=>S.tx.splice(i,1));say('Text box deleted (Undo = Ctrl+Z)');return}
+ if(selLn>=0){const li=selLn;commit(()=>{const l=S.lines.splice(li,1)[0];S.labs=S.labs.filter(x=>x.b!==l.a);dropOrphans();selLn=-1;selSet=new Set()});say('Line deleted (Undo = Ctrl+Z)');return}
  const ids=selSet.size?[...selSet]:(sel>=0?[sel]:[]);if(!ids.length){say('Nothing selected. Click a point or a line first');return}
  commit(()=>{reindex(S.pts.map((q,i)=>!ids.includes(i)));dropOrphans()});say(ids.length+' point(s) deleted together with their lines (Undo = Ctrl+Z)')}
 function clearAll(){commit(()=>{S.pts=[];S.lines=[];S.labs=[];S.tris=[];S.nn=0;S.tx=[];S.bd=[]});sel=-1;say('Cleared (Undo brings it back). Click on paper for point A')}
@@ -141,6 +145,12 @@ $('ar').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;if(t.datas
 $('ar').addEventListener('click',e=>{const t=e.target,d=t.dataset;if(d.d!==undefined)commit(()=>S.tris.splice(+d.d,1));else if(d.r!==undefined)commit(()=>{delete S.tris[+d.r].ov});
  else if(d.bd!==undefined)commit(()=>S.bd.splice(+d.bd,1));else if(t.id=='ab')startPoly();else if(t.id=='aa')addArea();else if(t.id=='at'){S.ao=S.ao?0:1;save();draw()}});
 const FONTS={'Default':'system-ui,"Noto Sans Malayalam",sans-serif','Noto Sans Malayalam':'"Noto Sans Malayalam",sans-serif','Noto Serif Malayalam':'"Noto Serif Malayalam",serif','Manjari':'Manjari,sans-serif','Anek Malayalam':'"Anek Malayalam",sans-serif','Baloo Chettan 2':'"Baloo Chettan 2",sans-serif','Chilanka':'Chilanka,cursive','Meera':'Meera,sans-serif','Gayathri':'Gayathri,sans-serif','Arial':'Arial,"Noto Sans Malayalam",sans-serif','Times':'"Times New Roman","Noto Serif Malayalam",serif','Courier':'"Courier New",monospace'};
+const mc=(()=>{try{return document.createElement('canvas').getContext('2d')}catch(e){return null}})();
+function wrapTx(txt,fam,bold,fs,maxW){if(mc)mc.font=(bold?'700':'400')+' 100px '+FAM(fam);
+ const wd=t=>mc?mc.measureText(t).width*fs/100:t.length*.55*fs,out=[];
+ const brk=w=>{const c=Array.from(w);let cur='';c.forEach(ch=>{if(cur&&wd(cur+ch)>maxW&&!/[\u0D00-\u0D03\u0D3A-\u0D4F\u0D57\u0D62\u0D63]/.test(ch)){out.push(cur);cur=ch}else cur+=ch});return cur};
+ String(txt).split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const t=line?line+' '+w:w;if(wd(t)<=maxW)line=t;else{if(line)out.push(line);line=wd(w)>maxW?brk(w):w}});out.push(line)});return out}
+const CUR={nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize'};
 const FAM=k=>FONTS[k]||FONTS.Default,esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function build(){const k=K(),z=ZF(),fs=(S.msz||9)*.3528*z,fn=(S.nsz||11)*.3528*z,P=!pdfMode;
  let h=`<rect x="0" y="0" width="210" height="297" fill="#fff" stroke="#8a93a0" stroke-width="${.3*z}"/><rect x="5" y="5" width="200" height="287" fill="none" stroke="#000" stroke-width="${.4*z}"/>`;
@@ -165,8 +175,13 @@ function build(){const k=K(),z=ZF(),fs=(S.msz||9)*.3528*z,fn=(S.nsz||11)*.3528*z
   else if(m.t=='off2'){const o=off(p,S.pts[m.q],m.d,m.o,mouse);if(o)h+=D(o.fx*k,o.fy*k,o.x*k,o.y*k)}
   else if(m.t=='pen'){const j=near(mouse),e=j>=0?mm(j):{x:mouse.x*k,y:mouse.y*k};h+=D(A.x,A.y,e.x,e.y)}}
  if(P&&box)h+=`<rect x="${Math.min(box.x1,box.x2)*k}" y="${Math.min(box.y1,box.y2)*k}" width="${Math.abs(box.x2-box.x1)*k}" height="${Math.abs(box.y2-box.y1)*k}" fill="#3b82f622" stroke="#3b82f6" stroke-width="${.3*z}" stroke-dasharray="${1.5*z} ${z}"/>`;
- (S.tx||[]).forEach((t,i)=>{const f=t.fs*.3528*z;
-  h+=`<text data-k="t" data-i="${i}" transform="translate(${t.x} ${t.y}) rotate(${t.rot||0})" text-anchor="${t.al=='c'?'middle':t.al=='r'?'end':'start'}" font-family='${FAM(t.fam)}' font-size="${f}" font-weight="${t.b?700:400}" fill="#000" style="cursor:move;pointer-events:all">${t.s.split('\n').map((ln,j)=>`<tspan x="0" dy="${j?1.25*f:0}">${esc(ln)}</tspan>`).join('')}</text>`});
+ (S.tx||[]).forEach((t,i)=>{
+  if(!t.w){const f=t.fs*.3528*z;h+=`<text data-k="t" data-i="${i}" transform="translate(${t.x} ${t.y}) rotate(${t.rot||0})" text-anchor="${t.al=='c'?'middle':t.al=='r'?'end':'start'}" font-family='${FAM(t.fam)}' font-size="${f}" font-weight="${t.b?700:400}" fill="${t.tc||'#000'}" style="cursor:move;pointer-events:all">${t.s.split('\n').map((ln,j)=>`<tspan x="0" dy="${j?1.25*f:0}">${esc(ln)}</tspan>`).join('')}</text>`;return}
+  const f=t.fs*.3528,pd=2,ln=wrapTx(t.s,t.fam,t.b,f,t.w-2*pd),lh=1.25*f,th=ln.length*lh,y0=t.va=='m'?t.y+(t.h-th)/2:t.va=='b'?t.y+t.h-pd-th:t.y+pd,
+   tx=t.al=='c'?t.x+t.w/2:t.al=='r'?t.x+t.w-pd:t.x+pd,an=t.al=='c'?'middle':t.al=='r'?'end':'start';
+  h+=`<rect data-k="t" data-i="${i}" x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" fill="${t.fl?(t.fc||'#fff7cc'):'rgba(0,0,0,0)'}" stroke="${t.bd?'#334155':'none'}" stroke-width=".3" style="cursor:move;pointer-events:all"/>`+
+   `<text x="${tx}" y="${y0+f*.9}" text-anchor="${an}" font-family='${FAM(t.fam)}' font-size="${f}" font-weight="${t.b?700:400}" fill="${t.tc||'#000'}" pointer-events="none">${ln.map((q,j)=>`<tspan x="${tx}" dy="${j?lh:0}">${esc(q)}</tspan>`).join('')}</text>`;
+  if(P&&i==selTx)[['nw',0,0],['n',.5,0],['ne',1,0],['e',1,.5],['se',1,1],['s',.5,1],['sw',0,1],['w',0,.5]].forEach(([c,u,v])=>{h+=`<rect data-k="th" data-i="${i}" data-h="${c}" x="${t.x+u*t.w-1.3*z}" y="${t.y+v*t.h-1.3*z}" width="${2.6*z}" height="${2.6*z}" fill="#fff" stroke="#3b82f6" stroke-width="${.4*z}" style="cursor:${CUR[c]};pointer-events:all"/>`})});
  const ar=areas();
  ar.forEach((t,i)=>h+=`<text x="10" y="${287-(ar.length-1-i)*5*z}" font-size="${3.6*z}" fill="#065f46">${t}</text>`);
  h+=`<text x="200" y="287" text-anchor="end" font-size="${3*z}" fill="#555">Scale 1:${S.scale}</text>`;
@@ -196,7 +211,7 @@ sv.oncontextmenu=e=>{e.preventDefault();if(cb)return;const i=near(evPt(e)),it=[]
  if(tg.k=='l'||tg.k=='b'){it.push(['⇄ Measurement on the other side',()=>flipLab(tg.k,ti_)]);
   if(tg.k=='l')it.push(['↕ Distance from line…',()=>ask('Distance of this measurement from the line (mm)',v=>commit(()=>{S.lines[ti_].gd=v}))],['🙈 Hide this measurement',()=>commit(()=>{S.lines[ti_].h=1})],['↺ Reset measurement position',()=>commit(()=>{const l=S.lines[ti_];delete l.u;delete l.gd})])}
  if(tg.k=='n')it.push(['↺ Reset name position',()=>commit(()=>{delete S.pts[ti_].no})],['🙈 Hide this name',()=>commit(()=>{S.pts[ti_].hn=1})]);
- if(tg.k=='t')it.push(['✎ Edit text box',()=>openTE(ti_)],['🗑 Delete text box',()=>commit(()=>S.tx.splice(ti_,1))]);
+ if(tg.k=='t')it.push(['✎ Edit text box',()=>openTE(ti_)],['🗑 Delete text box',()=>{selTx=-1;commit(()=>S.tx.splice(ti_,1))}]);
  if(i>=0){sel=i;const n=nm(i);it.push(['📏 Line from '+n+' (length → direction)',()=>sLine(i)],['△ Triangle point from '+n+' (2 sides)',()=>sTri(i)],['⟂ 90° Offset from '+n,()=>sOff(i)],['✎ Pencil from '+n+' (then click next point)',()=>{mode={t:'pen',p:i};say('Pencil: click the next point to connect');draw()}],['🗑 Delete '+(selSet.size>1&&selSet.has(i)?selSet.size+' selected points':'point '+n),()=>{if(!(selSet.size>1&&selSet.has(i))){selSet=new Set();sel=i}selLn=-1;delSel()}])}
  if(selSet.size>1&&i<0)it.push(['🗑 Delete '+selSet.size+' selected points',delSel]);
  it.push(['⬡ Check outer boundary area (click points)',startPoly],['△ Add triangle area (click 3 points)',addArea],['T Add text box here',()=>addTx(mmPt(e))],['✎ Pencil tool (point → point)',penTool],['⬚ Select all',()=>{selSet=new Set(S.pts.keys());sel=-1;draw();say('All selected. Drag any point to move everything')}],['↶ Undo',undo],['✕ Cancel (Esc)',cancel],['🗑 Clear all',clearAll],['❓ Help / Tutorial (F1)',()=>openHelp()]);
@@ -204,32 +219,36 @@ sv.oncontextmenu=e=>{e.preventDefault();if(cb)return;const i=near(evPt(e)),it=[]
  it.forEach(([t,f])=>{const d=document.createElement('div');d.textContent=t;d.onclick=()=>{hideMenu();f()};m.appendChild(d)});
  m.style.display='block';m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-4)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-4)+'px';draw()};
 sv.onmousedown=e=>{dragged=false;if(e.button==1||(e.button==0&&spaceDown)){e.preventDefault();pan={sx:e.clientX,sy:e.clientY,x:vb.x,y:vb.y};if(e.button==0)dragged=true;return}
- if(e.button||cb||mode)return;const p=evPt(e),i=near(p);
+ if(e.button||cb||(mode&&mode.t!='tbox'))return;const p=evPt(e),i=near(p);
  const dk=e.target.dataset||{},kk=dk.k,di=+dk.i;
- drag={sx:e.clientX,sy:e.clientY,p,last:p,i:di,t:kk=='n'?'name':kk=='l'?'lab':kk=='t'?'tx':(i>=0&&selSet.has(i))?'move':'box',moved:false};
+ drag={sx:e.clientX,sy:e.clientY,p,last:p,i:di,h:dk.h,t:(mode&&mode.t=='tbox')?'tbox':kk=='th'?'th':kk=='n'?'name':kk=='l'?'lab':kk=='t'?'tx':(i>=0&&selSet.has(i))?'move':'box',moved:false};
  if(kk=='t'){const t=S.tx[di];drag.o={x:t.x-p.x*K(),y:t.y-p.y*K()}}};
 sv.onmousemove=e=>{lastE=e;badge(e);
  if(pan){const f=vb.w/sv.clientWidth;vb.x=pan.x-(e.clientX-pan.sx)*f;vb.y=pan.y-(e.clientY-pan.sy)*f;setVB();return}
  mouse=evPt(e);
  if(drag){if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5)return;
-  if(!drag.moved){drag.moved=true;dragged=true;if(drag.t!='box')pushH();if(drag.t=='move'){
+  if(!drag.moved){drag.moved=true;dragged=true;if(drag.t!='box'&&drag.t!='tbox')pushH();if(drag.t=='move'){
    if(S.lines.some(l=>selSet.has(l.a)!=selSet.has(l.b)))say('Moving only the selected points: lines joined to unselected points will change length')}}
   if(drag.t=='move'){const dx=mouse.x-drag.last.x,dy=mouse.y-drag.last.y;selSet.forEach(i=>{S.pts[i].x+=dx;S.pts[i].y+=dy});drag.last=mouse}
   else if(drag.t=='name'){const q=S.pts[drag.i],z=ZF();q.no={x:(mouse.x-q.x)*K()/z,y:(mouse.y-q.y)*K()/z}}
   else if(drag.t=='lab'){const l=S.lines[drag.i],k=K(),z=ZF(),A=mm(l.a),B=mm(l.b),m={x:mouse.x*k,y:mouse.y*k},dx=B.x-A.x,dy=B.y-A.y;let a=Math.atan2(dy,dx);if(a>Math.PI/2||a<-Math.PI/2)a+=Math.PI;
    l.u=Math.min(.95,Math.max(.05,((m.x-A.x)*dx+(m.y-A.y)*dy)/(dx*dx+dy*dy)));
    const sd=(m.x-(A.x+dx*l.u))*Math.sin(a)-(m.y-(A.y+dy*l.u))*Math.cos(a),f=(S.msz||9)*.3528*z;l.fl=sd<0?1:0;l.gd=Math.max(.2,(sd<0?-sd-.35*f:sd-.4*f)/z)}
+  else if(drag.t=='th'){const t=S.tx[drag.i],k=K(),mx=mouse.x*k,my=mouse.y*k,c=drag.h;
+   if(c.includes('e'))t.w=Math.max(10,mx-t.x);if(c.includes('s'))t.h=Math.max(6,my-t.y);
+   if(c.includes('w')){const rr=t.x+t.w,nx=Math.min(mx,rr-10);t.w=rr-nx;t.x=nx}if(c.includes('n')){const bb=t.y+t.h,ny=Math.min(my,bb-6);t.h=bb-ny;t.y=ny}}
   else if(drag.t=='tx'){const t=S.tx[drag.i];t.x=mouse.x*K()+drag.o.x;t.y=mouse.y*K()+drag.o.y}
   else box={x1:drag.p.x,y1:drag.p.y,x2:mouse.x,y2:mouse.y};
   draw();return}
  if(mode)draw()};
 window.onmouseup=()=>{pan=null;if(!drag)return;const d=drag;drag=null;if(!d.moved)return;
+ if(d.t=='tbox'){const b=box;box=null;mode=null;const k=K();newBox(Math.min(b.x1,b.x2)*k,Math.min(b.y1,b.y2)*k,Math.max(Math.abs(b.x2-b.x1)*k,15),Math.max(Math.abs(b.y2-b.y1)*k,8));return}
  if(d.t!='box'){save();return}
  const b=box;box=null,x1=Math.min(b.x1,b.x2),x2=Math.max(b.x1,b.x2),y1=Math.min(b.y1,b.y2),y2=Math.max(b.y1,b.y2);
  selSet=new Set();S.pts.forEach((p,i)=>{if(p.x>=x1&&p.x<=x2&&p.y>=y1&&p.y<=y2)selSet.add(i)});sel=-1;draw();
  say(selSet.size?selSet.size+' points selected. Drag one of them to move all (arrow keys nudge)':'Nothing selected')};
 sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=evPt(e),i=near(p),m=mode,tg=e.target.dataset||{};
- if(!m&&tg.k){if(tg.k=='t')openTE(+tg.i);else if(tg.k!='n')flipLab(tg.k,+tg.i);return}
+ if(!m&&tg.k){if(tg.k=='t')openTE(+tg.i);else if(tg.k!='n'&&tg.k!='th')flipLab(tg.k,+tg.i);return}
  if(!m){
   if(!S.pts.length){commit(()=>{sel=addPt(p.x,p.y)});say('Point A placed. Right-click on A for tools')}
   else if(i>=0){selSet=new Set();sel=i;selLn=-1;draw();say(nm(i)+' selected. Right-click on it for tools')}
@@ -256,14 +275,15 @@ sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=
   if(m.pts.length==3){const q=m.pts;mode=null;commit(()=>{S.tris.push({p:q})});say('Triangle area added below')}else say('Click point '+(m.pts.length+1)+' of 3')}
  else if(m.t=='poly'){if(i<0){say('Click on a point (Snap to points ON)');return}
   if(i==m.pts[0]&&m.pts.length>=3){finishPoly();return}if(m.pts.includes(i))return;m.pts.push(i);
-  const a=polyA(m.pts.map(j=>S.pts[j])).a;say('Boundary: '+m.pts.length+' points, area '+a.toFixed(2)+' m² ('+(a/40.4686).toFixed(2)+' cents). Click the first point again or press Enter to finish');draw()}};
+  const a=polyA(m.pts.map(j=>S.pts[j])).a;say('Boundary: '+m.pts.length+' points, area '+a.toFixed(2)+' m² ('+(a/40.4686).toFixed(2)+' cents). Click the first point again or press Enter to finish');draw()}
+ else if(m.t=='tbox'){mode=null;newBox(p.x*K(),p.y*K(),70,25)}};
 function pdf(){if(!window.jspdf){say('PDF library not loaded (internet needed)');return}
  pdfMode=true;const h=build();pdfMode=false;
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="2067" height="2923" viewBox="0 0 210 297">${h}</svg>`,img=new Image();
  img.onload=()=>{const c=document.createElement('canvas');c.width=2067;c.height=2923;c.getContext('2d').drawImage(img,0,0);
   const d=new jspdf.jsPDF({unit:'mm',format:'a4'});d.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);d.save('land-sketch.pdf')};
  img.onerror=()=>say('PDF export failed');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-const ICON={line:'📏',tri1:'△',tri2:'△',off1:'⟂',off2:'⟂',pen:'✏️',tarea:'△',poly:'⬡'};
+const ICON={line:'📏',tri1:'△',tri2:'△',off1:'⟂',off2:'⟂',pen:'✏️',tarea:'△',poly:'⬡',tbox:'▭'};
 function badge(e){const b=$('bd'),ic=mode?ICON[mode.t]:'';if(!ic||cb){b.style.display='none';return}
  b.textContent=ic;b.style.display='block';b.style.left=(e.clientX+14)+'px';b.style.top=(e.clientY+14)+'px'}
 sv.onmouseleave=()=>{$('bd').style.display='none'};
@@ -281,13 +301,18 @@ document.addEventListener('keydown',e=>{if(e.code=='Space'&&!typing()){e.prevent
 document.addEventListener('keyup',e=>{if(e.code=='Space')spaceDown=false});
 $('nf').onchange=e=>{S.fmt=e.target.value;save();draw()};
 let ti=-1;
-function addTx(p){commit(()=>{S.tx.push({x:p.x,y:p.y,s:'Text / ടെക്സ്റ്റ്',fs:12,fam:'Default',al:'l',b:0,rot:0})});openTE(S.tx.length-1)}
-function openTE(i){ti=i;const t=S.tx[i];$('tt').value=t.s;$('tf').value=t.fam;$('ts').value=t.fs;$('ta').value=t.al;$('tb').checked=!!t.b;$('tr').value=t.rot||0;$('te').style.display='block';$('tt').focus();$('tt').select()}
-function teUp(){const t=S.tx[ti];if(!t)return;t.s=$('tt').value;t.fam=$('tf').value;t.fs=+$('ts').value||12;t.al=$('ta').value;t.b=$('tb').checked?1:0;t.rot=+$('tr').value||0;save();draw()}
-['tt','tf','ts','ta','tb','tr'].forEach(id=>$(id).oninput=teUp);
-$('tk').onclick=()=>{if(document.activeElement)document.activeElement.blur();$('te').style.display='none';ti=-1};
+function newBox(x,y,w,h){commit(()=>{S.tx.push({x,y,w,h,s:'',fs:14,fam:'Default',al:'l',va:'t',b:0,rot:0,tc:'#000000',bd:1,fl:0,fc:'#fff7cc'})});openTE(S.tx.length-1)}
+function addTx(p){newBox(p.x,p.y,70,25)}
+function tboxTool(){hideMenu();mode={t:'tbox'};say('Drag on the paper to draw a text box (a single click = default size). Esc = cancel');draw()}
+function openTE(i){ti=i;selTx=i;const t=S.tx[i];$('tt').value=t.s;$('tf').value=t.fam;$('ts').value=t.fs;$('ta').value=t.al;$('tb').checked=!!t.b;$('tr').value=t.rot||0;$('tr').disabled=!!t.w;
+ $('tw').value=t.w?Math.round(t.w):'';$('thh').value=t.w?Math.round(t.h):'';$('tw').disabled=$('thh').disabled=$('tva').disabled=!t.w;$('tva').value=t.va||'t';$('tcol').value=t.tc||'#000000';$('tbd').checked=!!t.bd;$('tfl').checked=!!t.fl;$('tfc').value=t.fc||'#fff7cc';
+ $('te').style.display='block';$('tt').focus();draw()}
+function teUp(){const t=S.tx[ti];if(!t)return;t.s=$('tt').value;t.fam=$('tf').value;t.fs=+$('ts').value||12;t.al=$('ta').value;t.b=$('tb').checked?1:0;t.rot=+$('tr').value||0;
+ if(t.w){t.w=Math.max(10,+$('tw').value||t.w);t.h=Math.max(6,+$('thh').value||t.h);t.va=$('tva').value}t.tc=$('tcol').value;t.bd=$('tbd').checked?1:0;t.fl=$('tfl').checked?1:0;t.fc=$('tfc').value;save();draw()}
+['tt','tf','ts','ta','tb','tr','tw','thh','tva','tcol','tbd','tfl','tfc'].forEach(id=>$(id).oninput=teUp);
+$('tk').onclick=()=>{if(document.activeElement)document.activeElement.blur();$('te').style.display='none';ti=-1;selTx=-1;draw()};
 $('td').onclick=()=>{if(ti>=0)commit(()=>S.tx.splice(ti,1));$('tk').onclick()};
-$('tc').onclick=()=>{const t=S.tx[ti];if(!t)return;t.x=105;t.al='c';$('ta').value='c';save();draw()};
+$('tc').onclick=()=>{const t=S.tx[ti];if(!t)return;if(t.w)t.x=105-t.w/2;else{t.x=105;t.al='c';$('ta').value='c'}save();draw()};
 function initUI(){['mf','nf2','tf'].forEach(id=>{$(id).innerHTML=Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('')});
  const d=(k,v)=>{if(S[k]===undefined)S[k]=v};d('gap',1.2);d('mfam','Default');d('msz',9);d('nfam','Default');d('nsz',11);d('sn',1);d('sm',1);if(!S.tx)S.tx=[];if(!S.bd)S.bd=[];S.tris=S.tris.map(t=>Array.isArray(t)?{p:t}:t);
  $('sg').value=S.gap;$('mf').value=S.mfam;$('mz').value=S.msz;$('nf2').value=S.nfam;$('nz').value=S.nsz;$('shn').checked=!!S.sn;$('shm').checked=!!S.sm;
@@ -295,37 +320,41 @@ function initUI(){['mf','nf2','tf'].forEach(id=>{$(id).innerHTML=Object.keys(FON
  $('uh').onclick=()=>commit(()=>{S.lines.forEach(l=>delete l.h);S.pts.forEach(p=>delete p.hn)})}
 onresize=()=>setVB();
 const K_=t=>`<kbd>${t}</kbd>`;
-const HELP=[['Start',`<h3>1. Thudangan</h3><p>Paper (white page) il evideyum <b>left-click</b> cheyyuka: ath <b>first point</b> (A) aakum. Pinne ethu point lum <b>right-click</b> cheythal tools menu varum.</p>
-<h3>2. Page kaanan</h3><p><b>Mouse wheel</b> = zoom in/out. ${K_('Space')} pidichu drag (allenkil middle button drag) = page move. <b>Fit</b> button = full A4 kaanikkum. Zoom cheythalum letters/numbers ore size il thanne nilkkum.</p>
-<h3>3. Save</h3><p>Ellaa maattavum aa browser il <b>automatic save</b> aakum (bar il "✓ Saved"). Refresh cheythaalum thirichu varum. Vere device il maattan <b>💾 Save file</b> use cheyyuka.</p>
-<h3>4. Meters, scale</h3><p>Length ellam <b>meter</b> il type cheyyuka. Mukalile <b>Scale 1:N</b> (default 1:500) aanu paper il ethra valuthaakum ennu theerumaanikkunnath.</p>`],
-['Draw tools',`<h3>📏 Line (length + direction)</h3><p>Point il right-click → <b>Line</b> → length type cheythu Enter → mouse kondu direction kaanikkuka → click. <b>Angle snap 15°</b> on aakkiyal direction 15° step il nilkkum. <b>Snap to points</b> on aanenkil nilavilulla point inte direction il snap aakum.</p>
-<h3>△ Triangle point (2 sides)</h3><p>A il right-click → <b>Triangle point</b> → A→C length type cheyyuka → B point click cheyyuka → B→C length type cheyyuka → mouse left/right kondu side nokki click. C point um randu line um varum, triangle nte area thazhe panel il kaanum.</p>
-<h3>⟂ 90° Offset</h3><p>A il right-click → <b>Offset</b> → baseline il A yil ninnulla distance (chainage) type cheyyuka → baseline nte end point (B) click cheyyuka → offset length type cheyyuka → side nokki click. Neela offset line varum, chainage um offset um ezhuthum.</p>
-<h3>✏ Pencil</h3><p>Bar il <b>✏ Pencil</b> (allenkil ${K_('P')}). Oru point click = thudakkam, adutha point click = line varum, pencil release aakum. Veendum point click cheythu adutha line. ${K_('Esc')} = pencil nirthaan.</p>
-<h3>Line type</h3><p>Line il <b>right-click</b> → Solid / Dash / Dotted / Dash-dot.</p>`],
-['Edit & Delete',`<h3>Select cheyyal</h3><p>Point/line il click. Ozhinja paper il <b>drag</b> cheythal box select. ${K_('Ctrl')}+${K_('A')} = ellaa points. Select cheytha oru point <b>drag</b> cheythal ellam onnichu move aakum. ${K_('←')}${K_('→')}${K_('↑')}${K_('↓')} = cheriya nudge (${K_('Shift')} = 5 mm).</p>
-<h3>🗑 Delete</h3><p>Point/line select cheythu ${K_('Delete')} (allenkil bar il <b>🗑 Delete</b>), allenkil right-click → <b>Delete point / Delete this line</b>. Point delete cheythal aa point nte lines um, athu ulla triangle/boundary area kalum povum. Thettiyal ${K_('Ctrl')}+${K_('Z')} (Undo), veendum venamenkil ${K_('Ctrl')}+${K_('Y')} (Redo).</p>
-<h3>Measurements (lines nte length)</h3><p>Measurement il <b>click</b> = line nte maru side lekku maarum. <b>Drag</b> = evideyum maattaam (line nu parallel aayi). Right-click: <b>Distance from line…</b>, hide, reset. ⚙ Settings il ellaa measurement num ulla default distance, font, size, show/hide. Measurement thaanaayi maarilla, nee edit cheyyumbol mathram.</p>
-<h3>Point names (A,B,C / 1,2,3)</h3><p>Mukalile <b>Points</b> dropdown kondu A,B,C allenkil 1,2,3. Name il <b>drag</b> cheythu maattaam; right-click → reset/hide. ⚙ Settings il <b>Show point names</b> off aakkiyal ellam hide. <b>Unhide all</b> kondu hide cheythath thirichu kondu varaam.</p>`],
-['Text & Fonts',`<h3>Text box</h3><p>Bar il <b>T Text</b> (allenkil ${K_('N')}, allenkil right-click → Add text box here). Panel il: type cheyyuka, <b>font</b> (Malayalam fonts: Noto Sans/Serif Malayalam, Manjari, Anek, Baloo Chettan 2, Chilanka, Meera, Gayathri), <b>size</b> (pt), <b>Left/Centre/Right</b>, Bold, Rotate, <b>Centre on page</b>.</p>
-<p>Drag cheythu move cheyyaam. Click cheythal veendum edit cheyyaam. Right-click → Delete text box. Malayalam type cheyyan ninte keyboard il Malayalam enable cheyyuka.</p><h3>Letter/number fonts</h3><p>⚙ Settings → Measurement font/size, Point name font/size.</p>`],
-['Areas',`<h3>Triangle areas</h3><p>Page nte thazhe <b>Areas panel</b>. Oro triangle num peru, area (m²), cents. Peru maattam, area manual aayi maattam (manjayaakum, <b>↺</b> kondu veendum calculate cheytha value), <b>🗑</b> kondu delete. <b>＋ Triangle</b> (allenkil ${K_('A')}) = ethu 3 points click cheythu area add cheyyaam. 1 cent = 40.4686 m².</p>
-<h3>⬡ Outer boundary check</h3><p><b>⬡ Check outer boundary</b> (allenkil ${K_('B')}): purathe points order il click cheyyuka. Aadya point veendum click (allenkil ${K_('Enter')}) = finish. Total area, perimeter um, triangles total ayi compare cheythu <b>✓ matches</b> allenkil <b>✗ difference</b> kaanikkum. Cross cheythu click cheyyaruthu, order shariyaayirikkanam.</p>`],
-['Save & PDF',`<p><b>Auto save</b>: aa browser il save aakum. <b>💾 Save file</b> = land-drawing.json download. <b>📂 Open file</b> = veendum thurakkaam. Browser data clear cheythaal / vere device il maattan file use cheyyuka.</p>
-<p><b>Download PDF</b> = A4 PDF (image aayi, 300 dpi aayi). Paper il scale um areas um varum. Malayalam ninte device il ulla font il kaanikkum.</p>`],
-['Shortcuts',`<table>
-<tr><td>Left click</td><td>Point place cheyyuka / select (first click = first point)</td></tr>
-<tr><td>Right click</td><td>Tools menu (point, line, measurement, name, text, paper)</td></tr>
-<tr><td>Drag (empty)</td><td>Box select</td></tr><tr><td>Drag (selected point)</td><td>Selection move</td></tr>
-<tr><td>Wheel / ${K_('+')} ${K_('−')} ${K_('0')}</td><td>Zoom in / out / Fit</td></tr><tr><td>${K_('Space')}+drag</td><td>Page pan</td></tr>
-<tr><td>${K_('Delete')} / ${K_('Backspace')}</td><td>Selected point(s) allenkil line delete</td></tr>
-<tr><td>${K_('Ctrl')}+${K_('Z')} / ${K_('Ctrl')}+${K_('Y')}</td><td>Undo / Redo</td></tr><tr><td>${K_('Ctrl')}+${K_('A')}</td><td>Select all points</td></tr>
-<tr><td>${K_('Ctrl')}+${K_('S')} / ${K_('Ctrl')}+${K_('E')}</td><td>Save file / Download PDF</td></tr>
-<tr><td>${K_('Esc')}</td><td>Cancel tool / close dialog</td></tr><tr><td>${K_('Enter')}</td><td>Boundary check finish</td></tr>
-<tr><td>(point select cheythu) ${K_('L')}</td><td>Line</td></tr><tr><td>(point select cheythu) ${K_('T')}</td><td>Triangle point</td></tr><tr><td>(point select cheythu) ${K_('O')}</td><td>90° Offset</td></tr>
-<tr><td>${K_('P')}</td><td>Pencil</td></tr><tr><td>${K_('A')}</td><td>Triangle area (3 points)</td></tr><tr><td>${K_('B')}</td><td>Outer boundary check</td></tr><tr><td>${K_('N')}</td><td>New text box</td></tr>
-<tr><td>${K_('S')} / ${K_('G')}</td><td>Snap to points / Angle snap on-off</td></tr><tr><td>${K_('Arrows')}</td><td>Selection nudge (${K_('Shift')} = bigger)</td></tr><tr><td>${K_('F1')} / ${K_('?')} / ${K_('H')}</td><td>Ee Help</td></tr></table>`]];
+const HELP=[['തുടക്കം',`<h3>1. തുടങ്ങാൻ</h3><p>വെളുത്ത പേപ്പറിൽ എവിടെയെങ്കിലും <b>ഇടത് ക്ലിക്ക്</b> ചെയ്യുക — ഇതാണ് <b>ആദ്യ പോയിന്റ്</b> (A). ഏത് പോയിന്റിലും <b>വലത് ക്ലിക്ക്</b> (right-click) ചെയ്താൽ ടൂളുകളുടെ മെനു വരും.</p>
+<h3>2. പേജ് കാണാൻ</h3><p><b>Mouse wheel</b> = സൂം ഇൻ/ഔട്ട്. ${K_('Space')} അമർത്തിപ്പിടിച്ച് drag ചെയ്താൽ (അല്ലെങ്കിൽ middle button drag) പേജ് നീക്കാം. <b>Fit</b> ബട്ടൺ A4 പൂർണ്ണമായി കാണിക്കും. സൂം ചെയ്താലും അക്കങ്ങളും പേരുകളും ഒരേ വലിപ്പത്തിൽ നിൽക്കും.</p>
+<h3>3. സേവ്</h3><p>നിങ്ങൾ ചെയ്യുന്നതെല്ലാം ഈ ബ്രൗസറിൽ <b>തനിയെ സേവ്</b> ആകും (മുകളിൽ "✓ Saved"). പേജ് refresh ചെയ്താലും തിരികെ വരും. മറ്റൊരു ഫോണിലേക്കോ കമ്പ്യൂട്ടറിലേക്കോ മാറ്റാൻ <b>💾 Save file</b> ഉപയോഗിക്കുക.</p>
+<h3>4. അളവും സ്കെയിലും</h3><p>നീളങ്ങൾ എല്ലാം <b>മീറ്ററിൽ</b> ടൈപ്പ് ചെയ്യുക. മുകളിലെ <b>Scale 1:N</b> (സാധാരണ 1:500) പേപ്പറിൽ എത്ര വലുപ്പത്തിൽ വരയ്ക്കണമെന്ന് നിശ്ചയിക്കുന്നു.</p>`],
+['വരയ്ക്കൽ',`<h3>📏 Line (നീളം + ദിശ)</h3><p>പോയിന്റിൽ right-click → <b>Line</b> → നീളം ടൈപ്പ് ചെയ്ത് Enter → മൗസ് കൊണ്ട് ദിശ കാണിച്ച് ക്ലിക്ക് ചെയ്യുക. <b>Angle snap 15°</b> ഓൺ ആക്കിയാൽ ദിശ 15° ഘട്ടങ്ങളിൽ നിൽക്കും. <b>Snap to points</b> ഓൺ ആണെങ്കിൽ നിലവിലുള്ള പോയിന്റിന്റെ ദിശയിലേക്ക് ഒട്ടും.</p>
+<h3>△ Triangle point (രണ്ട് വശങ്ങൾ)</h3><p>A യിൽ right-click → <b>Triangle point</b> → A→C നീളം ടൈപ്പ് ചെയ്യുക → B പോയിന്റ് ക്ലിക്ക് ചെയ്യുക → B→C നീളം ടൈപ്പ് ചെയ്യുക → മൗസ് ഇടത്/വലത് കൊണ്ടുപോയി വശം തിരഞ്ഞ് ക്ലിക്ക് ചെയ്യുക. C പോയിന്റും രണ്ട് വരകളും വരും; ത്രികോണത്തിന്റെ വിസ്തീർണ്ണം താഴെ പാനലിൽ കാണും.</p>
+<h3>⟂ 90° Offset</h3><p>A യിൽ right-click → <b>Offset</b> → baseline-ൽ A യിൽ നിന്നുള്ള ദൂരം (chainage) ടൈപ്പ് ചെയ്യുക → baseline-ന്റെ അറ്റത്തെ പോയിന്റ് (B) ക്ലിക്ക് ചെയ്യുക → offset നീളം ടൈപ്പ് ചെയ്യുക → വശം തിരഞ്ഞ് ക്ലിക്ക് ചെയ്യുക. നീല നിറത്തിലുള്ള offset വരയും chainage അളവും വരും.</p>
+<h3>✏ Pencil</h3><p>ടൂൾബാറിലെ <b>✏ Pencil</b> (അല്ലെങ്കിൽ ${K_('P')}). ഒരു പോയിന്റ് ക്ലിക്ക് = തുടക്കം; അടുത്ത പോയിന്റ് ക്ലിക്ക് = വര വരും, പെൻസിൽ ഒഴിയും. വീണ്ടും ഒരു പോയിന്റ് ക്ലിക്ക് ചെയ്ത് അടുത്ത വര വരയ്ക്കാം. ${K_('Esc')} = നിർത്താൻ.</p>
+<h3>വരയുടെ തരം</h3><p>വരയിൽ <b>right-click</b> → Solid / Dash / Dotted / Dash-dot.</p>`],
+['എഡിറ്റും ഡിലീറ്റും',`<h3>തിരഞ്ഞെടുക്കൽ (Select)</h3><p>പോയിന്റ് / വരയിൽ ക്ലിക്ക്. ഒഴിഞ്ഞ പേപ്പറിൽ <b>drag</b> ചെയ്താൽ ബോക്സ് സെലക്ട്. ${K_('Ctrl')}+${K_('A')} = എല്ലാ പോയിന്റുകളും. തിരഞ്ഞെടുത്ത ഒരു പോയിന്റ് <b>drag</b> ചെയ്താൽ എല്ലാം ഒരുമിച്ച് നീങ്ങും. ${K_('←')}${K_('→')}${K_('↑')}${K_('↓')} = ചെറുതായി നീക്കാം (${K_('Shift')} = 5 mm).</p>
+<h3>🗑 ഡിലീറ്റ്</h3><p>പോയിന്റ് / വര / ടെക്സ്റ്റ് ബോക്സ് തിരഞ്ഞെടുത്ത് ${K_('Delete')} അമർത്തുക (അല്ലെങ്കിൽ ബാറിലെ <b>🗑 Delete</b>), അല്ലെങ്കിൽ right-click → <b>Delete point / Delete this line</b>. പോയിന്റ് ഡിലീറ്റ് ചെയ്താൽ അതിന്റെ വരകളും, അത് ഉൾപ്പെട്ട triangle / boundary വിസ്തീർണ്ണങ്ങളും പോകും. തെറ്റിയാൽ ${K_('Ctrl')}+${K_('Z')} (Undo); വീണ്ടും വേണമെങ്കിൽ ${K_('Ctrl')}+${K_('Y')} (Redo).</p>
+<h3>അളവുകൾ (measurements)</h3><p>അളവിൽ <b>ക്ലിക്ക്</b> = വരയുടെ മറുവശത്തേക്ക് മാറും. <b>Drag</b> = എവിടെയും മാറ്റാം (വരയ്ക്ക് സമാന്തരമായി). Right-click: <b>Distance from line…</b>, മറയ്ക്കുക, പഴയ സ്ഥാനത്തേക്ക്. ⚙ Settings-ൽ എല്ലാ അളവുകൾക്കുമുള്ള ദൂരം, font, വലിപ്പം, കാണിക്കുക/മറയ്ക്കുക എന്നിവ മാറ്റാം. നിങ്ങൾ മാറ്റുന്നതുവരെ അളവുകൾ തനിയെ മാറില്ല.</p>
+<h3>പോയിന്റ് പേരുകൾ (A,B,C / 1,2,3)</h3><p>മുകളിലെ <b>Points</b> dropdown കൊണ്ട് A,B,C അല്ലെങ്കിൽ 1,2,3 തിരഞ്ഞെടുക്കാം. പേരിൽ <b>drag</b> ചെയ്ത് മാറ്റാം; right-click → reset / hide. ⚙ Settings-ൽ <b>Show point names</b> ഓഫ് ആക്കിയാൽ എല്ലാ പേരുകളും മറയും. <b>Unhide all</b> കൊണ്ട് മറച്ചവ തിരികെ വരും.</p>`],
+['ടെക്സ്റ്റ് ബോക്സ്',`<h3>PPT സ്ലൈഡ് പോലെ ടെക്സ്റ്റ് ബോക്സ്</h3><p>ടൂൾബാറിലെ <b>T Text box</b> (അല്ലെങ്കിൽ ${K_('N')}) അമർത്തി പേപ്പറിൽ <b>drag</b> ചെയ്ത് ബോക്സ് വരയ്ക്കുക. വെറുതെ ക്ലിക്ക് ചെയ്താൽ സാധാരണ വലിപ്പത്തിൽ ബോക്സ് വരും (വലത് ക്ലിക്ക് → Add text box here എന്നതും ഉപയോഗിക്കാം).</p>
+<h3>ടെക്സ്റ്റ് ചേർക്കാൻ</h3><p>ഇടത് വശത്തെ പാനലിൽ ടെക്സ്റ്റ് ടൈപ്പ് ചെയ്യുക. ബോക്സിന്റെ വീതി അനുസരിച്ച് വാക്കുകൾ തനിയെ അടുത്ത വരിയിലേക്ക് മാറും. പുതിയ വരിക്ക് Enter. മലയാളം ടൈപ്പ് ചെയ്യാൻ ഉപകരണത്തിൽ Malayalam കീബോർഡ് ഓൺ ആക്കുക.</p>
+<h3>വലിപ്പം മാറ്റാനും നീക്കാനും</h3><p>ബോക്സ് തിരഞ്ഞെടുക്കുമ്പോൾ മൂലകളിലും വശങ്ങളിലും ചെറിയ ചതുരങ്ങൾ വരും — അവ <b>drag</b> ചെയ്ത് വലിപ്പം മാറ്റാം. ബോക്സിനകത്ത് drag ചെയ്താൽ ബോക്സ് നീങ്ങും; ക്ലിക്ക് ചെയ്താൽ വീണ്ടും എഡിറ്റ് ചെയ്യാം. ${K_('Delete')} = ബോക്സ് നീക്കം ചെയ്യും.</p>
+<h3>പാനലിലെ ഓപ്ഷനുകൾ</h3><p><b>Font</b> (മലയാളം ഫോണ്ടുകൾ: Noto Sans / Serif Malayalam, Manjari, Anek Malayalam, Baloo Chettan 2, Chilanka, Meera, Gayathri), <b>വലിപ്പം</b> (pt), <b>ഇടത് / നടു / വലത്</b>, <b>മുകൾ / നടു / താഴെ</b>, Bold, ടെക്സ്റ്റ് നിറം, <b>Border</b>, <b>Fill</b> + നിറം, വീതി / ഉയരം (mm), <b>Centre on page</b>, Delete.</p>
+<p>ടെക്സ്റ്റ് ബോക്സ് പേപ്പറിന്റെ ഭാഗമാണ്; അതിനാൽ സൂം ചെയ്യുമ്പോൾ പേപ്പറിനൊപ്പം വലുതാകും (PPT പോലെ).</p>
+<h3>അക്കങ്ങളുടെയും പേരുകളുടെയും font</h3><p>⚙ Settings → Measurement font / size, Point name font / size.</p>`],
+['വിസ്തീർണ്ണം',`<h3>ത്രികോണങ്ങൾ</h3><p>പേജിന് താഴെ <b>Areas പാനൽ</b>. ഓരോ triangle-നും പേര്, വിസ്തീർണ്ണം (m²), സെന്റ് എന്നിവ. പേര് മാറ്റാം; വിസ്തീർണ്ണം കൈകൊണ്ടും മാറ്റാം (മഞ്ഞ നിറമാകും; <b>↺</b> അമർത്തിയാൽ കണക്കാക്കിയ മൂല്യം തിരികെ വരും); <b>🗑</b> കൊണ്ട് ഡിലീറ്റ്. <b>＋ Triangle</b> (അല്ലെങ്കിൽ ${K_('A')}) = ഏത് 3 പോയിന്റുകൾ ക്ലിക്ക് ചെയ്തും വിസ്തീർണ്ണം ചേർക്കാം. 1 സെന്റ് = 40.4686 m².</p>
+<h3>⬡ പുറം അതിർത്തി പരിശോധന</h3><p><b>⬡ Check outer boundary</b> (അല്ലെങ്കിൽ ${K_('B')}): പുറത്തെ പോയിന്റുകൾ ക്രമത്തിൽ ക്ലിക്ക് ചെയ്യുക. ആദ്യ പോയിന്റ് വീണ്ടും ക്ലിക്ക് ചെയ്യുക (അല്ലെങ്കിൽ ${K_('Enter')}) — പൂർത്തിയാകും. ആകെ വിസ്തീർണ്ണം, ചുറ്റളവ് എന്നിവയും triangles-ന്റെ ആകെയുമായുള്ള താരതമ്യവും വരും: <b>✓ matches</b> അല്ലെങ്കിൽ <b>✗ difference</b>. ക്രമം തെറ്റിച്ച് (കുറുകെ) ക്ലിക്ക് ചെയ്യരുത്.</p>`],
+['സേവും PDF ഉം',`<p><b>Auto save</b>: ചെയ്യുന്നതെല്ലാം ഈ ബ്രൗസറിൽ സേവ് ആകും. <b>💾 Save file</b> = land-drawing.json ഡൗൺലോഡ് ചെയ്യും. <b>📂 Open file</b> = അത് വീണ്ടും തുറക്കാം. ബ്രൗസർ ഡാറ്റ മായ്ച്ചാൽ / മറ്റൊരു ഉപകരണത്തിൽ ഉപയോഗിക്കാൻ ഈ file ഉപയോഗിക്കുക.</p>
+<p><b>Download PDF</b> = A4 PDF (ചിത്രരൂപത്തിൽ, ഉയർന്ന റെസല്യൂഷനിൽ). പേപ്പറിലെ scale-ഉം വിസ്തീർണ്ണങ്ങളും PDF-ൽ വരും. മലയാളം അക്ഷരങ്ങൾ നിങ്ങളുടെ ഉപകരണത്തിലെ മലയാളം ഫോണ്ടിൽ കാണും.</p>`],
+['ഷോർട്ട്കട്ടുകൾ',`<table>
+<tr><td>ഇടത് ക്ലിക്ക്</td><td>പോയിന്റ് വെക്കുക / തിരഞ്ഞെടുക്കുക (ആദ്യ ക്ലിക്ക് = ആദ്യ പോയിന്റ്)</td></tr>
+<tr><td>വലത് ക്ലിക്ക്</td><td>ടൂൾ മെനു (പോയിന്റ്, വര, അളവ്, പേര്, ടെക്സ്റ്റ്, പേപ്പർ)</td></tr>
+<tr><td>Drag (ഒഴിഞ്ഞ സ്ഥലം)</td><td>ബോക്സ് സെലക്ട്</td></tr><tr><td>Drag (തിരഞ്ഞെടുത്ത പോയിന്റ്)</td><td>തിരഞ്ഞെടുത്തവ നീക്കുക</td></tr>
+<tr><td>Wheel / ${K_('+')} ${K_('−')} ${K_('0')}</td><td>സൂം ഇൻ / ഔട്ട് / Fit</td></tr><tr><td>${K_('Space')}+drag</td><td>പേജ് നീക്കുക</td></tr>
+<tr><td>${K_('Delete')} / ${K_('Backspace')}</td><td>തിരഞ്ഞെടുത്ത പോയിന്റ് / വര / ടെക്സ്റ്റ് ബോക്സ് ഡിലീറ്റ്</td></tr>
+<tr><td>${K_('Ctrl')}+${K_('Z')} / ${K_('Ctrl')}+${K_('Y')}</td><td>Undo / Redo</td></tr><tr><td>${K_('Ctrl')}+${K_('A')}</td><td>എല്ലാ പോയിന്റുകളും സെലക്ട്</td></tr>
+<tr><td>${K_('Ctrl')}+${K_('S')} / ${K_('Ctrl')}+${K_('E')}</td><td>Save file / PDF ഡൗൺലോഡ്</td></tr>
+<tr><td>${K_('Esc')}</td><td>ടൂൾ / ഡയലോഗ് റദ്ദാക്കുക</td></tr><tr><td>${K_('Enter')}</td><td>boundary പരിശോധന പൂർത്തിയാക്കുക</td></tr>
+<tr><td>(പോയിന്റ് തിരഞ്ഞ ശേഷം) ${K_('L')}</td><td>Line</td></tr><tr><td>(പോയിന്റ് തിരഞ്ഞ ശേഷം) ${K_('T')}</td><td>Triangle point</td></tr><tr><td>(പോയിന്റ് തിരഞ്ഞ ശേഷം) ${K_('O')}</td><td>90° Offset</td></tr>
+<tr><td>${K_('P')}</td><td>Pencil</td></tr><tr><td>${K_('A')}</td><td>Triangle വിസ്തീർണ്ണം (3 പോയിന്റ്)</td></tr><tr><td>${K_('B')}</td><td>പുറം അതിർത്തി പരിശോധന</td></tr><tr><td>${K_('N')}</td><td>പുതിയ ടെക്സ്റ്റ് ബോക്സ്</td></tr>
+<tr><td>${K_('S')} / ${K_('G')}</td><td>Snap to points / Angle snap ഓൺ-ഓഫ്</td></tr><tr><td>${K_('Arrows')}</td><td>തിരഞ്ഞെടുത്തവ ചെറുതായി നീക്കുക (${K_('Shift')} = കൂടുതൽ)</td></tr><tr><td>${K_('F1')} / ${K_('?')} / ${K_('H')}</td><td>ഈ സഹായം</td></tr></table>`]];
 function openHelp(i){const t=$('hta');if(!t.children.length){t.innerHTML=HELP.map((h,j)=>`<button data-j="${j}">${h[0]}</button>`).join('');t.onclick=e=>{if(e.target.dataset.j!==undefined)showHelp(+e.target.dataset.j)}}showHelp(i||0);$('hp').style.display='flex'}
 function showHelp(j){[...$('hta').children].forEach((b,x)=>b.classList.toggle('on',x==j));$('hc').innerHTML=HELP[j][1];$('hc').scrollTop=0}
 function closeHelp(){$('hp').style.display='none'}
