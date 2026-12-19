@@ -26,7 +26,7 @@ svg{position:fixed;left:0;top:0;width:100vw;height:100vh;background:#c4cad3;curs
 <label><input type="checkbox" id="sa"> Angle snap 15&deg;</label>
 <label>Points <select id="nf"><option value="A">A, B, C</option><option value="1">1, 2, 3</option></select></label>
 <button onclick="addTx({x:105,y:20})">T Text</button><button onclick="$('set').style.display=$('set').style.display=='block'?'none':'block'">&#9881; Settings</button><button onclick="penTool()">&#9998; Pencil</button><button onclick="zoomBy(1/1.3)">&#65291;</button><button onclick="zoomBy(1.3)">&#65293;</button><button onclick="fit()">Fit</button><span id="zm"></span>
-<button onclick="undo()">Undo</button><button onclick="pdf()">Download PDF</button>
+<button onclick="undo()">Undo</button><button onclick="pdf()">Download PDF</button><button onclick="exportJ()">&#128190; Save file</button><button onclick="$('fi').click()">&#128194; Open file</button><input type="file" id="fi" accept=".json,application/json" hidden><span id="sd" style="font-size:12px;color:#86efac"></span>
 <span id="st"></span></div>
 <div id="dlg"><span id="dl"></span><input id="dv" type="number" step="any" min="0"><button id="dok">OK</button><button id="dx">&#10005;</button></div>
 <div id="set"><label>Measurement distance from line <input id="sg" type="number" step=".1" min=".2" style="width:54px"> mm</label>
@@ -46,14 +46,21 @@ let S={pts:[],lines:[],labs:[],tris:[],scale:500,nn:0},hist=[],mode=null,mouse={
 try{const j=localStorage.getItem('bhumi_v1');if(j)S=JSON.parse(j)}catch(e){}
 if(!S.fmt)S.fmt='A';{let c=0;S.pts.forEach(p=>{if(p.q===undefined)p.q=p.n?++c:0});S.nn=Math.max(S.nn||0,c)}
 const K=()=>1000/S.scale,say=t=>$('st').textContent=t,pn=p=>p.q?(S.fmt=='1'?''+p.q:letter(p.q-1)):'',nm=i=>pn(S.pts[i])||'•';
-const save=()=>{try{localStorage.setItem('bhumi_v1',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('bhumi_v1',JSON.stringify(S));$('sd').textContent='✓ Saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){$('sd').textContent='⚠ Not saved (browser storage blocked) – use Save file'}};
+const saveView=()=>{try{localStorage.setItem('bhumi_view',JSON.stringify(vb))}catch(e){}};
+function loadView(){try{const v=JSON.parse(localStorage.getItem('bhumi_view'));if(v&&v.w>0&&isFinite(v.x)&&isFinite(v.y)){vb=v;setVB();return true}}catch(e){}return false}
+function exportJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='land-drawing.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function loadData(o){if(!o||!Array.isArray(o.pts)||!Array.isArray(o.lines)){say('This file is not a drawing file');return false}
+ hist.push(JSON.stringify(S));S=o;['labs','tris','tx','bd'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});S.scale=S.scale||500;mode=null;selSet=new Set();
+ initUI();$('sc').value=S.scale;$('nf').value=S.fmt;save();draw();say('Drawing loaded');return true}
+addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 const letter=n=>n<26?String.fromCharCode(65+n):String.fromCharCode(65+n%26)+Math.floor(n/26);
 function addPt(x,y,named=true){S.pts.push({x,y,q:named?++S.nn:0});return S.pts.length-1}
 function addLine(a,b,k){S.lines.push({a,b,k:k||'m'})}
 function commit(f){hist.push(JSON.stringify(S));f();save();draw()}
 function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());mode=null;selSet=new Set();save();draw()}
 function flipLab(k,i){commit(()=>{if(k=='l')S.lines[i].fl=S.lines[i].fl?0:1;else S.labs[i].below=S.labs[i].below?0:1});say('Measurement moved to the other side')}
-function clearAll(){commit(()=>{S.pts=[];S.lines=[];S.labs=[];S.tris=[];S.nn=0;S.tx=[]});sel=-1;say('Cleared (Undo brings it back). Click on paper for point A')}
+function clearAll(){commit(()=>{S.pts=[];S.lines=[];S.labs=[];S.tris=[];S.nn=0;S.tx=[];S.bd=[]});sel=-1;say('Cleared (Undo brings it back). Click on paper for point A')}
 const snapOn=()=>$('sp').checked,angOn=()=>$('sa').checked;
 function evPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());return{x:q.x/K(),y:q.y/K()}}
 function nearLine(p){let b=-1,r=4*ZF()/K();S.lines.forEach((l,i)=>{const A=S.pts[l.a],B=S.pts[l.b],dx=B.x-A.x,dy=B.y-A.y,L=dx*dx+dy*dy;let t=L?((p.x-A.x)*dx+(p.y-A.y)*dy)/L:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(p.x-A.x-t*dx,p.y-A.y-t*dy);if(d<r){r=d;b=i}});return b}
@@ -99,24 +106,32 @@ function layout(){const z=ZF(),fsn=4*z,segs=S.lines.map(l=>[mm(l.a),mm(l.b)]),pl
  S.labs.forEach((l,k)=>place(l.a,l.b,l.below,-1,out.b,k));
  return out}
 let lastAr='';
+const polyA=q=>{let a=0,pm=0;q.forEach((P,n)=>{const Q=q[(n+1)%q.length];a+=P.x*Q.y-Q.x*P.y;pm+=Math.hypot(Q.x-P.x,Q.y-P.y)});return{a:Math.abs(a)/2,pm}};
+function bdData(){return (S.bd||[]).map((b,i)=>({i,lb:b.lb||'Outer boundary',...polyA(b.p.map(j=>S.pts[j]))}))}
+function startPoly(){hideMenu();mode={t:'poly',pts:[]};say('Boundary check: click the OUTER points one by one (in order). Click the first point again or press Enter to finish');draw()}
+function finishPoly(){if(!mode||mode.t!='poly')return;if(mode.pts.length<3){say('Click at least 3 points');return}const q=mode.pts;mode=null;commit(()=>{S.bd.push({p:q})});say('Boundary area added below')}
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&document.activeElement.tagName!='INPUT'&&mode&&mode.t=='poly')finishPoly()});
 function triData(){return S.tris.map((t,i)=>{const[A,B,C]=t.p.map(j=>S.pts[j]),c=Math.abs((B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y))/2;
  return{i,lb:t.lb||('Triangle '+t.p.map(nm).join(S.fmt=='1'?'-':'')),a:t.ov!==undefined?t.ov:c,ov:t.ov!==undefined}})}
 function areas(){const d=triData();let T=0;const r=d.map(x=>{T+=x.a;return`${x.lb} = ${x.a.toFixed(2)} m² (${(x.a/40.4686).toFixed(2)} cents)`});
- if(d.length>1)r.push(`Total = ${T.toFixed(2)} m² (${(T/40.4686).toFixed(2)} cents)`);return r}
+ if(d.length>1)r.push(`Total = ${T.toFixed(2)} m² (${(T/40.4686).toFixed(2)} cents)`);bdData().forEach(x=>r.push(`${x.lb} = ${x.a.toFixed(2)} m² (${(x.a/40.4686).toFixed(2)} cents)`));return r}
 function arPanel(){const d=triData();let T=0;d.forEach(x=>T+=x.a);
- const f=`<div class="ah"><b>Areas</b><button id="aa">＋ Triangle (click 3 points)</button><button id="at">${S.ao?'▴ Show':'▾ Hide'}</button><span>${d.length?`Total: <b>${T.toFixed(2)} m²</b> = ${(T/40.4686).toFixed(2)} cents`:'No triangles yet'}</span></div>`+
- (S.ao||!d.length?'':'<table>'+d.map(x=>`<tr><td><input class="al" data-f="l" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}"></td><td><input class="av" data-f="v" data-i="${x.i}" type="number" step="any" min="0" value="${x.a.toFixed(2)}"${x.ov?' style="background:#fef3c7"':''}> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>${x.ov?`<button data-r="${x.i}" title="Back to calculated area">↺</button>`:''}<button data-d="${x.i}" title="Delete">🗑</button></td></tr>`).join('')+'</table>');
+ const f=`<div class="ah"><b>Areas</b><button id="aa">＋ Triangle (click 3 points)</button><button id="ab">⬡ Check outer boundary</button><button id="at">${S.ao?'▴ Show':'▾ Hide'}</button><span>${d.length?`Total: <b>${T.toFixed(2)} m²</b> = ${(T/40.4686).toFixed(2)} cents`:'No triangles yet'}</span></div>`+
+ (S.ao?'':!d.length?'':'<table>'+d.map(x=>`<tr><td><input class="al" data-f="l" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}"></td><td><input class="av" data-f="v" data-i="${x.i}" type="number" step="any" min="0" value="${x.a.toFixed(2)}"${x.ov?' style="background:#fef3c7"':''}> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>${x.ov?`<button data-r="${x.i}" title="Back to calculated area">↺</button>`:''}<button data-d="${x.i}" title="Delete">🗑</button></td></tr>`).join('')+'</table>')+(S.ao?'':bdData().map(x=>{const df=T-x.a,ok=Math.abs(df)<=Math.max(.05,x.a*.001);return`<table><tr><td><input class="al" data-f="bl" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}"></td><td><b>${x.a.toFixed(2)}</b> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>Perimeter ${x.pm.toFixed(2)} m</td><td>${d.length?(ok?'<span style="color:#15803d">✓ matches triangles total</span>':`<span style="color:#b91c1c">✗ triangles total − boundary = ${df.toFixed(2)} m²</span>`):''}</td><td><button data-bd="${x.i}" title="Delete">🗑</button></td></tr></table>`}).join(''));
  if(f!==lastAr){$('ar').innerHTML=f;lastAr=f}}
 function addArea(){hideMenu();mode={t:'tarea',pts:[]};say('Click 3 points to add a triangle area');draw()}
 $('ar').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;if(t.dataset.f=='l')commit(()=>{S.tris[i].lb=t.value.trim()||undefined});
+ else if(t.dataset.f=='bl')commit(()=>{S.bd[i].lb=t.value.trim()||undefined});
  else if(t.dataset.f=='v'){const v=parseFloat(t.value);commit(()=>{if(v>=0)S.tris[i].ov=v;else delete S.tris[i].ov})}});
 $('ar').addEventListener('click',e=>{const t=e.target,d=t.dataset;if(d.d!==undefined)commit(()=>S.tris.splice(+d.d,1));else if(d.r!==undefined)commit(()=>{delete S.tris[+d.r].ov});
- else if(t.id=='aa')addArea();else if(t.id=='at'){S.ao=S.ao?0:1;save();draw()}});
+ else if(d.bd!==undefined)commit(()=>S.bd.splice(+d.bd,1));else if(t.id=='ab')startPoly();else if(t.id=='aa')addArea();else if(t.id=='at'){S.ao=S.ao?0:1;save();draw()}});
 const FONTS={'Default':'system-ui,"Noto Sans Malayalam",sans-serif','Noto Sans Malayalam':'"Noto Sans Malayalam",sans-serif','Noto Serif Malayalam':'"Noto Serif Malayalam",serif','Manjari':'Manjari,sans-serif','Anek Malayalam':'"Anek Malayalam",sans-serif','Baloo Chettan 2':'"Baloo Chettan 2",sans-serif','Chilanka':'Chilanka,cursive','Meera':'Meera,sans-serif','Gayathri':'Gayathri,sans-serif','Arial':'Arial,"Noto Sans Malayalam",sans-serif','Times':'"Times New Roman","Noto Serif Malayalam",serif','Courier':'"Courier New",monospace'};
 const FAM=k=>FONTS[k]||FONTS.Default,esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function build(){const k=K(),z=ZF(),fs=(S.msz||9)*.3528*z,fn=(S.nsz||11)*.3528*z,P=!pdfMode;
  let h=`<rect x="0" y="0" width="210" height="297" fill="#fff" stroke="#8a93a0" stroke-width="${.3*z}"/><rect x="5" y="5" width="200" height="287" fill="none" stroke="#000" stroke-width="${.4*z}"/>`;
  const T=(g,t,c,a='')=>`<text ${a} transform="translate(${g.x} ${g.y}) rotate(${g.deg})" text-anchor="middle" font-family='${FAM(S.mfam)}' font-size="${fs}" fill="${c}">${t}</text>`;
+ if(P){(S.bd||[]).forEach(b=>{h+=`<polygon points="${b.p.map(j=>{const q=mm(j);return q.x+','+q.y}).join(' ')}" fill="#10b98122" stroke="#059669" stroke-width="${.5*z}" stroke-dasharray="${2*z} ${z}" pointer-events="none"/>`});
+  if(mode&&mode.t=='poly'&&mode.pts.length)h+=`<polyline points="${mode.pts.map(j=>{const q=mm(j);return q.x+','+q.y}).join(' ')} ${mouse.x*k},${mouse.y*k}" fill="#10b98122" stroke="#059669" stroke-width="${.5*z}" stroke-dasharray="${2*z} ${z}" pointer-events="none"/>`}
  S.lines.forEach((l,li)=>{const a=mm(l.a),b=mm(l.b),c=l.k=='o'?'#1d4ed8':'#000';
   h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${.35*z}"${{d:' stroke-dasharray="3 1.5"',t:' stroke-dasharray=".4 1.2"',dd:' stroke-dasharray="4 1.2 .4 1.2"'}[l.ls]||''}/>`;
   if(S.sm&&!l.h){const L=LB(l.a,l.b,l.fl,l.u,l.gd);h+=T(L.g,L.t,c,`data-k="l" data-i="${li}" style="cursor:pointer;pointer-events:all"`)}});
@@ -167,7 +182,7 @@ sv.oncontextmenu=e=>{e.preventDefault();if(cb)return;const i=near(evPt(e)),it=[]
  if(tg.k=='n')it.push(['↺ Reset name position',()=>commit(()=>{delete S.pts[ti_].no})],['🙈 Hide this name',()=>commit(()=>{S.pts[ti_].hn=1})]);
  if(tg.k=='t')it.push(['✎ Edit text box',()=>openTE(ti_)],['🗑 Delete text box',()=>commit(()=>S.tx.splice(ti_,1))]);
  if(i>=0){sel=i;const n=nm(i);it.push(['📏 Line from '+n+' (length → direction)',()=>sLine(i)],['△ Triangle point from '+n+' (2 sides)',()=>sTri(i)],['⟂ 90° Offset from '+n,()=>sOff(i)],['✎ Pencil from '+n+' (then click next point)',()=>{mode={t:'pen',p:i};say('Pencil: click the next point to connect');draw()}])}
- it.push(['△ Add triangle area (click 3 points)',addArea],['T Add text box here',()=>addTx(mmPt(e))],['✎ Pencil tool (point → point)',penTool],['⬚ Select all',()=>{selSet=new Set(S.pts.keys());sel=-1;draw();say('All selected. Drag any point to move everything')}],['↶ Undo',undo],['✕ Cancel (Esc)',cancel],['🗑 Clear all',clearAll]);
+ it.push(['⬡ Check outer boundary area (click points)',startPoly],['△ Add triangle area (click 3 points)',addArea],['T Add text box here',()=>addTx(mmPt(e))],['✎ Pencil tool (point → point)',penTool],['⬚ Select all',()=>{selSet=new Set(S.pts.keys());sel=-1;draw();say('All selected. Drag any point to move everything')}],['↶ Undo',undo],['✕ Cancel (Esc)',cancel],['🗑 Clear all',clearAll]);
  const m=$('menu');m.innerHTML='';
  it.forEach(([t,f])=>{const d=document.createElement('div');d.textContent=t;d.onclick=()=>{hideMenu();f()};m.appendChild(d)});
  m.style.display='block';m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-4)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-4)+'px';draw()};
@@ -221,19 +236,22 @@ sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=
   const a=m.p,ex=S.lines.some(l=>(l.a==a&&l.b==i)||(l.a==i&&l.b==a));mode={t:'pen',p:-1};
   if(!ex)commit(()=>addLine(a,i));else draw();say('Connected. Click a point to start the next line (Esc = stop pencil)')}
  else if(m.t=='tarea'){if(i<0){say('Click on a point (Snap to points ON)');return}if(m.pts.includes(i))return;m.pts.push(i);
-  if(m.pts.length==3){const q=m.pts;mode=null;commit(()=>{S.tris.push({p:q})});say('Triangle area added below')}else say('Click point '+(m.pts.length+1)+' of 3')}};
+  if(m.pts.length==3){const q=m.pts;mode=null;commit(()=>{S.tris.push({p:q})});say('Triangle area added below')}else say('Click point '+(m.pts.length+1)+' of 3')}
+ else if(m.t=='poly'){if(i<0){say('Click on a point (Snap to points ON)');return}
+  if(i==m.pts[0]&&m.pts.length>=3){finishPoly();return}if(m.pts.includes(i))return;m.pts.push(i);
+  const a=polyA(m.pts.map(j=>S.pts[j])).a;say('Boundary: '+m.pts.length+' points, area '+a.toFixed(2)+' m² ('+(a/40.4686).toFixed(2)+' cents). Click the first point again or press Enter to finish');draw()}};
 function pdf(){if(!window.jspdf){say('PDF library not loaded (internet needed)');return}
  pdfMode=true;const h=build();pdfMode=false;
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="2067" height="2923" viewBox="0 0 210 297">${h}</svg>`,img=new Image();
  img.onload=()=>{const c=document.createElement('canvas');c.width=2067;c.height=2923;c.getContext('2d').drawImage(img,0,0);
   const d=new jspdf.jsPDF({unit:'mm',format:'a4'});d.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);d.save('land-sketch.pdf')};
  img.onerror=()=>say('PDF export failed');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-const ICON={line:'📏',tri1:'△',tri2:'△',off1:'⟂',off2:'⟂',pen:'✏️',tarea:'△'};
+const ICON={line:'📏',tri1:'△',tri2:'△',off1:'⟂',off2:'⟂',pen:'✏️',tarea:'△',poly:'⬡'};
 function badge(e){const b=$('bd'),ic=mode?ICON[mode.t]:'';if(!ic||cb){b.style.display='none';return}
  b.textContent=ic;b.style.display='block';b.style.left=(e.clientX+14)+'px';b.style.top=(e.clientY+14)+'px'}
 sv.onmouseleave=()=>{$('bd').style.display='none'};
 function penTool(){hideMenu();mode={t:'pen',p:-1};draw();say('Pencil: click a point to start, then click another point to connect. Esc to stop')}
-function setVB(){const cw=sv.clientWidth||innerWidth,ch=sv.clientHeight||innerHeight;sv.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.w*ch/cw);$('zm').textContent=Math.round(100*fitW()/vb.w)+'%';draw()}
+function setVB(){const cw=sv.clientWidth||innerWidth,ch=sv.clientHeight||innerHeight;sv.setAttribute('viewBox',vb.x+' '+vb.y+' '+vb.w+' '+vb.w*ch/cw);$('zm').textContent=Math.round(100*fitW()/vb.w)+'%';saveView();draw()}
 function mmPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
 function zoomAt(q,f){const w=Math.min(fitW()*4,Math.max(4,vb.w*f)),r=w/vb.w;vb={x:q.x-(q.x-vb.x)*r,y:q.y-(q.y-vb.y)*r,w};setVB()}
 function zoomBy(f){zoomAt({x:vb.x+vb.w/2,y:vb.y+vb.w*sv.clientHeight/sv.clientWidth/2},f)}
@@ -254,11 +272,13 @@ $('tk').onclick=()=>{$('te').style.display='none';ti=-1};
 $('td').onclick=()=>{if(ti>=0)commit(()=>S.tx.splice(ti,1));$('tk').onclick()};
 $('tc').onclick=()=>{const t=S.tx[ti];if(!t)return;t.x=105;t.al='c';$('ta').value='c';save();draw()};
 function initUI(){['mf','nf2','tf'].forEach(id=>{$(id).innerHTML=Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('')});
- const d=(k,v)=>{if(S[k]===undefined)S[k]=v};d('gap',1.2);d('mfam','Default');d('msz',9);d('nfam','Default');d('nsz',11);d('sn',1);d('sm',1);if(!S.tx)S.tx=[];S.tris=S.tris.map(t=>Array.isArray(t)?{p:t}:t);
+ const d=(k,v)=>{if(S[k]===undefined)S[k]=v};d('gap',1.2);d('mfam','Default');d('msz',9);d('nfam','Default');d('nsz',11);d('sn',1);d('sm',1);if(!S.tx)S.tx=[];if(!S.bd)S.bd=[];S.tris=S.tris.map(t=>Array.isArray(t)?{p:t}:t);
  $('sg').value=S.gap;$('mf').value=S.mfam;$('mz').value=S.msz;$('nf2').value=S.nfam;$('nz').value=S.nsz;$('shn').checked=!!S.sn;$('shm').checked=!!S.sm;
  ['sg','mf','mz','nf2','nz','shn','shm'].forEach(id=>$(id).oninput=()=>{S.gap=Math.max(.2,+$('sg').value||1.2);S.mfam=$('mf').value;S.msz=+$('mz').value||9;S.nfam=$('nf2').value;S.nsz=+$('nz').value||11;S.sn=$('shn').checked?1:0;S.sm=$('shm').checked?1:0;save();draw()});
  $('uh').onclick=()=>commit(()=>{S.lines.forEach(l=>delete l.h);S.pts.forEach(p=>delete p.hn)})}
 onresize=()=>setVB();
-$('sc').value=S.scale;$('nf').value=S.fmt;initUI();fit();
+$('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{loadData(JSON.parse(rd.result))}catch(x){say('Could not read the file')}};rd.readAsText(f);e.target.value=''};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+$('sc').value=S.scale;$('nf').value=S.fmt;initUI();loadView()||fit();save();
 say(S.pts.length?'Right-click on a point for tools':'Click anywhere on the paper to place the first point. Mouse wheel = zoom, Space+drag = pan');
 </script></body></html>
