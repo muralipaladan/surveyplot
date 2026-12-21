@@ -71,7 +71,7 @@ function flipLab(k,i){commit(()=>{if(k=='l')S.lines[i].fl=S.lines[i].fl?0:1;else
 function reindex(keep){const m=[];let n=0;S.pts=S.pts.filter((q,i)=>keep[i]?(m[i]=n++,true):false);
  const ok=a=>a.every(j=>m[j]!==undefined);
  S.lines=S.lines.filter(l=>ok([l.a,l.b])).map(l=>({...l,a:m[l.a],b:m[l.b]}));S.labs=S.labs.filter(l=>ok([l.a,l.b])).map(l=>({...l,a:m[l.a],b:m[l.b]}));
- S.tris=S.tris.filter(t=>ok(t.p)).map(t=>({...t,p:t.p.map(j=>m[j])}));S.bd=(S.bd||[]).filter(b=>ok(b.p)).map(b=>({...b,p:b.p.map(j=>m[j])}));
+ S.tris=S.tris.filter(t=>ok(t.p)).map(t=>({...t,p:t.p.map(j=>m[j]),...(t.q!==undefined?{q:m[t.q]}:{})}));S.bd=(S.bd||[]).filter(b=>ok(b.p)).map(b=>({...b,p:b.p.map(j=>m[j])}));
  selSet=new Set();sel=-1;selLn=-1;mode=null}
 function dropOrphans(){const u=new Set();S.lines.forEach(l=>{u.add(l.a);u.add(l.b)});S.labs.forEach(l=>{u.add(l.a);u.add(l.b)});
  const k=S.pts.map((q,i)=>!!(q.q||u.has(i)));if(k.some(x=>!x))reindex(k)}
@@ -84,6 +84,7 @@ const snapOn=()=>$('sp').checked,angOn=()=>$('sa').checked;
 function evPt(e){const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(sv.getScreenCTM().inverse());return{x:q.x/K(),y:q.y/K()}}
 function nearLine(p){let b=-1,r=4*ZF()/K();S.lines.forEach((l,i)=>{const A=S.pts[l.a],B=S.pts[l.b],dx=B.x-A.x,dy=B.y-A.y,L=dx*dx+dy*dy;let t=L?((p.x-A.x)*dx+(p.y-A.y)*dy)/L:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(p.x-A.x-t*dx,p.y-A.y-t*dy);if(d<r){r=d;b=i}});return b}
 function near(p){let b=-1,r=(snapOn()?5:1.5)*ZF()/K();S.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<r){r=d;b=i}});return b}
+function nearPx(p,px){let b=-1,r=px*vb.w/(sv.clientWidth||innerWidth)/K();S.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<r){r=d;b=i}});return b}
 function dirTo(f,m){let a=Math.atan2(m.y-f.y,m.x-f.x);
  if(angOn()){const s=Math.PI/12;a=Math.round(a/s)*s}
  if(snapOn())S.pts.forEach(q=>{if(q===f)return;const t=Math.atan2(q.y-f.y,q.x-f.x);let d=Math.abs(a-t);d=Math.min(d,2*Math.PI-d);if(d<.035)a=t});
@@ -131,19 +132,19 @@ function startPoly(){hideMenu();mode={t:'poly',pts:[]};say('Boundary check: clic
 function finishPoly(){if(!mode||mode.t!='poly')return;if(mode.pts.length<3){say('Click at least 3 points');return}const q=mode.pts;mode=null;commit(()=>{S.bd.push({p:q})});say('Boundary area added below')}
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&!typing()&&mode&&mode.t=='poly')finishPoly()});
 function triData(){return S.tris.map((t,i)=>{const[A,B,C]=t.p.map(j=>S.pts[j]),c=Math.abs((B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y))/2;
- return{i,lb:t.lb||(t.off?'Offset '+[t.p[0],t.p[2]].map(nm).join(S.fmt=='1'?'-':''):'Triangle '+t.p.map(nm).join(S.fmt=='1'?'-':'')),a:t.ov!==undefined?t.ov:c,ov:t.ov!==undefined}})}
+ return{i,lb:t.lb||(t.off?'Offset '+(t.part==2?[t.p[1],t.p[2]]:[t.p[0],t.p[2]]).map(nm).join(S.fmt=='1'?'-':'')+(t.part==2?' (2nd)':''):'Triangle '+t.p.map(nm).join(S.fmt=='1'?'-':'')),a:(t.ov!==undefined?t.ov:c)*(t.sg||1),sg:t.sg||1,off:!!t.off,part:t.part,ov:t.ov!==undefined}})}
 function areas(){const d=triData();let T=0;const r=d.map(x=>{T+=x.a;return`${x.lb} = ${x.a.toFixed(2)} m² (${(x.a/40.4686).toFixed(2)} cents)`});
  if(d.length>1)r.push(`Total = ${T.toFixed(2)} m² (${(T/40.4686).toFixed(2)} cents)`);bdData().forEach(x=>r.push(`${x.lb} = ${x.a.toFixed(2)} m² (${(x.a/40.4686).toFixed(2)} cents)`));return r}
 function arPanel(){const d=triData();let T=0;d.forEach(x=>T+=x.a);
  const f=`<div class="ah"><b>Areas</b><button id="aa">＋ Triangle (click 3 points)</button><button id="ab">⬡ Check outer boundary</button><button id="at">${S.ao?'▴ Show':'▾ Hide'}</button><span>${d.length?`Total: <b>${T.toFixed(2)} m²</b> = ${(T/40.4686).toFixed(2)} cents`:'No triangles yet'}</span></div>`+
- (S.ao?'':!d.length?'':'<table>'+d.map(x=>`<tr><td><input class="al" data-f="l" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}"></td><td><input class="av" data-f="v" data-i="${x.i}" type="number" step="any" min="0" value="${x.a.toFixed(2)}"${x.ov?' style="background:#fef3c7"':''}> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>${x.ov?`<button data-r="${x.i}" title="Back to calculated area">↺</button>`:''}<button data-d="${x.i}" title="Delete">🗑</button></td></tr>`).join('')+'</table>')+(S.ao?'':bdData().map(x=>{const df=T-x.a,ok=Math.abs(df)<=Math.max(.05,x.a*.001);return`<table><tr><td><input class="al" data-f="bl" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}"></td><td><b>${x.a.toFixed(2)}</b> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>Perimeter ${x.pm.toFixed(2)} m</td><td>${d.length?(ok?'<span style="color:#15803d">✓ matches triangles total</span>':`<span style="color:#b91c1c">✗ triangles total − boundary = ${df.toFixed(2)} m²</span>`):''}</td><td><button data-bd="${x.i}" title="Delete">🗑</button></td></tr></table>`}).join(''));
+ (S.ao?'':!d.length?'':'<table>'+d.map(x=>`<tr><td><input class="al" data-f="l" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}"></td><td><input class="av" data-f="v" data-i="${x.i}" type="number" step="any" min="0" value="${x.a.toFixed(2)}"${x.ov?' style="background:#fef3c7"':''}> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>${offBtn(x)}${x.ov?`<button data-r="${x.i}" title="Back to calculated area">↺</button>`:''}<button data-d="${x.i}" title="Delete">🗑</button></td></tr>`).join('')+'</table>')+(S.ao?'':bdData().map(x=>{const df=T-x.a,ok=Math.abs(df)<=Math.max(.05,x.a*.001);return`<table><tr><td><input class="al" data-f="bl" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}"></td><td><b>${x.a.toFixed(2)}</b> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>Perimeter ${x.pm.toFixed(2)} m</td><td>${d.length?(ok?'<span style="color:#15803d">✓ matches triangles total</span>':`<span style="color:#b91c1c">✗ triangles total − boundary = ${df.toFixed(2)} m²</span>`):''}</td><td><button data-bd="${x.i}" title="Delete">🗑</button></td></tr></table>`}).join(''));
  if(f!==lastAr){$('ar').innerHTML=f;lastAr=f}}
 function addArea(){hideMenu();mode={t:'tarea',pts:[]};say('Click 3 points to add a triangle area');draw()}
 $('ar').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;if(t.dataset.f=='l')commit(()=>{S.tris[i].lb=t.value.trim()||undefined});
  else if(t.dataset.f=='bl')commit(()=>{S.bd[i].lb=t.value.trim()||undefined});
- else if(t.dataset.f=='v'){const v=parseFloat(t.value);commit(()=>{if(v>=0)S.tris[i].ov=v;else delete S.tris[i].ov})}});
+ else if(t.dataset.f=='v'){const v=Math.abs(parseFloat(t.value));commit(()=>{if(v>=0)S.tris[i].ov=v;else delete S.tris[i].ov})}});
 $('ar').addEventListener('click',e=>{const t=e.target,d=t.dataset;if(d.d!==undefined)commit(()=>S.tris.splice(+d.d,1));else if(d.r!==undefined)commit(()=>{delete S.tris[+d.r].ov});
- else if(d.bd!==undefined)commit(()=>S.bd.splice(+d.bd,1));else if(t.id=='ab')startPoly();else if(t.id=='aa')addArea();else if(t.id=='at'){S.ao=S.ao?0:1;save();draw()}});
+ else if(d.sg!==undefined)commit(()=>toggleSg(+d.sg));else if(d.two!==undefined){if(S.tris[+d.two].q===undefined)say('ഈ പഴയ offset-ന് രണ്ടാം ത്രികോണം ചേർക്കാനാവില്ല; offset വീണ്ടും ഉണ്ടാക്കുക');else commit(()=>toggleTwo(+d.two))}else if(d.bd!==undefined)commit(()=>S.bd.splice(+d.bd,1));else if(t.id=='ab')startPoly();else if(t.id=='aa')addArea();else if(t.id=='at'){S.ao=S.ao?0:1;save();draw()}});
 const FONTS={'Default':'system-ui,"Noto Sans Malayalam",sans-serif','Noto Sans Malayalam':'"Noto Sans Malayalam",sans-serif','Noto Serif Malayalam':'"Noto Serif Malayalam",serif','Manjari':'Manjari,sans-serif','Anek Malayalam':'"Anek Malayalam",sans-serif','Baloo Chettan 2':'"Baloo Chettan 2",sans-serif','Chilanka':'Chilanka,cursive','Meera':'Meera,sans-serif','Gayathri':'Gayathri,sans-serif','Arial':'Arial,"Noto Sans Malayalam",sans-serif','Times':'"Times New Roman","Noto Serif Malayalam",serif','Courier':'"Courier New",monospace'};
 const mc=(()=>{try{return document.createElement('canvas').getContext('2d')}catch(e){return null}})();
 function wrapTx(txt,fam,bold,fs,maxW){if(mc)mc.font=(bold?'700':'400')+' 100px '+FAM(fam);
@@ -247,7 +248,7 @@ window.onmouseup=()=>{pan=null;if(!drag)return;const d=drag;drag=null;if(!d.move
  const b=box;box=null,x1=Math.min(b.x1,b.x2),x2=Math.max(b.x1,b.x2),y1=Math.min(b.y1,b.y2),y2=Math.max(b.y1,b.y2);
  selSet=new Set();S.pts.forEach((p,i)=>{if(p.x>=x1&&p.x<=x2&&p.y>=y1&&p.y<=y2)selSet.add(i)});sel=-1;draw();
  say(selSet.size?selSet.size+' points selected. Drag one of them to move all (arrow keys nudge)':'Nothing selected')};
-sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=evPt(e),i=near(p),m=mode,tg=e.target.dataset||{};
+sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=evPt(e),m=mode,i=(m&&m.t=='poly')?nearPx(p,12):near(p),tg=e.target.dataset||{};
  if(!m&&tg.k){if(tg.k=='t')openTE(+tg.i);else if(tg.k!='n'&&tg.k!='th')flipLab(tg.k,+tg.i);return}
  if(!m){
   if(!S.pts.length){commit(()=>{sel=addPt(p.x,p.y)});say('Point A placed. Right-click on A for tools')}
@@ -265,7 +266,7 @@ sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=
   if(!c){say('Triangle not possible with these lengths');draw();return}
   commit(()=>{const j=addPt(c.x,c.y);addLine(m.p,j);addLine(m.q,j);S.tris.push({p:[m.p,m.q,j]});sel=j});say('Triangle added. Area is shown below')}
  else if(m.t=='off2'){const o=off(S.pts[m.p],S.pts[m.q],m.d,m.o,p);mode=null;if(!o)return;
-  commit(()=>{const f=addPt(o.fx,o.fy,false),j=addPt(o.x,o.y);addLine(f,j,'o');S.labs.push({a:m.p,b:f,below:1});S.tris.push({p:[m.p,f,j],off:1});sel=j});say('Offset drawn; its triangle area is added below')}
+  commit(()=>{const f=addPt(o.fx,o.fy,false),j=addPt(o.x,o.y);addLine(f,j,'o');S.labs.push({a:m.p,b:f,below:1});S.tris.push({p:[m.p,f,j],off:1,part:1,q:m.q,sg:1});sel=j});say('Offset drawn; its triangle area is added below')}
  else if(m.t=='pen'){if(i<0){say('Click on a point (Snap to points ON)');return}
   if(m.p<0){mode={t:'pen',p:i};draw();say('Click the next point to connect');return}
   if(i==m.p){mode={t:'pen',p:-1};draw();say('Pencil released. Click a point to start again');return}
@@ -318,7 +319,14 @@ function initUI(){['mf','nf2','tf'].forEach(id=>{$(id).innerHTML=Object.keys(FON
  $('sg').value=S.gap;$('mf').value=S.mfam;$('mz').value=S.msz;$('nf2').value=S.nfam;$('nz').value=S.nsz;$('shn').checked=!!S.sn;$('shm').checked=!!S.sm;
  ['sg','mf','mz','nf2','nz','shn','shm'].forEach(id=>$(id).oninput=()=>{S.gap=Math.max(.2,+$('sg').value||1.2);S.mfam=$('mf').value;S.msz=+$('mz').value||9;S.nfam=$('nf2').value;S.nsz=+$('nz').value||11;S.sn=$('shn').checked?1:0;S.sm=$('shm').checked?1:0;save();draw()});
  $('uh').onclick=()=>commit(()=>{S.lines.forEach(l=>delete l.h);S.pts.forEach(p=>delete p.hn)});offTris()}
-function offTris(){S.lines.forEach(l=>{if(l.k!='o')return;const f=l.a,j=l.b;if(S.tris.some(t=>t.off&&t.p[1]===f&&t.p[2]===j))return;const lab=S.labs.find(x=>x.b===f);if(!lab)return;S.tris.push({p:[lab.a,f,j],off:1})})}
+function offTris(){S.lines.forEach(l=>{if(l.k!='o')return;const f=l.a,j=l.b;if(S.tris.some(t=>t.off&&t.p[1]===f&&t.p[2]===j))return;const lab=S.labs.find(x=>x.b===f);if(!lab)return;S.tris.push({p:[lab.a,f,j],off:1,part:1,sg:1})})}
+const offFoot=t=>t.part==2?t.p[0]:t.p[1];
+function offGroup(i){const t=S.tris[i],f=offFoot(t);return S.tris.map((u,k)=>[u,k]).filter(([u])=>u.off&&offFoot(u)===f&&u.p[2]===t.p[2])}
+function toggleSg(i){const ns=-(S.tris[i].sg||1);offGroup(i).forEach(([u])=>u.sg=ns)}
+function toggleTwo(i){const t=S.tris[i],g=offGroup(i),has=g.find(([u])=>u.part==2);if(has){S.tris.splice(has[1],1);return}
+ S.tris.push({p:[offFoot(t),t.q,t.p[2]],off:1,part:2,q:t.q,sg:t.sg||1})}
+function offBtn(x){if(!x.off)return '';const two=offGroup(x.i).some(([u])=>u.part==2);
+ return `<button data-sg="${x.i}" title="Plus / minus">${x.sg<0?'−':'+'}</button>`+(x.part!=2?`<button data-two="${x.i}" title="Second triangle F-Q-J">${two?'− 2nd':'+ 2nd'}</button>`:'')}
 onresize=()=>setVB();
 const K_=t=>`<kbd>${t}</kbd>`;
 const HELP=[['തുടക്കം',`<h3>1. തുടങ്ങാൻ</h3><p>വെളുത്ത പേപ്പറിൽ എവിടെയെങ്കിലും <b>ഇടത് ക്ലിക്ക്</b> ചെയ്യുക — ഇതാണ് <b>ആദ്യ പോയിന്റ്</b> (A). ഏത് പോയിന്റിലും <b>വലത് ക്ലിക്ക്</b> (right-click) ചെയ്താൽ ടൂളുകളുടെ മെനു വരും.</p>
@@ -340,7 +348,7 @@ const HELP=[['തുടക്കം',`<h3>1. തുടങ്ങാൻ</h3><p>വ
 <h3>പാനലിലെ ഓപ്ഷനുകൾ</h3><p><b>Font</b> (മലയാളം ഫോണ്ടുകൾ: Noto Sans / Serif Malayalam, Manjari, Anek Malayalam, Baloo Chettan 2, Chilanka, Meera, Gayathri), <b>വലിപ്പം</b> (pt), <b>ഇടത് / നടു / വലത്</b>, <b>മുകൾ / നടു / താഴെ</b>, Bold, ടെക്സ്റ്റ് നിറം, <b>Border</b>, <b>Fill</b> + നിറം, വീതി / ഉയരം (mm), <b>Centre on page</b>, Delete.</p>
 <p>ടെക്സ്റ്റ് ബോക്സ് പേപ്പറിന്റെ ഭാഗമാണ്; അതിനാൽ സൂം ചെയ്യുമ്പോൾ പേപ്പറിനൊപ്പം വലുതാകും (PPT പോലെ).</p>
 <h3>അക്കങ്ങളുടെയും പേരുകളുടെയും font</h3><p>⚙ Settings → Measurement font / size, Point name font / size.</p>`],
-['വിസ്തീർണ്ണം',`<h3>ത്രികോണങ്ങൾ</h3><p>പേജിന് താഴെ <b>Areas പാനൽ</b>. ഓരോ triangle-നും പേര്, വിസ്തീർണ്ണം (m²), സെന്റ് എന്നിവ. പേര് മാറ്റാം; വിസ്തീർണ്ണം കൈകൊണ്ടും മാറ്റാം (മഞ്ഞ നിറമാകും; <b>↺</b> അമർത്തിയാൽ കണക്കാക്കിയ മൂല്യം തിരികെ വരും); <b>🗑</b> കൊണ്ട് ഡിലീറ്റ്. <b>＋ Triangle</b> (അല്ലെങ്കിൽ ${K_('A')}) = ഏത് 3 പോയിന്റുകൾ ക്ലിക്ക് ചെയ്തും വിസ്തീർണ്ണം ചേർക്കാം. 1 സെന്റ് = 40.4686 m². ⟂ Offset വരയിൽ നിന്ന് ഉണ്ടാകുന്ന വലംകോൺ ത്രികോണത്തിന്റെ വിസ്തീർണ്ണവും ഇവിടെയും ആകെയിലും ചേരും.</p>
+['വിസ്തീർണ്ണം',`<h3>ത്രികോണങ്ങൾ</h3><p>പേജിന് താഴെ <b>Areas പാനൽ</b>. ഓരോ triangle-നും പേര്, വിസ്തീർണ്ണം (m²), സെന്റ് എന്നിവ. പേര് മാറ്റാം; വിസ്തീർണ്ണം കൈകൊണ്ടും മാറ്റാം (മഞ്ഞ നിറമാകും; <b>↺</b> അമർത്തിയാൽ കണക്കാക്കിയ മൂല്യം തിരികെ വരും); <b>🗑</b> കൊണ്ട് ഡിലീറ്റ്. <b>＋ Triangle</b> (അല്ലെങ്കിൽ ${K_('A')}) = ഏത് 3 പോയിന്റുകൾ ക്ലിക്ക് ചെയ്തും വിസ്തീർണ്ണം ചേർക്കാം. 1 സെന്റ് = 40.4686 m². ⟂ Offset വരയിൽ നിന്ന് ഉണ്ടാകുന്ന വലംകോൺ ത്രികോണത്തിന്റെ വിസ്തീർണ്ണവും ഇവിടെയും ആകെയിലും ചേരും. Offset-ന്റെ ത്രികോണത്തിന് <b>+ / −</b> ബട്ടൺ കൊണ്ട് plus/minus മാറ്റാം (minus ആയാൽ ആകെയിൽ കുറയും); <b>+ 2nd</b> കൊണ്ട് രണ്ടാമത്തെ ത്രികോണം (F-Q-J) കൂടി ചേർക്കാം.</p>
 <h3>⬡ പുറം അതിർത്തി പരിശോധന</h3><p><b>⬡ Check outer boundary</b> (അല്ലെങ്കിൽ ${K_('B')}): പുറത്തെ പോയിന്റുകൾ ക്രമത്തിൽ ക്ലിക്ക് ചെയ്യുക. ആദ്യ പോയിന്റ് വീണ്ടും ക്ലിക്ക് ചെയ്യുക (അല്ലെങ്കിൽ ${K_('Enter')}) — പൂർത്തിയാകും. ആകെ വിസ്തീർണ്ണം, ചുറ്റളവ് എന്നിവയും triangles-ന്റെ ആകെയുമായുള്ള താരതമ്യവും വരും: <b>✓ matches</b> അല്ലെങ്കിൽ <b>✗ difference</b>. ക്രമം തെറ്റിച്ച് (കുറുകെ) ക്ലിക്ക് ചെയ്യരുത്.</p>`],
 ['സേവും PDF ഉം',`<p><b>Auto save</b>: ചെയ്യുന്നതെല്ലാം ഈ ബ്രൗസറിൽ സേവ് ആകും. <b>💾 Save file</b> = land-drawing.json ഡൗൺലോഡ് ചെയ്യും. <b>📂 Open file</b> = അത് വീണ്ടും തുറക്കാം. ബ്രൗസർ ഡാറ്റ മായ്ച്ചാൽ / മറ്റൊരു ഉപകരണത്തിൽ ഉപയോഗിക്കാൻ ഈ file ഉപയോഗിക്കുക.</p>
 <p><b>Download PDF</b> = A4 PDF (ചിത്രരൂപത്തിൽ, ഉയർന്ന റെസല്യൂഷനിൽ). പേപ്പറിലെ scale-ഉം വിസ്തീർണ്ണങ്ങളും PDF-ൽ വരും. മലയാളം അക്ഷരങ്ങൾ നിങ്ങളുടെ ഉപകരണത്തിലെ മലയാളം ഫോണ്ടിൽ കാണും.</p>`],
