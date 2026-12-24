@@ -79,7 +79,28 @@ function layout(){const z=ZF(),fsn=4*z,segs=S.lines.map(l=>[mm(l.a),mm(l.b)]),pl
  return out}
 let lastAr='';
 const polyA=q=>{let a=0,pm=0;q.forEach((P,n)=>{const Q=q[(n+1)%q.length];a+=P.x*Q.y-Q.x*P.y;pm+=Math.hypot(Q.x-P.x,Q.y-P.y)});return{a:Math.abs(a)/2,pm}};
-function bdData(){return (S.bd||[]).map((b,i)=>({i,lb:b.lb||'Total (outer boundary)',matched:b.matched||[],...polyA(b.p.map(j=>S.pts[j]))}))}
+const inside=(P,poly)=>{let r=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>P.y)!=(b.y>P.y)&&P.x<(b.x-a.x)*(P.y-a.y)/(b.y-a.y)+a.x)r=!r}return r};
+// outer polygon(s) formed by the drawn lines (crossings and points lying on a line are split)
+function autoPolys(){const V=[],E=.01,id=P=>{let i=V.findIndex(v=>Math.hypot(v.x-P.x,v.y-P.y)<E);if(i<0){i=V.length;V.push({x:P.x,y:P.y,q:P.q})}else if(P.q)V[i].q=P.q;return i};
+ const segs=S.lines.map(l=>[S.pts[l.a],S.pts[l.b],l.a]);segs.forEach(g=>{id(g[0]);id(g[1])});
+ segs.forEach(([A,B])=>segs.forEach(([C,D])=>{const rx=B.x-A.x,ry=B.y-A.y,sx=D.x-C.x,sy=D.y-C.y,den=rx*sy-ry*sx;if(Math.abs(den)<1e-9)return;
+  const t=((C.x-A.x)*sy-(C.y-A.y)*sx)/den,u=((C.x-A.x)*ry-(C.y-A.y)*rx)/den;if(t>0&&t<1&&u>0&&u<1)id({x:A.x+t*rx,y:A.y+t*ry})}));
+ const adj=V.map(()=>new Set());
+ segs.forEach(([A,B])=>{const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy);if(L<E)return;
+  const on=V.map((v,i)=>({i,t:((v.x-A.x)*dx+(v.y-A.y)*dy)/(L*L),d:Math.abs((v.x-A.x)*dy-(v.y-A.y)*dx)/L})).filter(o=>o.d<E&&o.t>-E/L&&o.t<1+E/L).sort((a,b)=>a.t-b.t);
+  for(let k=1;k<on.length;k++){const a=on[k-1].i,b=on[k].i;adj[a].add(b);adj[b].add(a)}});
+ const ang=(a,b)=>Math.atan2(V[b].y-V[a].y,V[b].x-V[a].x),nb=adj.map((s,i)=>[...s].sort((a,b)=>ang(i,a)-ang(i,b)));
+ const comp=V.map(()=>-1);let nc=0;V.forEach((_,i)=>{if(comp[i]>=0)return;const st=[i];comp[i]=nc;while(st.length){const v=st.pop();nb[v].forEach(w=>{if(comp[w]<0){comp[w]=nc;st.push(w)}})}nc++});
+ const seen=new Set(),best=[];
+ V.forEach((_,u)=>nb[u].forEach(v=>{if(seen.has(u+'>'+v))return;const f=[];let a=u,b=v;
+  while(!seen.has(a+'>'+b)){seen.add(a+'>'+b);f.push(a);const n=nb[b],w=n[(n.indexOf(a)+n.length-1)%n.length];a=b;b=w}
+  const ar=polyA(f.map(j=>V[j])),c=comp[u];if(ar.a>.005&&(!best[c]||ar.a>best[c].a))best[c]={...ar,f}}));
+ const all=best.filter(Boolean).map(o=>({...o,xy:o.f.map(j=>V[j])}));
+ return all.filter(o=>!all.some(z=>z!==o&&z.a>o.a&&inside(o.xy[0],z.xy))).map(o=>{const named=o.xy.filter(v=>v.q);
+  const p0=S.pts.findIndex(q=>o.xy.some(v=>Math.hypot(v.x-q.x,v.y-q.y)<E));
+  return{i:-1,auto:true,lb:'Full area '+named.map(pn).join(S.fmt=='1'?'-':''),matched:[],a:o.a,pm:o.pm,xy:o.xy,p:[p0]}})}
+const autoOn=()=>S.au!==0&&!(S.bd||[]).length;
+function bdData(){if(autoOn())return autoPolys();return (S.bd||[]).map((b,i)=>{const xy=b.p.map(j=>S.pts[j]);return{i,p:b.p,xy,lb:b.lb||'Total (outer boundary)',matched:b.matched||[],...polyA(xy)}})}
 function sameSet(a,b){if(a.length!==b.length)return false;const s=new Set(a);return b.every(x=>s.has(x))}
 function matchPoly(pts){const got=new Set(),n=pts.length;
  for(let i=0;i<n;i++){const trio=[pts[i],pts[(i+1)%n],pts[(i+2)%n]];if(trio[0]===trio[1]||trio[1]===trio[2]||trio[0]===trio[2])continue;
@@ -94,19 +115,23 @@ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&!typing()&&mode&&mode
 function triData(){return S.tris.map((t,i)=>{const[A,B,C]=t.p.map(j=>S.pts[j]),c=Math.abs((B.x-A.x)*(C.y-A.y)-(C.x-A.x)*(B.y-A.y))/2;
  return{i,lb:t.lb||(t.off?'Offset '+(t.part==2?[t.p[1],t.p[2]]:[t.p[0],t.p[2]]).map(nm).join(S.fmt=='1'?'-':'')+(t.part==2?' (2nd)':''):'Triangle '+t.p.map(nm).join(S.fmt=='1'?'-':'')),a:(t.ov!==undefined?t.ov:c)*(t.sg||1),sg:t.sg||1,off:!!t.off,part:t.part,ov:t.ov!==undefined}})}
 function drawTotals(d,bb){const g=groups(),m=new Map(),get=i=>{if(!m.has(g[i]))m.set(g[i],{first:S.pts.findIndex((q,j)=>g[j]===g[i]&&q.q),t:[],b:[]});return m.get(g[i])};
- d.forEach(x=>get(S.tris[x.i].p[0]).t.push(x));bb.forEach(x=>get(S.bd[x.i].p[0]).b.push(x));
- return[...m.values()].sort((a,b)=>a.first-b.first).map(v=>({...v,a:(v.b.length?v.b:v.t).reduce((s,x)=>s+x.a,0)}))}
+ bb.forEach(x=>get(x.p[0]).b.push(x));
+ d.forEach(x=>{const p=S.tris[x.i].p,c={x:p.reduce((s,j)=>s+S.pts[j].x,0)/3,y:p.reduce((s,j)=>s+S.pts[j].y,0)/3};let v=m.get(g[p[0]]);
+  if(!v){const host=bb.find(b=>inside(c,b.xy));v=get(host?host.p[0]:p[0])}v.t.push(x)});
+ return[...m.values()].sort((a,b)=>a.first-b.first).map(v=>({...v,a:(v.b.length?v.b.concat(v.t.filter(x=>x.a<0)):v.t).reduce((s,x)=>s+x.a,0)}))}
 const fmtA=a=>`${a.toFixed(2)} m² (${(a/40.4686).toFixed(2)} cents)`;
 function areas(){const d=triData(),bb=bdData(),r=[],gs=drawTotals(d,bb);
  if(gs.length>1){gs.forEach((v,n)=>r.push(`Drawing ${n+1} (${nm(v.first)}) = ${fmtA(v.a)}`));r.push(`Grand total = ${fmtA(gs.reduce((s,v)=>s+v.a,0))}`);return r}
- if(bb.length){bb.forEach(x=>{r.push(`${x.lb} = ${x.a.toFixed(2)} m² (${(x.a/40.4686).toFixed(2)} cents)`);
-   const mi=matchedInfo(x.matched,d);if(mi.length)r.push('   '+mi.map(y=>`${y.lb} = ${y.a.toFixed(2)}`).join(' + ')+' m²')})}
- else{let T=0;d.forEach(x=>{T+=x.a;r.push(`${x.lb} = ${x.a.toFixed(2)} m² (${(x.a/40.4686).toFixed(2)} cents)`)});if(d.length>1)r.push(`Total = ${T.toFixed(2)} m² (${(T/40.4686).toFixed(2)} cents)`)}
+ if(bb.length){const minus=gs.length?d.filter(x=>x.a<0):[];
+  bb.forEach(x=>{r.push(`${x.lb} = ${fmtA(x.a)}`);const mi=matchedInfo(x.matched,d);if(mi.length)r.push('   '+mi.map(y=>`${y.lb} = ${y.a.toFixed(2)}`).join(' + ')+' m²')});
+  minus.forEach(x=>r.push(`Minus: ${x.lb} = ${fmtA(-x.a)}`));
+  if(minus.length||bb.length>1)r.push(`Total = ${fmtA(gs.reduce((s,v)=>s+v.a,0))}`)}
+ else{let T=0;d.forEach(x=>{T+=x.a;r.push(`${x.lb} = ${fmtA(x.a)}`)});if(d.length>1)r.push(`Total = ${fmtA(T)}`)}
  return r}
 function arPanel(){const d=triData(),bb=bdData();const gs=drawTotals(d,bb),T=gs.reduce((s,v)=>s+v.a,0);
- const f=`<div class="ah"><b>Areas</b><button id="aa">＋ Triangle (click 3 points)</button><button id="ab">⬡ Check outer boundary</button><button id="at">${S.ao?'▴ Show':'▾ Hide'}</button><span>${d.length||bb.length?`${gs.length>1?'Grand total ('+gs.map((v,n)=>'D'+(n+1)+': '+v.a.toFixed(2)).join(', ')+')':'Total'+(bb.length?' (outer boundary)':'')}: <b>${T.toFixed(2)} m²</b> = ${(T/40.4686).toFixed(2)} cents`:'No triangles yet'}</span></div>`+
+ const f=`<div class="ah"><b>Areas</b><button id="aa">＋ Triangle (click 3 points)</button><button id="ab">⬡ Check outer boundary</button><button id="au" title="വരകൾ ചേർന്ന പുറം polygon-ന്റെ വിസ്തീർണ്ണം തനിയെ">Full area: ${S.au!==0?'ON':'OFF'}</button><button id="at">${S.ao?'▴ Show':'▾ Hide'}</button><span>${d.length||bb.length?`${gs.length>1?'Grand total ('+gs.map((v,n)=>'D'+(n+1)+': '+v.a.toFixed(2)).join(', ')+')':'Total'+(bb.length?(d.some(x=>x.a<0)?' (full area − minus)':' (full area)'):'')}: <b>${T.toFixed(2)} m²</b> = ${(T/40.4686).toFixed(2)} cents`:'No triangles yet'}</span></div>`+
  (S.ao?'':!d.length?'':'<table>'+d.map(x=>`<tr><td><input class="al" data-f="l" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}"></td><td><input class="av" data-f="v" data-i="${x.i}" type="number" step="any" min="0" value="${x.a.toFixed(2)}"${x.ov?' style="background:#fef3c7"':''}> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>${offBtn(x)}${x.ov?`<button data-r="${x.i}" title="Back to calculated area">↺</button>`:''}<button data-d="${x.i}" title="Delete">🗑</button></td></tr>`).join('')+'</table>')+
- bb.map(x=>{const mi=matchedInfo(x.matched,d);return`<table><tr><td><input class="al" data-f="bl" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}"></td><td><b>${x.a.toFixed(2)}</b> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>Perimeter ${x.pm.toFixed(2)} m</td><td><button data-bd="${x.i}" title="Delete">🗑</button></td></tr>`+(mi.length?`<tr><td colspan="5" style="font-size:12px;color:#555">`+mi.map(y=>`${y.lb} = ${y.a.toFixed(2)} m²`).join(' + ')+` = ${mi.reduce((s,y)=>s+y.a,0).toFixed(2)} m²</td></tr>`:'')+'</table>'}).join('')+
+ bb.map(x=>{const mi=matchedInfo(x.matched,d);return`<table><tr><td>${x.auto?`<b>${x.lb}</b>`:`<input class="al" data-f="bl" data-i="${x.i}" value="${esc(x.lb).replace(/"/g,'&quot;')}">`}</td><td><b>${x.a.toFixed(2)}</b> m²</td><td>${(x.a/40.4686).toFixed(2)} cents</td><td>Perimeter ${x.pm.toFixed(2)} m</td><td>${x.auto?'':`<button data-bd="${x.i}" title="Delete">🗑</button>`}</td></tr>`+(mi.length?`<tr><td colspan="5" style="font-size:12px;color:#555">`+mi.map(y=>`${y.lb} = ${y.a.toFixed(2)} m²`).join(' + ')+` = ${mi.reduce((s,y)=>s+y.a,0).toFixed(2)} m²</td></tr>`:'')+'</table>'}).join('')+
  (mode&&mode.t=='poly'&&mode.pts.length>=2?(()=>{const a=polyA(mode.pts.map(j=>S.pts[j])).a,mi=matchedInfo(mode.matched||[],d);
   return`<table style="opacity:.75"><tr><td colspan="5">⬡ Drawing… ${mode.pts.length} pts, area so far ${a.toFixed(2)} m²${mi.length?' — matched: '+mi.map(y=>y.lb).join(', '):''}</td></tr></table>`})():'');
  if(f!==lastAr){$('ar').innerHTML=f;lastAr=f}}
@@ -115,7 +140,7 @@ $('ar').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;if(t.datas
  else if(t.dataset.f=='bl')commit(()=>{S.bd[i].lb=t.value.trim()||undefined});
  else if(t.dataset.f=='v'){const v=Math.abs(parseFloat(t.value));commit(()=>{if(v>=0)S.tris[i].ov=v;else delete S.tris[i].ov})}});
 $('ar').addEventListener('click',e=>{const t=e.target,d=t.dataset;if(d.d!==undefined)commit(()=>S.tris.splice(+d.d,1));else if(d.r!==undefined)commit(()=>{delete S.tris[+d.r].ov});
- else if(d.sg!==undefined)commit(()=>toggleSg(+d.sg));else if(d.two!==undefined){if(S.tris[+d.two].q===undefined)say('ഈ പഴയ offset-ന് രണ്ടാം ത്രികോണം ചേർക്കാനാവില്ല; offset വീണ്ടും ഉണ്ടാക്കുക');else commit(()=>toggleTwo(+d.two))}else if(d.bd!==undefined)commit(()=>S.bd.splice(+d.bd,1));else if(t.id=='ab')startPoly();else if(t.id=='aa')addArea();else if(t.id=='at'){S.ao=S.ao?0:1;save();draw()}});
+ else if(d.sg!==undefined)commit(()=>toggleSg(+d.sg));else if(d.two!==undefined){if(S.tris[+d.two].q===undefined)say('ഈ പഴയ offset-ന് രണ്ടാം ത്രികോണം ചേർക്കാനാവില്ല; offset വീണ്ടും ഉണ്ടാക്കുക');else commit(()=>toggleTwo(+d.two))}else if(d.bd!==undefined)commit(()=>S.bd.splice(+d.bd,1));else if(t.id=='ab')startPoly();else if(t.id=='aa')addArea();else if(t.id=='au'){const on=S.au===0||(S.bd||[]).length>0;commit(()=>{S.au=on?1:0;if(on)S.bd=[]})}else if(t.id=='at'){S.ao=S.ao?0:1;save();draw()}});
 const FONTS={'Default':'system-ui,"Noto Sans Malayalam",sans-serif','Noto Sans Malayalam':'"Noto Sans Malayalam",sans-serif','Noto Serif Malayalam':'"Noto Serif Malayalam",serif','Manjari':'Manjari,sans-serif','Anek Malayalam':'"Anek Malayalam",sans-serif','Baloo Chettan 2':'"Baloo Chettan 2",sans-serif','Chilanka':'Chilanka,cursive','Meera':'Meera,sans-serif','Gayathri':'Gayathri,sans-serif','Arial':'Arial,"Noto Sans Malayalam",sans-serif','Times':'"Times New Roman","Noto Serif Malayalam",serif','Courier':'"Courier New",monospace'};
 const mc=(()=>{try{return document.createElement('canvas').getContext('2d')}catch(e){return null}})();
 function wrapTx(txt,fam,bold,fs,maxW){if(mc)mc.font=(bold?'700':'400')+' 100px '+FAM(fam);
@@ -127,7 +152,7 @@ const FAM=k=>FONTS[k]||FONTS.Default,esc=t=>String(t).replace(/&/g,'&amp;').repl
 function build(){const k=K(),z=ZF(),fs=(S.msz||9)*.3528*z,fn=(S.nsz||11)*.3528*z,P=!pdfMode;
  let h=`<rect x="0" y="0" width="210" height="297" fill="#fff" stroke="#8a93a0" stroke-width="${.3*z}"/><rect x="5" y="5" width="200" height="287" fill="none" stroke="#000" stroke-width="${.4*z}"/>`;
  const T=(g,t,c,a='')=>`<text ${a} transform="translate(${g.x} ${g.y}) rotate(${g.deg})" text-anchor="middle" font-family='${FAM(S.mfam)}' font-size="${fs}" fill="${c}">${t}</text>`;
- if(P){(S.bd||[]).forEach(b=>{h+=`<polygon points="${b.p.map(j=>{const q=mm(j);return q.x+','+q.y}).join(' ')}" fill="#10b98122" stroke="#059669" stroke-width="${.5*z}" stroke-dasharray="${2*z} ${z}" pointer-events="none"/>`});
+ if(P){bdData().forEach(b=>{h+=`<polygon points="${b.xy.map(q=>q.x*k+','+q.y*k).join(' ')}" fill="#10b98122" stroke="#059669" stroke-width="${.5*z}" stroke-dasharray="${2*z} ${z}" pointer-events="none"/>`});
   if(mode&&mode.t=='poly'&&mode.pts.length)h+=`<polyline points="${mode.pts.map(j=>{const q=mm(j);return q.x+','+q.y}).join(' ')} ${mouse.x*k},${mouse.y*k}" fill="#10b98122" stroke="#059669" stroke-width="${.5*z}" stroke-dasharray="${2*z} ${z}" pointer-events="none"/>`}
  S.lines.forEach((l,li)=>{const a=mm(l.a),b=mm(l.b),c=l.k=='o'?'#1d4ed8':'#000';
   if(P&&li==selLn)h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f59e0b" stroke-width="${1.6*z}" opacity=".5"/>`;
@@ -318,11 +343,12 @@ function initUI(){['mf','nf2','tf'].forEach(id=>{$(id).innerHTML=Object.keys(FON
 function offTris(){S.lines.forEach(l=>{if(l.k!='o')return;const f=l.a,j=l.b;if(S.tris.some(t=>t.off&&t.p[1]===f&&t.p[2]===j))return;const lab=S.labs.find(x=>x.b===f);if(!lab)return;S.tris.push({p:[lab.a,f,j],off:1,part:1,sg:1})})}
 const offFoot=t=>t.part==2?t.p[0]:t.p[1];
 function offGroup(i){const t=S.tris[i],f=offFoot(t);return S.tris.map((u,k)=>[u,k]).filter(([u])=>u.off&&offFoot(u)===f&&u.p[2]===t.p[2])}
-function toggleSg(i){const ns=-(S.tris[i].sg||1);offGroup(i).forEach(([u])=>u.sg=ns)}
+function toggleSg(i){(S.tris[i].off?offGroup(i).map(x=>x[0]):[S.tris[i]]).forEach(u=>u.sg=-(u.sg||1))}
 function toggleTwo(i){const t=S.tris[i],g=offGroup(i),has=g.find(([u])=>u.part==2);if(has){S.tris.splice(has[1],1);return}
  S.tris.push({p:[offFoot(t),t.q,t.p[2]],off:1,part:2,q:t.q,sg:t.sg||1})}
-function offBtn(x){if(!x.off)return '';const two=offGroup(x.i).some(([u])=>u.part==2);
- return `<button data-sg="${x.i}" title="Plus / minus">${x.sg<0?'−':'+'}</button>`+(x.part!=2?`<button data-two="${x.i}" title="Second triangle F-Q-J">${two?'− 2nd':'+ 2nd'}</button>`:'')}
+function offBtn(x){const pm=`<button data-sg="${x.i}" title="Plus / minus (minus = ആകെയിൽ നിന്ന് കുറയ്ക്കും)" style="min-width:64px${x.sg<0?';background:#fecaca':''}">${x.sg<0?'− minus':'+ plus'}</button>`;
+ if(!x.off)return pm;const two=offGroup(x.i).some(([u])=>u.part==2);
+ return pm+(x.part!=2?`<button data-two="${x.i}" title="Second triangle F-Q-J">${two?'− 2nd':'+ 2nd'}</button>`:'')}
 onresize=()=>setVB();
 const K_=t=>`<kbd>${t}</kbd>`;
 const HELP=[['വീഡിയോ ഗൈഡ്',`<h3>📹 ആപ്പ് എങ്ങനെ ഉപയോഗിക്കാം (വീഡിയോ)</h3><p>ഈ വീഡിയോയിൽ Line, Triangle point, 90° Offset, Pencil, Check outer boundary എന്നീ ടൂളുകൾ ഉപയോഗിച്ച് ഒരു ഭൂമിയുടെ അതിർത്തി വരച്ച് ആകെ വിസ്തീർണ്ണം കണ്ടെത്തുന്നത് കാണിക്കുന്നു. (ശബ്ദം: കമ്പ്യൂട്ടർ ശബ്ദത്തിൽ ഉള്ള വിവരണം ആണ്, വ്യക്തമല്ലെങ്കിൽ താഴെയുള്ള എഴുത്ത് വായിക്കുക.)</p><video controls playsinline style="width:100%;max-width:640px;border-radius:8px;display:block;margin:8px 0;background:#000" preload="metadata" src="doc/alavu_compressed_V1.mp4"></video><h3>സ്ക്രിപ്റ്റ് (സമയം അനുസരിച്ച്)</h3><ol style="padding-left:18px;line-height:1.7"><li>0:00 – ഇത് ഭൂമി രേഖ ഡ്രോയിംഗ് ടൂളിന്റെ ഒരു ഡെമോ ആണ്. പേപ്പറിൽ ക്ലിക്ക് ചെയ്ത് പോയിന്റ് A ഇടുന്നു.</li><li>0:06 – A യിൽ റൈറ്റ് ക്ലിക്ക് ചെയ്താൽ Line, Triangle, Offset ടൂളുകൾ കിട്ടും.</li><li>0:08 – Line ടൂൾ ഉപയോഗിച്ച് ദിശയും നീളവും കൊടുത്ത് B പോയിന്റിലേക്ക് ഒരു ബേസ്‌ലൈൻ വരക്കുന്നു.</li><li>0:22 – Triangle point ടൂൾ വഴി A, B എന്നിവയിൽ നിന്നുള്ള രണ്ട് അളവുകൾ കൊടുത്ത് C പോയിന്റ് ഉണ്ടാക്കുന്നു.</li><li>0:35 – ട്രയാംഗിൾ ചേർന്നു കഴിഞ്ഞാൽ അതിന്റെ ഏരിയ താഴെ ഓട്ടോമാറ്റിക് ആയി കാണിക്കും.</li><li>0:44 – ബേസ്‌ലൈനിൽ നിന്ന് 90° Offset എടുത്ത് വേറൊരു പോയിന്റ് ഉണ്ടാക്കാം.</li><li>1:02 – Offset വരച്ചാൽ അതിന്റെ ത്രികോണത്തിന്റെ ഏരിയയും താഴെ ചേരും.</li><li>1:08 – Pencil ടൂൾ ഉപയോഗിച്ച് പോയിന്റുകൾ തമ്മിൽ നേരിട്ട് ലൈൻ വരക്കാം.</li><li>1:18 – അളവ് ലേബൽ വേണമെങ്കിൽ ഡ്രാഗ് ചെയ്ത് മറ്റൊരു വശത്തേക്ക് മാറ്റാം.</li><li>1:54 – ഇതുപോലെ വേറെ ഒരു Offset കൂടി എടുത്ത് D പോയിന്റ് ഉണ്ടാക്കുന്നു.</li><li>2:40 – എല്ലാ പോയിന്റുകളും ആയിക്കഴിഞ്ഞാൽ, ⬡ Check outer boundary ടൂൾ എടുത്ത് പുറം അതിരിലെ പോയിന്റുകൾ ക്രമത്തിൽ ക്ലിക്ക് ചെയ്യുക.</li><li>2:46 – ഓരോ പോയിന്റ് ചേർക്കുമ്പോഴും ആകെ ഏരിയ തത്സമയം കാണിക്കും.</li><li>2:55 – ആദ്യത്തെ പോയിന്റിൽ തിരിച്ചു ക്ലിക്ക് ചെയ്താൽ അതിർത്തി പൂർത്തിയാകും. മൊത്തം വിസ്തീർണ്ണം ചതുരശ്ര മീറ്ററിലും സെന്റിലും താഴെ കാണാം.</li></ol>`],['തുടക്കം',`<h3>1. തുടങ്ങാൻ</h3><p>വെളുത്ത പേപ്പറിൽ എവിടെയെങ്കിലും <b>ഇടത് ക്ലിക്ക്</b> ചെയ്യുക — ഇതാണ് <b>ആദ്യ പോയിന്റ്</b> (A). ഏത് പോയിന്റിലും <b>വലത് ക്ലിക്ക്</b> (right-click) ചെയ്താൽ ടൂളുകളുടെ മെനു വരും.</p>
@@ -345,7 +371,7 @@ const HELP=[['വീഡിയോ ഗൈഡ്',`<h3>📹 ആപ്പ് എങ�
 <p>ടെക്സ്റ്റ് ബോക്സ് പേപ്പറിന്റെ ഭാഗമാണ്; അതിനാൽ സൂം ചെയ്യുമ്പോൾ പേപ്പറിനൊപ്പം വലുതാകും (PPT പോലെ).</p>
 <h3>അക്കങ്ങളുടെയും പേരുകളുടെയും font</h3><p>⚙ Settings → Measurement font / size, Point name font / size.</p>`],
 ['വിസ്തീർണ്ണം',`<h3>ത്രികോണങ്ങൾ</h3><p>പേജിന് താഴെ <b>Areas പാനൽ</b>. ഓരോ triangle-നും പേര്, വിസ്തീർണ്ണം (m²), സെന്റ് എന്നിവ. പേര് മാറ്റാം; വിസ്തീർണ്ണം കൈകൊണ്ടും മാറ്റാം (മഞ്ഞ നിറമാകും; <b>↺</b> അമർത്തിയാൽ കണക്കാക്കിയ മൂല്യം തിരികെ വരും); <b>🗑</b> കൊണ്ട് ഡിലീറ്റ്. <b>＋ Triangle</b> (അല്ലെങ്കിൽ ${K_('A')}) = ഏത് 3 പോയിന്റുകൾ ക്ലിക്ക് ചെയ്തും വിസ്തീർണ്ണം ചേർക്കാം. 1 സെന്റ് = 40.4686 m². ⟂ Offset വരയിൽ നിന്ന് ഉണ്ടാകുന്ന വലംകോൺ ത്രികോണത്തിന്റെ വിസ്തീർണ്ണവും ഇവിടെയും ആകെയിലും ചേരും. Offset-ന്റെ ത്രികോണത്തിന് <b>+ / −</b> ബട്ടൺ കൊണ്ട് plus/minus മാറ്റാം (minus ആയാൽ ആകെയിൽ കുറയും); <b>+ 2nd</b> കൊണ്ട് രണ്ടാമത്തെ ത്രികോണം (F-Q-J) കൂടി ചേർക്കാം.</p>
-<h3>⬡ പുറം അതിർത്തി പരിശോധന</h3><p><b>⬡ Check outer boundary</b> (അല്ലെങ്കിൽ ${K_('B')}): പുറത്തെ പോയിന്റുകൾ ക്രമത്തിൽ ക്ലിക്ക് ചെയ്യുക (12px സ്നാപ്പ്). ആദ്യ പോയിന്റ് വീണ്ടും ക്ലിക്ക് ചെയ്യുക (അല്ലെങ്കിൽ ${K_('Enter')}) — പൂർത്തിയാകും. ഇനി മുതൽ <b>Total</b> എന്നത് ഈ പുറം അതിർത്തിയുടെ ആകെ വിസ്തീർണ്ണം ആണ് (ഓരോ triangle-ഉം പ്രത്യേകം കൂട്ടേണ്ട). ക്ലിക്ക് ചെയ്യുന്ന points, മുമ്പ് ഉണ്ടാക്കിയ ഏതെങ്കിലും triangle / offset-ന്റെ അതേ points ആണെങ്കിൽ, അത് system തിരിച്ചറിഞ്ഞ് boundary-ക്ക് താഴെ ഒരു <b>breakdown</b> ആയി കാണിക്കും (ഉദാ: Triangle A-B-C = … + Offset A-D = … = ആകെ). ബാക്കിയുള്ള (ഉപയോഗിക്കാത്ത) triangles ആശയക്കുഴപ്പം ഒഴിവാക്കാൻ panel-ൽ default ആയി മറഞ്ഞിരിക്കും; <b>▴ Show</b> അമർത്തിയാൽ എല്ലാം കാണാം. ക്രമം തെറ്റിച്ച് (കുറുകെ) ക്ലിക്ക് ചെയ്യരുത്.</p>`],
+<h3>Full area (തനിയെ)</h3><p>പോയിന്റുകൾ വരകൾ കൊണ്ട് (✏ Pencil) ചേർത്ത് polygon അടച്ചാൽ മുഴുവൻ വിസ്തീർണ്ണം തനിയെ കാണിക്കും. ഒഴിവാക്കേണ്ട triangle / offset-ന്റെ <b>+ plus</b> ബട്ടൺ അമർത്തി <b>− minus</b> ആക്കുക. അതിർത്തി വര തന്നെ അകത്തേക്ക് വളഞ്ഞാണെങ്കിൽ minus ആക്കേണ്ട.</p><h3>⬡ പുറം അതിർത്തി പരിശോധന</h3><p><b>⬡ Check outer boundary</b> (അല്ലെങ്കിൽ ${K_('B')}): പുറത്തെ പോയിന്റുകൾ ക്രമത്തിൽ ക്ലിക്ക് ചെയ്യുക (12px സ്നാപ്പ്). ആദ്യ പോയിന്റ് വീണ്ടും ക്ലിക്ക് ചെയ്യുക (അല്ലെങ്കിൽ ${K_('Enter')}) — പൂർത്തിയാകും. ഇനി മുതൽ <b>Total</b> എന്നത് ഈ പുറം അതിർത്തിയുടെ ആകെ വിസ്തീർണ്ണം ആണ് (ഓരോ triangle-ഉം പ്രത്യേകം കൂട്ടേണ്ട). ക്ലിക്ക് ചെയ്യുന്ന points, മുമ്പ് ഉണ്ടാക്കിയ ഏതെങ്കിലും triangle / offset-ന്റെ അതേ points ആണെങ്കിൽ, അത് system തിരിച്ചറിഞ്ഞ് boundary-ക്ക് താഴെ ഒരു <b>breakdown</b> ആയി കാണിക്കും (ഉദാ: Triangle A-B-C = … + Offset A-D = … = ആകെ). ബാക്കിയുള്ള (ഉപയോഗിക്കാത്ത) triangles ആശയക്കുഴപ്പം ഒഴിവാക്കാൻ panel-ൽ default ആയി മറഞ്ഞിരിക്കും; <b>▴ Show</b> അമർത്തിയാൽ എല്ലാം കാണാം. ക്രമം തെറ്റിച്ച് (കുറുകെ) ക്ലിക്ക് ചെയ്യരുത്.</p>`],
 ['സേവും PDF ഉം',`<p><b>Auto save</b>: ചെയ്യുന്നതെല്ലാം ഈ ബ്രൗസറിൽ സേവ് ആകും. <b>💾 Save file</b> = land-drawing.json ഡൗൺലോഡ് ചെയ്യും. <b>📂 Open file</b> = അത് വീണ്ടും തുറക്കാം. ബ്രൗസർ ഡാറ്റ മായ്ച്ചാൽ / മറ്റൊരു ഉപകരണത്തിൽ ഉപയോഗിക്കാൻ ഈ file ഉപയോഗിക്കുക.</p>
 <p><b>Download PDF</b> = A4 PDF (ചിത്രരൂപത്തിൽ, ഉയർന്ന റെസല്യൂഷനിൽ). പേപ്പറിലെ scale-ഉം വിസ്തീർണ്ണങ്ങളും PDF-ൽ വരും. മലയാളം അക്ഷരങ്ങൾ നിങ്ങളുടെ ഉപകരണത്തിലെ മലയാളം ഫോണ്ടിൽ കാണും.</p>`],
 ['ഷോർട്ട്കട്ടുകൾ',`<table>
