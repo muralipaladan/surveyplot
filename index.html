@@ -10,6 +10,7 @@
 <label>Scale 1:<input id="sc" type="number" min="1" value="500" style="width:70px"></label>
 <label><input type="checkbox" id="sp" checked> Snap to points</label>
 <label><input type="checkbox" id="sa"> Angle snap 15&deg;</label>
+<label>Page <select id="or" onchange="setLand(this.value=='1')"><option value="0">A4 Portrait</option><option value="1">A4 Landscape</option></select></label>
 <label>Points <select id="nf"><option value="A">A, B, C</option><option value="1">1, 2, 3</option></select></label>
 <button onclick="newDrawing()" title="Another drawing on the same page">＋ New drawing</button><button onclick="centreDrawing()" title="Move selection (or everything) to page centre">⊕ Centre</button><button onclick="tboxTool()">T Text box</button><button onclick="$('set').style.display=$('set').style.display=='block'?'none':'block'">&#9881; Settings</button><button onclick="penTool()">&#9998; Pencil</button><button onclick="zoomBy(1/1.3)">&#65291;</button><button onclick="zoomBy(1.3)">&#65293;</button><button onclick="fit()">Fit</button><span id="zm"></span>
 <button onclick="undo()">Undo</button><button onclick="redo()">Redo</button><button onclick="delSel()">&#128465; Delete</button><button onclick="openHelp()">&#10067; Help</button><button onclick="pdf()">Download PDF</button><button onclick="exportJ()">&#128190; Save file</button><button onclick="$('fi').click()">&#128194; Open file</button><input type="file" id="fi" accept=".json,application/json" hidden><span id="sd" style="font-size:12px;color:#86efac"></span>
