@@ -151,6 +151,7 @@ const CUR={nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',n
 const FAM=k=>FONTS[k]||FONTS.Default,esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function build(){const k=K(),z=ZF(),fs=(S.msz||9)*.3528*z,fn=(S.nsz||11)*.3528*z,P=!pdfMode;
  let h=`<rect x="0" y="0" width="210" height="297" fill="#fff" stroke="#8a93a0" stroke-width="${.3*z}"/><rect x="5" y="5" width="200" height="287" fill="none" stroke="#000" stroke-width="${.4*z}"/>`;
+ if(S.north!==0)h+=`<g stroke="#000" stroke-width=".4" fill="none"><path d="M190 30V11"/><path d="M190 10L193 19L190 17Z" fill="#000"/><path d="M190 10L187 19L190 17Z" fill="#fff"/></g><text x="190" y="35" text-anchor="middle" font-size="5" font-weight="700" font-family="sans-serif">N</text>`;
  const T=(g,t,c,a='')=>`<text ${a} transform="translate(${g.x} ${g.y}) rotate(${g.deg})" text-anchor="middle" font-family='${FAM(S.mfam)}' font-size="${fs}" fill="${c}">${t}</text>`;
  if(P){bdData().forEach(b=>{h+=`<polygon points="${b.xy.map(q=>q.x*k+','+q.y*k).join(' ')}" fill="#10b98122" stroke="#059669" stroke-width="${.5*z}" stroke-dasharray="${2*z} ${z}" pointer-events="none"/>`});
   if(mode&&mode.t=='poly'&&mode.pts.length)h+=`<polyline points="${mode.pts.map(j=>{const q=mm(j);return q.x+','+q.y}).join(' ')} ${mouse.x*k},${mouse.y*k}" fill="#10b98122" stroke="#059669" stroke-width="${.5*z}" stroke-dasharray="${2*z} ${z}" pointer-events="none"/>`}
@@ -172,7 +173,10 @@ function build(){const k=K(),z=ZF(),fs=(S.msz||9)*.3528*z,fn=(S.nsz||11)*.3528*z
   else if(m.t=='off2'){const o=off(p,S.pts[m.q],m.d,m.o,mouse);if(o)h+=D(o.fx*k,o.fy*k,o.x*k,o.y*k)}
   else if(m.t=='pen'){const j=near(mouse),e=j>=0?mm(j):{x:mouse.x*k,y:mouse.y*k};h+=D(A.x,A.y,e.x,e.y)}}
  if(P&&box)h+=`<rect x="${Math.min(box.x1,box.x2)*k}" y="${Math.min(box.y1,box.y2)*k}" width="${Math.abs(box.x2-box.x1)*k}" height="${Math.abs(box.y2-box.y1)*k}" fill="#3b82f622" stroke="#3b82f6" stroke-width="${.3*z}" stroke-dasharray="${1.5*z} ${z}"/>`;
- if(P&&selSet.size>1){const b=bbox([...selSet].filter(j=>S.pts[j]));if(b)h+=`<rect x="${b.x1*k-4*z}" y="${b.y1*k-4*z}" width="${(b.x2-b.x1)*k+8*z}" height="${(b.y2-b.y1)*k+8*z}" fill="none" stroke="#f59e0b" stroke-width="${.3*z}" stroke-dasharray="${2*z} ${z}" style="cursor:move;pointer-events:all"/>`}
+ if(P&&selSet.size>1){const b=bbox([...selSet].filter(j=>S.pts[j]));if(b){h+=`<rect x="${b.x1*k-4*z}" y="${b.y1*k-4*z}" width="${(b.x2-b.x1)*k+8*z}" height="${(b.y2-b.y1)*k+8*z}" fill="none" stroke="#f59e0b" stroke-width="${.3*z}" stroke-dasharray="${2*z} ${z}" style="cursor:move;pointer-events:all"/>`;
+  const cx=(b.x1+b.x2)/2*k,cy=(b.y1+b.y2)/2*k;let hx=cx,hy=b.y1*k-14*z,ex=cx,ey=b.y1*k-4*z;
+  if(drag&&drag.t=='rot'&&drag.r){const rr=Math.hypot(drag.r.w,drag.r.h)/2*k+8*z,an=drag.a0+drag.da;hx=drag.r.cx*k+Math.cos(an)*rr;hy=drag.r.cy*k+Math.sin(an)*rr;ex=drag.r.cx*k;ey=drag.r.cy*k}
+  h+=`<line x1="${ex}" y1="${ey}" x2="${hx}" y2="${hy}" stroke="#2563eb" stroke-width="${.35*z}" pointer-events="none"/><circle data-k="rot" cx="${hx}" cy="${hy}" r="${2.4*z}" fill="#2563eb" stroke="#fff" stroke-width="${.6*z}" style="cursor:grab;pointer-events:all"/>`}}
  (S.tx||[]).forEach((t,i)=>{
   if(!t.w){const f=t.fs*.3528*z;h+=`<text data-k="t" data-i="${i}" transform="translate(${t.x} ${t.y}) rotate(${t.rot||0})" text-anchor="${t.al=='c'?'middle':t.al=='r'?'end':'start'}" font-family='${FAM(t.fam)}' font-size="${f}" font-weight="${t.b?700:400}" fill="${t.tc||'#000'}" style="cursor:move;pointer-events:all">${t.s.split('\n').map((ln,j)=>`<tspan x="0" dy="${j?1.25*f:0}">${esc(ln)}</tspan>`).join('')}</text>`;return}
   const f=t.fs*.3528,pd=2,ln=wrapTx(t.s,t.fam,t.b,f,t.w-2*pd),lh=1.25*f,th=ln.length*lh,y0=t.va=='m'?t.y+(t.h-th)/2:t.va=='b'?t.y+t.h-pd-th:t.y+pd,
@@ -217,6 +221,15 @@ function fitWarn(){const b=bbox([...S.pts.keys()]);if(!b)return'';const w=b.x2-b
 function centreDrawing(){hideMenu();const ids=selSet.size>1?[...selSet]:[...S.pts.keys()];if(!ids.length){say('ആദ്യം എന്തെങ്കിലും വരയ്ക്കുക');return}
  commit(()=>shiftToCentre(ids));fit();say('പേജിന്റെ നടുവിലേക്ക് മാറ്റി (Undo = Ctrl+Z)'+fitWarn())}
 function newDrawing(){hideMenu();mode={t:'newpt'};selSet=new Set();sel=-1;selLn=-1;draw();say('പുതിയ drawing-ന്റെ ആദ്യ പോയിന്റിന് ഒഴിഞ്ഞ സ്ഥലത്ത് ക്ലിക്ക് ചെയ്യുക (Esc = cancel)')}
+// rotate points about a centre; positive = clockwise. Measurements stay on the same side of their line
+const flips=l=>{const A=S.pts[l.a],B=S.pts[l.b],a=Math.atan2(B.y-A.y,B.x-A.x);return a>Math.PI/2||a<-Math.PI/2};
+function rotState(ids){const b=bbox(ids),set=new Set(ids),both=l=>set.has(l.a)&&set.has(l.b);
+ return{cx:(b.x1+b.x2)/2,cy:(b.y1+b.y2)/2,w:b.x2-b.x1,h:b.y2-b.y1,p:ids.map(i=>[i,S.pts[i].x,S.pts[i].y]),
+  l:S.lines.filter(both).map(l=>[l,'fl',l.fl?1:0,flips(l)]).concat(S.labs.filter(both).map(l=>[l,'below',l.below?1:0,flips(l)]))}}
+function applyRot(r,a){const c=Math.cos(a),s=Math.sin(a);r.p.forEach(([i,x,y])=>{S.pts[i].x=r.cx+(x-r.cx)*c-(y-r.cy)*s;S.pts[i].y=r.cy+(x-r.cx)*s+(y-r.cy)*c});
+ r.l.forEach(([l,k,v,f])=>l[k]=flips(l)!==f?1-v:v)}
+function askRotate(){ask('എത്ര ഡിഗ്രി തിരിക്കണം (clockwise). Anticlockwise-ന് 360-ൽ നിന്ന് കുറച്ച് കൊടുക്കുക',v=>{const ids=selSet.size>1?[...selSet]:[...S.pts.keys()];if(ids.length<2)return;
+ commit(()=>applyRot(rotState(ids),v*Math.PI/180));say(v+'° തിരിച്ചു (Undo = Ctrl+Z)')})}
 function hideMenu(){$('menu').style.display='none'}
 document.addEventListener('mousedown',e=>{if(!$('menu').contains(e.target))hideMenu()});
 sv.oncontextmenu=e=>{e.preventDefault();if(cb)return;const i=near(evPt(e)),it=[],tg=e.target.dataset||{};
@@ -230,7 +243,7 @@ sv.oncontextmenu=e=>{e.preventDefault();if(cb)return;const i=near(evPt(e)),it=[]
  if(i>=0){sel=i;const n=nm(i);it.push(['📏 Line from '+n+' (length → direction)',()=>sLine(i)],['△ Triangle point from '+n+' (2 sides)',()=>sTri(i)],['⟂ 90° Offset from '+n,()=>sOff(i)],['✎ Pencil from '+n+' (then click next point)',()=>{mode={t:'pen',p:i};say('Pencil: click the next point to connect');draw()}],['🗑 Delete '+(selSet.size>1&&selSet.has(i)?selSet.size+' selected points':'point '+n),()=>{if(!(selSet.size>1&&selSet.has(i))){selSet=new Set();sel=i}selLn=-1;delSel()}])}
  if(selSet.size>1&&i<0)it.push(['🗑 Delete '+selSet.size+' selected points',delSel]);
  const gi=i>=0?i:ln_>=0?S.lines[ln_].a:-1;if(gi>=0)it.push(['⬚ Select this drawing',()=>selectDrawing(gi)]);
- it.push(['＋ New drawing',newDrawing],['⊕ Centre on page',centreDrawing],['⬡ Check outer boundary area (click points)',startPoly],['△ Add triangle area (click 3 points)',addArea],['T Add text box here',()=>addTx(mmPt(e))],['✎ Pencil tool (point → point)',penTool],['⬚ Select all',()=>{selSet=new Set(S.pts.keys());sel=-1;draw();say('All selected. Drag any point to move everything')}],['↶ Undo',undo],['✕ Cancel (Esc)',cancel],['🗑 Clear all',clearAll],['❓ Help / Tutorial (F1)',()=>openHelp()]);
+ it.push(['＋ New drawing',newDrawing],['⊕ Centre on page',centreDrawing],['↻ Rotate by degrees…',askRotate],['⬡ Check outer boundary area (click points)',startPoly],['△ Add triangle area (click 3 points)',addArea],['T Add text box here',()=>addTx(mmPt(e))],['✎ Pencil tool (point → point)',penTool],['⬚ Select all',()=>{selSet=new Set(S.pts.keys());sel=-1;draw();say('All selected. Drag any point to move everything')}],['↶ Undo',undo],['✕ Cancel (Esc)',cancel],['🗑 Clear all',clearAll],['❓ Help / Tutorial (F1)',()=>openHelp()]);
  const m=$('menu');m.innerHTML='';
  it.forEach(([t,f])=>{const d=document.createElement('div');d.textContent=t;d.onclick=()=>{hideMenu();f()};m.appendChild(d)});
  m.style.display='block';m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-4)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-4)+'px';draw()};
@@ -238,7 +251,7 @@ sv.onmousedown=e=>{dragged=false;if(e.button==1||(e.button==0&&spaceDown)){e.pre
  if(e.button||cb||(mode&&mode.t!='tbox'))return;const p=evPt(e),i=near(p);
  const dk=e.target.dataset||{},kk=dk.k,di=+dk.i;
  const sb=selSet.size>1?bbox([...selSet]):null,pad=4*ZF()/K(),inSel=!!sb&&p.x>=sb.x1-pad&&p.x<=sb.x2+pad&&p.y>=sb.y1-pad&&p.y<=sb.y2+pad;
- drag={sx:e.clientX,sy:e.clientY,p,last:p,i:di,h:dk.h,t:(mode&&mode.t=='tbox')?'tbox':kk=='th'?'th':(inSel&&kk!='t')?'move':kk=='n'?'name':kk=='l'?'lab':kk=='t'?'tx':(i>=0&&selSet.has(i))?'move':'box',moved:false};
+ drag={sx:e.clientX,sy:e.clientY,p,last:p,i:di,h:dk.h,t:(mode&&mode.t=='tbox')?'tbox':kk=='th'?'th':(inSel&&kk!='t'&&kk!='rot')?'move':kk=='rot'?'rot':kk=='n'?'name':kk=='l'?'lab':kk=='t'?'tx':(i>=0&&selSet.has(i))?'move':'box',moved:false};
  if(kk=='t'){const t=S.tx[di];drag.o={x:t.x-p.x*K(),y:t.y-p.y*K()}}};
 sv.onmousemove=e=>{lastE=e;badge(e);
  if(pan){const f=vb.w/sv.clientWidth;vb.x=pan.x-(e.clientX-pan.sx)*f;vb.y=pan.y-(e.clientY-pan.sy)*f;setVB();return}
@@ -246,7 +259,10 @@ sv.onmousemove=e=>{lastE=e;badge(e);
  if(drag){if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5)return;
   if(!drag.moved){drag.moved=true;dragged=true;if(drag.t!='box'&&drag.t!='tbox')pushH();if(drag.t=='move'){
    if(S.lines.some(l=>selSet.has(l.a)!=selSet.has(l.b)))say('Moving only the selected points: lines joined to unselected points will change length')}}
-  if(drag.t=='move'){const dx=mouse.x-drag.last.x,dy=mouse.y-drag.last.y;selSet.forEach(i=>{S.pts[i].x+=dx;S.pts[i].y+=dy});drag.last=mouse}
+  if(drag.t=='rot'){const k=K();if(!drag.r){drag.r=rotState([...selSet]);drag.a0=Math.atan2(drag.p.y-drag.r.cy,drag.p.x-drag.r.cx)}
+   let da=Math.atan2(mouse.y-drag.r.cy,mouse.x-drag.r.cx)-drag.a0;if(e.shiftKey)da=Math.round(da/(Math.PI/12))*(Math.PI/12);drag.da=da;applyRot(drag.r,da);
+   say('തിരിവ്: '+((Math.round(da*1800/Math.PI)/10+360)%360).toFixed(1)+'° clockwise (Shift = 15° വീതം)')}
+  else if(drag.t=='move'){const dx=mouse.x-drag.last.x,dy=mouse.y-drag.last.y;selSet.forEach(i=>{S.pts[i].x+=dx;S.pts[i].y+=dy});drag.last=mouse}
   else if(drag.t=='name'){const q=S.pts[drag.i],z=ZF();q.no={x:(mouse.x-q.x)*K()/z,y:(mouse.y-q.y)*K()/z}}
   else if(drag.t=='lab'){const l=S.lines[drag.i],k=K(),z=ZF(),A=mm(l.a),B=mm(l.b),m={x:mouse.x*k,y:mouse.y*k},dx=B.x-A.x,dy=B.y-A.y;let a=Math.atan2(dy,dx);if(a>Math.PI/2||a<-Math.PI/2)a+=Math.PI;
    l.u=Math.min(.95,Math.max(.05,((m.x-A.x)*dx+(m.y-A.y)*dy)/(dx*dx+dy*dy)));
@@ -260,13 +276,13 @@ sv.onmousemove=e=>{lastE=e;badge(e);
  if(mode)draw()};
 window.onmouseup=()=>{pan=null;if(!drag)return;const d=drag;drag=null;if(!d.moved)return;
  if(d.t=='tbox'){const b=box;box=null;mode=null;const k=K();newBox(Math.min(b.x1,b.x2)*k,Math.min(b.y1,b.y2)*k,Math.max(Math.abs(b.x2-b.x1)*k,15),Math.max(Math.abs(b.y2-b.y1)*k,8));return}
- if(d.t!='box'){save();return}
+ if(d.t!='box'){save();draw();return}
  const b=box;box=null;const x1=Math.min(b.x1,b.x2),x2=Math.max(b.x1,b.x2),y1=Math.min(b.y1,b.y2),y2=Math.max(b.y1,b.y2);
  selSet=new Set();S.pts.forEach((p,i)=>{if(p.x>=x1&&p.x<=x2&&p.y>=y1&&p.y<=y2)selSet.add(i)});sel=-1;draw();
  say(selSet.size?selSet.size+' points selected. Drag one of them to move all (arrow keys nudge)':'Nothing selected')};
 sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=evPt(e),m=mode,i=(m&&m.t=='poly')?nearPx(p,12):near(p),tg=e.target.dataset||{};
  if(!m&&e.detail==2&&!tg.k){const l=i<0?nearLine(p):-1;if(i>=0||l>=0){selectDrawing(i>=0?i:S.lines[l].a);return}}
- if(!m&&tg.k){if(tg.k=='t')openTE(+tg.i);else if(tg.k!='n'&&tg.k!='th')flipLab(tg.k,+tg.i);return}
+ if(!m&&tg.k){if(tg.k=='t')openTE(+tg.i);else if(tg.k!='n'&&tg.k!='th'&&tg.k!='rot')flipLab(tg.k,+tg.i);return}
  if(!m){
   if(!S.pts.length){commit(()=>{sel=addPt(p.x,p.y)});say('Point A placed. Right-click on A for tools')}
   else if(i>=0){selSet=new Set();sel=i;selLn=-1;draw();say(nm(i)+' selected. Right-click on it for tools')}
@@ -336,9 +352,9 @@ $('tk').onclick=()=>{if(document.activeElement)document.activeElement.blur();$('
 $('td').onclick=()=>{if(ti>=0)commit(()=>S.tx.splice(ti,1));$('tk').onclick()};
 $('tc').onclick=()=>{const t=S.tx[ti];if(!t)return;if(t.w)t.x=105-t.w/2;else{t.x=105;t.al='c';$('ta').value='c'}save();draw()};
 function initUI(){['mf','nf2','tf'].forEach(id=>{$(id).innerHTML=Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('')});
- const d=(k,v)=>{if(S[k]===undefined)S[k]=v};d('gap',1.2);d('mfam','Default');d('msz',9);d('nfam','Default');d('nsz',11);d('sn',1);d('sm',1);if(!S.tx)S.tx=[];if(!S.bd)S.bd=[];S.tris=S.tris.map(t=>Array.isArray(t)?{p:t}:t);
- $('sg').value=S.gap;$('mf').value=S.mfam;$('mz').value=S.msz;$('nf2').value=S.nfam;$('nz').value=S.nsz;$('shn').checked=!!S.sn;$('shm').checked=!!S.sm;
- ['sg','mf','mz','nf2','nz','shn','shm'].forEach(id=>$(id).oninput=()=>{S.gap=Math.max(.2,+$('sg').value||1.2);S.mfam=$('mf').value;S.msz=+$('mz').value||9;S.nfam=$('nf2').value;S.nsz=+$('nz').value||11;S.sn=$('shn').checked?1:0;S.sm=$('shm').checked?1:0;save();draw()});
+ const d=(k,v)=>{if(S[k]===undefined)S[k]=v};d('gap',1.2);d('mfam','Default');d('msz',9);d('nfam','Default');d('nsz',11);d('sn',1);d('sm',1);d('north',1);if(!S.tx)S.tx=[];if(!S.bd)S.bd=[];S.tris=S.tris.map(t=>Array.isArray(t)?{p:t}:t);
+ $('sg').value=S.gap;$('mf').value=S.mfam;$('mz').value=S.msz;$('nf2').value=S.nfam;$('nz').value=S.nsz;$('shn').checked=!!S.sn;$('shm').checked=!!S.sm;$('shr').checked=!!S.north;
+ ['sg','mf','mz','nf2','nz','shn','shm','shr'].forEach(id=>$(id).oninput=()=>{S.gap=Math.max(.2,+$('sg').value||1.2);S.mfam=$('mf').value;S.msz=+$('mz').value||9;S.nfam=$('nf2').value;S.nsz=+$('nz').value||11;S.sn=$('shn').checked?1:0;S.sm=$('shm').checked?1:0;S.north=$('shr').checked?1:0;save();draw()});
  $('uh').onclick=()=>commit(()=>{S.lines.forEach(l=>delete l.h);S.pts.forEach(p=>delete p.hn)});offTris()}
 function offTris(){S.lines.forEach(l=>{if(l.k!='o')return;const f=l.a,j=l.b;if(S.tris.some(t=>t.off&&t.p[1]===f&&t.p[2]===j))return;const lab=S.labs.find(x=>x.b===f);if(!lab)return;S.tris.push({p:[lab.a,f,j],off:1,part:1,sg:1})})}
 const offFoot=t=>t.part==2?t.p[0]:t.p[1];
@@ -361,7 +377,7 @@ const HELP=[['വീഡിയോ ഗൈഡ്',`<h3>📹 ആപ്പ് എങ�
 <h3>✏ Pencil</h3><p>ടൂൾബാറിലെ <b>✏ Pencil</b> (അല്ലെങ്കിൽ ${K_('P')}). ഒരു പോയിന്റ് ക്ലിക്ക് = തുടക്കം; അടുത്ത പോയിന്റ് ക്ലിക്ക് = വര വരും, പെൻസിൽ ഒഴിയും. വീണ്ടും ഒരു പോയിന്റ് ക്ലിക്ക് ചെയ്ത് അടുത്ത വര വരയ്ക്കാം. ${K_('Esc')} = നിർത്താൻ.</p>
 <h3>വരയുടെ തരം</h3><p>വരയിൽ <b>right-click</b> → Solid / Dash / Dotted / Dash-dot.</p>`],
 ['എഡിറ്റും ഡിലീറ്റും',`<h3>തിരഞ്ഞെടുക്കൽ (Select)</h3><p>പോയിന്റ് / വരയിൽ ക്ലിക്ക്. ഒഴിഞ്ഞ പേപ്പറിൽ <b>drag</b> ചെയ്താൽ ബോക്സ് സെലക്ട്. ${K_('Ctrl')}+${K_('A')} = എല്ലാ പോയിന്റുകളും. തിരഞ്ഞെടുത്ത ഒരു പോയിന്റ് <b>drag</b> ചെയ്താൽ എല്ലാം ഒരുമിച്ച് നീങ്ങും. ${K_('←')}${K_('→')}${K_('↑')}${K_('↓')} = ചെറുതായി നീക്കാം (${K_('Shift')} = 5 mm).</p>
-<h3>പേജിൽ നീക്കാനും നടുവിലാക്കാനും</h3><p>വരയിൽ / പോയിന്റിൽ <b>double-click</b> = ആ drawing മുഴുവൻ select. ഓറഞ്ച് ബോക്സിനകത്ത് drag ചെയ്ത് നീക്കാം. <b>⊕ Centre</b> = select ചെയ്തത് (ഇല്ലെങ്കിൽ എല്ലാം) പേജിന്റെ നടുവിലേക്ക്. Scale മാറ്റിയാൽ തനിയെ നടുവിൽ വരും.</p><h3>രണ്ടാമത്തെ drawing</h3><p><b>＋ New drawing</b> → ഒഴിഞ്ഞ സ്ഥലത്ത് ക്ലിക്ക്. ഓരോ drawing-ന്റെയും വിസ്തീർണ്ണം വേറെ കാണിക്കും.</p><h3>🗑 ഡിലീറ്റ്</h3><p>പോയിന്റ് / വര / ടെക്സ്റ്റ് ബോക്സ് തിരഞ്ഞെടുത്ത് ${K_('Delete')} അമർത്തുക (അല്ലെങ്കിൽ ബാറിലെ <b>🗑 Delete</b>), അല്ലെങ്കിൽ right-click → <b>Delete point / Delete this line</b>. പോയിന്റ് ഡിലീറ്റ് ചെയ്താൽ അതിന്റെ വരകളും, അത് ഉൾപ്പെട്ട triangle / boundary വിസ്തീർണ്ണങ്ങളും പോകും. തെറ്റിയാൽ ${K_('Ctrl')}+${K_('Z')} (Undo); വീണ്ടും വേണമെങ്കിൽ ${K_('Ctrl')}+${K_('Y')} (Redo).</p>
+<h3>പേജിൽ നീക്കാനും നടുവിലാക്കാനും</h3><p>വരയിൽ / പോയിന്റിൽ <b>double-click</b> = ആ drawing മുഴുവൻ select. ഓറഞ്ച് ബോക്സിനകത്ത് drag ചെയ്ത് നീക്കാം. <b>⊕ Centre</b> = select ചെയ്തത് (ഇല്ലെങ്കിൽ എല്ലാം) പേജിന്റെ നടുവിലേക്ക്. Scale മാറ്റിയാൽ തനിയെ നടുവിൽ വരും.</p><h3>North-ലേക്ക് തിരിക്കാൻ</h3><p>Drawing double-click ചെയ്ത് select ചെയ്യുക. മുകളിലെ <b>നീല dot</b> drag ചെയ്ത് പേജിലെ N arrow-യ്ക്ക് അനുസരിച്ച് തിരിക്കുക (${K_('Shift')} = 15° വീതം). കൃത്യ ഡിഗ്രിക്ക് right-click → <b>Rotate by degrees</b>.</p><h3>രണ്ടാമത്തെ drawing</h3><p><b>＋ New drawing</b> → ഒഴിഞ്ഞ സ്ഥലത്ത് ക്ലിക്ക്. ഓരോ drawing-ന്റെയും വിസ്തീർണ്ണം വേറെ കാണിക്കും.</p><h3>🗑 ഡിലീറ്റ്</h3><p>പോയിന്റ് / വര / ടെക്സ്റ്റ് ബോക്സ് തിരഞ്ഞെടുത്ത് ${K_('Delete')} അമർത്തുക (അല്ലെങ്കിൽ ബാറിലെ <b>🗑 Delete</b>), അല്ലെങ്കിൽ right-click → <b>Delete point / Delete this line</b>. പോയിന്റ് ഡിലീറ്റ് ചെയ്താൽ അതിന്റെ വരകളും, അത് ഉൾപ്പെട്ട triangle / boundary വിസ്തീർണ്ണങ്ങളും പോകും. തെറ്റിയാൽ ${K_('Ctrl')}+${K_('Z')} (Undo); വീണ്ടും വേണമെങ്കിൽ ${K_('Ctrl')}+${K_('Y')} (Redo).</p>
 <h3>അളവുകൾ (measurements)</h3><p>അളവിൽ <b>ക്ലിക്ക്</b> = വരയുടെ മറുവശത്തേക്ക് മാറും. <b>Drag</b> = എവിടെയും മാറ്റാം (വരയ്ക്ക് സമാന്തരമായി). Right-click: <b>Distance from line…</b>, മറയ്ക്കുക, പഴയ സ്ഥാനത്തേക്ക്. ⚙ Settings-ൽ എല്ലാ അളവുകൾക്കുമുള്ള ദൂരം, font, വലിപ്പം, കാണിക്കുക/മറയ്ക്കുക എന്നിവ മാറ്റാം. നിങ്ങൾ മാറ്റുന്നതുവരെ അളവുകൾ തനിയെ മാറില്ല.</p>
 <h3>പോയിന്റ് പേരുകൾ (A,B,C / 1,2,3)</h3><p>മുകളിലെ <b>Points</b> dropdown കൊണ്ട് A,B,C അല്ലെങ്കിൽ 1,2,3 തിരഞ്ഞെടുക്കാം. പേരിൽ <b>drag</b> ചെയ്ത് മാറ്റാം; right-click → reset / hide. ⚙ Settings-ൽ <b>Show point names</b> ഓഫ് ആക്കിയാൽ എല്ലാ പേരുകളും മറയും. <b>Unhide all</b> കൊണ്ട് മറച്ചവ തിരികെ വരും.</p>`],
 ['ടെക്സ്റ്റ് ബോക്സ്',`<h3>PPT സ്ലൈഡ് പോലെ ടെക്സ്റ്റ് ബോക്സ്</h3><p>ടൂൾബാറിലെ <b>T Text box</b> (അല്ലെങ്കിൽ ${K_('N')}) അമർത്തി പേപ്പറിൽ <b>drag</b> ചെയ്ത് ബോക്സ് വരയ്ക്കുക. വെറുതെ ക്ലിക്ക് ചെയ്താൽ സാധാരണ വലിപ്പത്തിൽ ബോക്സ് വരും (വലത് ക്ലിക്ക് → Add text box here എന്നതും ഉപയോഗിക്കാം).</p>
