@@ -27,7 +27,8 @@ function reindex(keep){const m=[];let n=0;S.pts=S.pts.filter((q,i)=>keep[i]?(m[i
  selSet=new Set();sel=-1;selLn=-1;mode=null}
 function dropOrphans(){const u=new Set();S.lines.forEach(l=>{u.add(l.a);u.add(l.b)});S.labs.forEach(l=>{u.add(l.a);u.add(l.b)});
  const k=S.pts.map((q,i)=>!!(q.q||u.has(i)));if(k.some(x=>!x))reindex(k)}
-function delSel(){if(selTx>=0&&S.tx[selTx]){const i=selTx;selTx=-1;$('te').style.display='none';ti=-1;commit(()=>S.tx.splice(i,1));say('Text box deleted (Undo = Ctrl+Z)');return}
+function hideAreaText(){hideMenu();selAr=false;commit(()=>{S.sar=0});$('sar').checked=false;say('പേജിലെ വിസ്തീർണ്ണം ഒഴിവാക്കി (Undo = Ctrl+Z, അല്ലെങ്കിൽ ⚙ Settings)')}
+function delSel(){if(selAr){hideAreaText();return}if(selTx>=0&&S.tx[selTx]){const i=selTx;selTx=-1;$('te').style.display='none';ti=-1;commit(()=>S.tx.splice(i,1));say('Text box deleted (Undo = Ctrl+Z)');return}
  if(selLn>=0){const li=selLn;commit(()=>{const l=S.lines.splice(li,1)[0];S.labs=S.labs.filter(x=>x.b!==l.a);dropOrphans();selLn=-1;selSet=new Set()});say('Line deleted (Undo = Ctrl+Z)');return}
  const ids=selSet.size?[...selSet]:(sel>=0?[sel]:[]);if(!ids.length){say('Nothing selected. Click a point or a line first');return}
  commit(()=>{reindex(S.pts.map((q,i)=>!ids.includes(i)));dropOrphans()});say(ids.length+' point(s) deleted together with their lines (Undo = Ctrl+Z)')}
@@ -183,13 +184,14 @@ function build(){const k=K(),z=ZF(),fs=(S.msz||9)*.3528*z,fn=(S.nsz||11)*.3528*z
   h+=`<rect data-k="t" data-i="${i}" x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" fill="${t.fl?(t.fc||'#fff7cc'):'rgba(0,0,0,0)'}" stroke="${t.bd?'#334155':'none'}" stroke-width=".3" style="cursor:move;pointer-events:all"/>`+
    `<text x="${tx}" y="${y0+f*.9}" text-anchor="${an}" font-family='${FAM(t.fam)}' font-size="${f}" font-weight="${t.b?700:400}" fill="${t.tc||'#000'}" pointer-events="none">${ln.map((q,j)=>`<tspan x="${tx}" dy="${j?lh:0}">${esc(q)}</tspan>`).join('')}</text>`;
   if(P&&i==selTx)[['nw',0,0],['n',.5,0],['ne',1,0],['e',1,.5],['se',1,1],['s',.5,1],['sw',0,1],['w',0,.5]].forEach(([c,u,v])=>{h+=`<rect data-k="th" data-i="${i}" data-h="${c}" x="${t.x+u*t.w-1.3*z}" y="${t.y+v*t.h-1.3*z}" width="${2.6*z}" height="${2.6*z}" fill="#fff" stroke="#3b82f6" stroke-width="${.4*z}" style="cursor:${CUR[c]};pointer-events:all"/>`})});
- const ar=areas();
- ar.forEach((t,i)=>h+=`<text x="10" y="${PH()-10-(ar.length-1-i)*5*z}" font-size="${3.6*z}" fill="#065f46">${t}</text>`);
+ const ar=S.sar===0?[]:areas();
+ if(P&&selAr&&ar.length)h+=`<rect x="8" y="${PH()-10-(ar.length-1)*5*z-4.5*z}" width="${Math.max(...ar.map(t=>t.length))*2*z+4*z}" height="${(ar.length-1)*5*z+6.5*z}" fill="#f59e0b22" stroke="#f59e0b" stroke-width="${.4*z}" pointer-events="none"/>`;
+ ar.forEach((t,i)=>h+=`<text ${P?'data-k="ar" style="cursor:pointer;pointer-events:all" ':''}x="10" y="${PH()-10-(ar.length-1-i)*5*z}" font-size="${3.6*z}" fill="#065f46">${t}</text>`);
  h+=`<text x="${PW()-10}" y="${PH()-10}" text-anchor="end" font-size="${3*z}" fill="#555">Scale 1:${S.scale}</text>`;
  if(S.north!==0)h+=northSvg(z,P);
  return h}
 // North arrow: position and angle are stored; N sits beyond the tip
-let selN=false;
+let selN=false,selAr=false;
 const northPos=()=>({x:Math.min(PW()-8,Math.max(8,S.nx===undefined?PW()-20:S.nx)),y:Math.min(PH()-8,Math.max(8,S.ny===undefined?26:S.ny)),a:S.na||0});
 function northSvg(z,P){const n=northPos(),r=n.a*Math.PI/180,at=d=>({x:n.x+Math.sin(r)*d,y:n.y-Math.cos(r)*d}),t=at(14),g=P?' data-k="north" style="cursor:move;pointer-events:all"':'';
  let h=`<g transform="translate(${n.x} ${n.y}) rotate(${n.a})" stroke="#000" stroke-width=".4"><path d="M0 10V-9" fill="none"/><path d="M0 -10L3 -1L0 -3Z" fill="#000"/><path d="M0 -10L-3 -1L0 -3Z" fill="#fff"/></g><text${g} x="${t.x}" y="${t.y+1.8}" text-anchor="middle" font-size="5" font-weight="700" font-family="sans-serif">N</text>`;
@@ -201,11 +203,11 @@ function setLand(v){if(!!S.land===v)return;hideMenu();const ow=PW(),oh=PH();push
  (S.tx||[]).forEach(t=>{t.x=Math.max(5,Math.min(t.x+dx,PW()-(t.w||10)-5));t.y=Math.max(5,Math.min(t.y+dy,PH()-(t.h||5)-5))});
  if(S.nx!==undefined){S.nx=S.nx*PW()/ow;S.ny=S.ny*PH()/oh}
  $('or').value=S.land;save();fit();say((v?'Landscape':'Portrait')+' page'+fitWarn())}
-function draw(){$('or').value=S.land?1:0;sv.innerHTML=build();arPanel();if(lastE)badge(lastE)}
+function draw(){$('or').value=S.land?1:0;$('sar').checked=S.sar!==0;sv.innerHTML=build();arPanel();if(lastE)badge(lastE)}
 // input dialog
 function ask(l,f){hideMenu();cb=f;$('dl').textContent=l;$('dv').value='';$('dlg').style.display='flex';$('dv').focus()}
 function okd(){const v=parseFloat($('dv').value);if(!(v>0)){say('0-ൽ കൂടുതലുള്ള ഒരു സംഖ്യ ടൈപ്പ് ചെയ്യുക (ദശാംശത്തിന് dot, ഉദാ: 2.5)');$('dv').focus();return}if(document.activeElement)document.activeElement.blur();$('dlg').style.display='none';const f=cb;cb=null;f(v)}
-function cancel(){selN=false;if(document.activeElement)document.activeElement.blur();$('dlg').style.display='none';cb=null;mode=null;say('Cancelled');draw()}
+function cancel(){selN=false;selAr=false;if(document.activeElement)document.activeElement.blur();$('dlg').style.display='none';cb=null;mode=null;say('Cancelled');draw()}
 $('dok').onclick=okd;$('dx').onclick=cancel;
 $('dv').onkeydown=e=>{if(e.key=='Enter')okd()};
 document.onkeydown=e=>{if(e.key=='Escape')cancel();else if(e.ctrlKey&&e.key=='z'&&!typing())undo();
@@ -252,6 +254,8 @@ sv.oncontextmenu=e=>{e.preventDefault();if(cb)return;const i=near(evPt(e)),it=[]
  if(tg.k=='l'||tg.k=='b'){it.push(['⇄ Measurement on the other side',()=>flipLab(tg.k,ti_)]);
   if(tg.k=='l')it.push(['↕ Distance from line…',()=>ask('Distance of this measurement from the line (mm)',v=>commit(()=>{S.lines[ti_].gd=v}))],['🙈 Hide this measurement',()=>commit(()=>{S.lines[ti_].h=1})],['↺ Reset measurement position',()=>commit(()=>{const l=S.lines[ti_];delete l.u;delete l.gd})])}
  if(tg.k=='n')it.push(['↺ Reset name position',()=>commit(()=>{delete S.pts[ti_].no})],['🙈 Hide this name',()=>commit(()=>{S.pts[ti_].hn=1})]);
+ if(tg.k=='ar')it.push(['🗑 Remove area text from page',hideAreaText]);
+ if(S.sar===0)it.push(['＋ Show area text on page',()=>commit(()=>{S.sar=1})]);
  if(tg.k=='north')it.push(['↻ Arrow angle…',()=>ask('North arrow angle, clockwise (0–360; 360 = മുകളിലേക്ക്)',v=>commit(()=>{S.na=v%360}))],['↺ Reset North arrow',()=>commit(()=>{delete S.nx;delete S.ny;delete S.na})]);
  if(tg.k=='t')it.push(['✎ Edit text box',()=>openTE(ti_)],['🗑 Delete text box',()=>{selTx=-1;commit(()=>S.tx.splice(ti_,1))}]);
  if(i>=0){sel=i;const n=nm(i);it.push(['📏 Line from '+n+' (length → direction)',()=>sLine(i)],['△ Triangle point from '+n+' (2 sides)',()=>sTri(i)],['⟂ 90° Offset from '+n,()=>sOff(i)],['✎ Pencil from '+n+' (then click next point)',()=>{mode={t:'pen',p:i};say('Pencil: click the next point to connect');draw()}],['🗑 Delete '+(selSet.size>1&&selSet.has(i)?selSet.size+' selected points':'point '+n),()=>{if(!(selSet.size>1&&selSet.has(i))){selSet=new Set();sel=i}selLn=-1;delSel()}])}
@@ -299,7 +303,8 @@ window.onmouseup=()=>{pan=null;if(!drag)return;const d=drag;drag=null;if(!d.move
  say(selSet.size?selSet.size+' points selected. Drag one of them to move all (arrow keys nudge)':'Nothing selected')};
 sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=evPt(e),m=mode,i=(m&&m.t=='poly')?nearPx(p,12):near(p),tg=e.target.dataset||{};
  if(!m&&(tg.k=='north'||tg.k=='nrot')){selN=true;selSet=new Set();sel=-1;selLn=-1;draw();say('North arrow: drag ചെയ്ത് നീക്കാം, നീല dot കൊണ്ട് തിരിക്കാം');return}
- selN=false;
+ selN=false;selAr=false;
+ if(!m&&tg.k=='ar'){selAr=true;selSet=new Set();sel=-1;selLn=-1;selTx=-1;draw();say('വിസ്തീർണ്ണം select ആയി. ഒഴിവാക്കാൻ Delete അമർത്തുക');return}
  if(!m&&e.detail==2&&!tg.k){const l=i<0?nearLine(p):-1;if(i>=0||l>=0){selectDrawing(i>=0?i:S.lines[l].a);return}}
  if(!m&&tg.k){if(tg.k=='t')openTE(+tg.i);else if(tg.k!='n'&&tg.k!='th'&&tg.k!='rot')flipLab(tg.k,+tg.i);return}
  if(!m){
@@ -362,7 +367,7 @@ function dxfText(){pdfMode=true;try{
   if(!t.w){const r=(t.rot||0)*Math.PI/180;t.s.split('\n').forEach((s,j)=>{if(s)text('TEXT',t.x-Math.sin(r)*j*1.25*f,t.y+Math.cos(r)*j*1.25*f,f*.72,s,-(t.rot||0),al)});return}
   const ln=wrapTx(t.s,t.fam,t.b,f,t.w-4),lh=1.25*f,y0=t.va=='m'?t.y+(t.h-ln.length*lh)/2:t.va=='b'?t.y+t.h-2-ln.length*lh:t.y+2,x=al==1?t.x+t.w/2:al==2?t.x+t.w-2:t.x+2;
   ln.forEach((s,j)=>{if(s)text('TEXT',x,y0+f*.9+j*lh,f*.72,s,0,al)});if(t.bd)poly('TEXT',[{x:t.x,y:t.y},{x:t.x+t.w,y:t.y},{x:t.x+t.w,y:t.y+t.h},{x:t.x,y:t.y+t.h}])});
- const ar=areas();ar.forEach((t,i)=>text('AREA',10,H-10-(ar.length-1-i)*5,2.6,t,0,0));
+ const ar=S.sar===0?[]:areas();ar.forEach((t,i)=>text('AREA',10,H-10-(ar.length-1-i)*5,2.6,t,0,0));
  text('AREA',PW()-10,H-10,2.2,'Scale 1:'+S.scale,0,2);
  g(0,'ENDSEC',0,'EOF');return o.join('\r\n')+'\r\n'}finally{pdfMode=false}}
 function dxf(){if(!S.pts.length){say('ആദ്യം എന്തെങ്കിലും വരയ്ക്കുക');return}
@@ -405,9 +410,9 @@ $('tk').onclick=()=>{if(document.activeElement)document.activeElement.blur();$('
 $('td').onclick=()=>{if(ti>=0)commit(()=>S.tx.splice(ti,1));$('tk').onclick()};
 $('tc').onclick=()=>{const t=S.tx[ti];if(!t)return;if(t.w)t.x=PW()/2-t.w/2;else{t.x=PW()/2;t.al='c';$('ta').value='c'}save();draw()};
 function initUI(){['mf','nf2','tf'].forEach(id=>{$(id).innerHTML=Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('')});
- const d=(k,v)=>{if(S[k]===undefined)S[k]=v};d('gap',1.2);d('mfam','Default');d('msz',9);d('nfam','Default');d('nsz',11);d('sn',1);d('sm',1);d('north',1);if(!S.tx)S.tx=[];if(!S.bd)S.bd=[];S.tris=S.tris.map(t=>Array.isArray(t)?{p:t}:t);
- $('sg').value=S.gap;$('mf').value=S.mfam;$('mz').value=S.msz;$('nf2').value=S.nfam;$('nz').value=S.nsz;$('shn').checked=!!S.sn;$('shm').checked=!!S.sm;$('shr').checked=!!S.north;
- ['sg','mf','mz','nf2','nz','shn','shm','shr'].forEach(id=>$(id).oninput=()=>{S.gap=Math.max(.2,+$('sg').value||1.2);S.mfam=$('mf').value;S.msz=+$('mz').value||9;S.nfam=$('nf2').value;S.nsz=+$('nz').value||11;S.sn=$('shn').checked?1:0;S.sm=$('shm').checked?1:0;S.north=$('shr').checked?1:0;save();draw()});
+ const d=(k,v)=>{if(S[k]===undefined)S[k]=v};d('gap',1.2);d('mfam','Default');d('msz',9);d('nfam','Default');d('nsz',11);d('sn',1);d('sm',1);d('north',1);d('sar',1);if(!S.tx)S.tx=[];if(!S.bd)S.bd=[];S.tris=S.tris.map(t=>Array.isArray(t)?{p:t}:t);
+ $('sg').value=S.gap;$('mf').value=S.mfam;$('mz').value=S.msz;$('nf2').value=S.nfam;$('nz').value=S.nsz;$('shn').checked=!!S.sn;$('shm').checked=!!S.sm;$('shr').checked=!!S.north;$('sar').checked=!!S.sar;
+ ['sg','mf','mz','nf2','nz','shn','shm','shr','sar'].forEach(id=>$(id).oninput=()=>{S.gap=Math.max(.2,+$('sg').value||1.2);S.mfam=$('mf').value;S.msz=+$('mz').value||9;S.nfam=$('nf2').value;S.nsz=+$('nz').value||11;S.sn=$('shn').checked?1:0;S.sm=$('shm').checked?1:0;S.north=$('shr').checked?1:0;S.sar=$('sar').checked?1:0;save();draw()});
  $('uh').onclick=()=>commit(()=>{S.lines.forEach(l=>delete l.h);S.pts.forEach(p=>delete p.hn)});offTris()}
 function offTris(){S.lines.forEach(l=>{if(l.k!='o')return;const f=l.a,j=l.b;if(S.tris.some(t=>t.off&&t.p[1]===f&&t.p[2]===j))return;const lab=S.labs.find(x=>x.b===f);if(!lab)return;S.tris.push({p:[lab.a,f,j],off:1,part:1,sg:1})})}
 const offFoot=t=>t.part==2?t.p[0]:t.p[1];
@@ -430,7 +435,7 @@ const HELP=[['വീഡിയോ ഗൈഡ്',`<h3>📹 ആപ്പ് എങ�
 <h3>✏ Pencil</h3><p>ടൂൾബാറിലെ <b>✏ Pencil</b> (അല്ലെങ്കിൽ ${K_('P')}). ഒരു പോയിന്റ് ക്ലിക്ക് = തുടക്കം; അടുത്ത പോയിന്റ് ക്ലിക്ക് = വര വരും, പെൻസിൽ ഒഴിയും. വീണ്ടും ഒരു പോയിന്റ് ക്ലിക്ക് ചെയ്ത് അടുത്ത വര വരയ്ക്കാം. ${K_('Esc')} = നിർത്താൻ.</p>
 <h3>വരയുടെ തരം</h3><p>വരയിൽ <b>right-click</b> → Solid / Dash / Dotted / Dash-dot.</p>`],
 ['എഡിറ്റും ഡിലീറ്റും',`<h3>തിരഞ്ഞെടുക്കൽ (Select)</h3><p>പോയിന്റ് / വരയിൽ ക്ലിക്ക്. ഒഴിഞ്ഞ പേപ്പറിൽ <b>drag</b> ചെയ്താൽ ബോക്സ് സെലക്ട്. ${K_('Ctrl')}+${K_('A')} = എല്ലാ പോയിന്റുകളും. തിരഞ്ഞെടുത്ത ഒരു പോയിന്റ് <b>drag</b> ചെയ്താൽ എല്ലാം ഒരുമിച്ച് നീങ്ങും. ${K_('←')}${K_('→')}${K_('↑')}${K_('↓')} = ചെറുതായി നീക്കാം (${K_('Shift')} = 5 mm).</p>
-<h3>പേജിൽ നീക്കാനും നടുവിലാക്കാനും</h3><p>വരയിൽ / പോയിന്റിൽ <b>double-click</b> = ആ drawing മുഴുവൻ select. ഓറഞ്ച് ബോക്സിനകത്ത് drag ചെയ്ത് നീക്കാം. <b>⊕ Centre</b> = select ചെയ്തത് (ഇല്ലെങ്കിൽ എല്ലാം) പേജിന്റെ നടുവിലേക്ക്. Scale മാറ്റിയാൽ തനിയെ നടുവിൽ വരും.</p><h3>North-ലേക്ക് തിരിക്കാൻ</h3><p>Drawing double-click ചെയ്ത് select ചെയ്യുക. മുകളിലെ <b>നീല dot</b> drag ചെയ്ത് പേജിലെ N arrow-യ്ക്ക് അനുസരിച്ച് തിരിക്കുക (${K_('Shift')} = 15° വീതം). കൃത്യ ഡിഗ്രിക്ക് right-click → <b>Rotate by degrees</b>.</p><h3>Landscape page, North arrow</h3><p>മുകളിലെ <b>Page</b> list-ൽ Portrait / Landscape. N arrow drag ചെയ്ത് നീക്കാം; ക്ലിക്ക് ചെയ്താൽ വരുന്ന നീല dot കൊണ്ട് തിരിക്കാം. Right-click → angle / reset.</p><h3>രണ്ടാമത്തെ drawing</h3><p><b>＋ New drawing</b> → ഒഴിഞ്ഞ സ്ഥലത്ത് ക്ലിക്ക്. ഓരോ drawing-ന്റെയും വിസ്തീർണ്ണം വേറെ കാണിക്കും.</p><h3>🗑 ഡിലീറ്റ്</h3><p>പോയിന്റ് / വര / ടെക്സ്റ്റ് ബോക്സ് തിരഞ്ഞെടുത്ത് ${K_('Delete')} അമർത്തുക (അല്ലെങ്കിൽ ബാറിലെ <b>🗑 Delete</b>), അല്ലെങ്കിൽ right-click → <b>Delete point / Delete this line</b>. പോയിന്റ് ഡിലീറ്റ് ചെയ്താൽ അതിന്റെ വരകളും, അത് ഉൾപ്പെട്ട triangle / boundary വിസ്തീർണ്ണങ്ങളും പോകും. തെറ്റിയാൽ ${K_('Ctrl')}+${K_('Z')} (Undo); വീണ്ടും വേണമെങ്കിൽ ${K_('Ctrl')}+${K_('Y')} (Redo).</p>
+<h3>പേജിൽ നീക്കാനും നടുവിലാക്കാനും</h3><p>വരയിൽ / പോയിന്റിൽ <b>double-click</b> = ആ drawing മുഴുവൻ select. ഓറഞ്ച് ബോക്സിനകത്ത് drag ചെയ്ത് നീക്കാം. <b>⊕ Centre</b> = select ചെയ്തത് (ഇല്ലെങ്കിൽ എല്ലാം) പേജിന്റെ നടുവിലേക്ക്. Scale മാറ്റിയാൽ തനിയെ നടുവിൽ വരും.</p><h3>North-ലേക്ക് തിരിക്കാൻ</h3><p>Drawing double-click ചെയ്ത് select ചെയ്യുക. മുകളിലെ <b>നീല dot</b> drag ചെയ്ത് പേജിലെ N arrow-യ്ക്ക് അനുസരിച്ച് തിരിക്കുക (${K_('Shift')} = 15° വീതം). കൃത്യ ഡിഗ്രിക്ക് right-click → <b>Rotate by degrees</b>.</p><h3>പേജിലെ വിസ്തീർണ്ണം ഒഴിവാക്കാൻ</h3><p>താഴെയുള്ള എഴുത്തിൽ ക്ലിക്ക് ചെയ്ത് ${K_('Delete')} അമർത്തുക, അല്ലെങ്കിൽ ⚙ Settings → <b>Show area text on page</b> ഓഫ് ആക്കുക. PDF / DXF-ലും വരില്ല.</p><h3>Landscape page, North arrow</h3><p>മുകളിലെ <b>Page</b> list-ൽ Portrait / Landscape. N arrow drag ചെയ്ത് നീക്കാം; ക്ലിക്ക് ചെയ്താൽ വരുന്ന നീല dot കൊണ്ട് തിരിക്കാം. Right-click → angle / reset.</p><h3>രണ്ടാമത്തെ drawing</h3><p><b>＋ New drawing</b> → ഒഴിഞ്ഞ സ്ഥലത്ത് ക്ലിക്ക്. ഓരോ drawing-ന്റെയും വിസ്തീർണ്ണം വേറെ കാണിക്കും.</p><h3>🗑 ഡിലീറ്റ്</h3><p>പോയിന്റ് / വര / ടെക്സ്റ്റ് ബോക്സ് തിരഞ്ഞെടുത്ത് ${K_('Delete')} അമർത്തുക (അല്ലെങ്കിൽ ബാറിലെ <b>🗑 Delete</b>), അല്ലെങ്കിൽ right-click → <b>Delete point / Delete this line</b>. പോയിന്റ് ഡിലീറ്റ് ചെയ്താൽ അതിന്റെ വരകളും, അത് ഉൾപ്പെട്ട triangle / boundary വിസ്തീർണ്ണങ്ങളും പോകും. തെറ്റിയാൽ ${K_('Ctrl')}+${K_('Z')} (Undo); വീണ്ടും വേണമെങ്കിൽ ${K_('Ctrl')}+${K_('Y')} (Redo).</p>
 <h3>അളവുകൾ (measurements)</h3><p>അളവിൽ <b>ക്ലിക്ക്</b> = വരയുടെ മറുവശത്തേക്ക് മാറും. <b>Drag</b> = എവിടെയും മാറ്റാം (വരയ്ക്ക് സമാന്തരമായി). Right-click: <b>Distance from line…</b>, മറയ്ക്കുക, പഴയ സ്ഥാനത്തേക്ക്. ⚙ Settings-ൽ എല്ലാ അളവുകൾക്കുമുള്ള ദൂരം, font, വലിപ്പം, കാണിക്കുക/മറയ്ക്കുക എന്നിവ മാറ്റാം. നിങ്ങൾ മാറ്റുന്നതുവരെ അളവുകൾ തനിയെ മാറില്ല.</p>
 <h3>പോയിന്റ് പേരുകൾ (A,B,C / 1,2,3)</h3><p>മുകളിലെ <b>Points</b> dropdown കൊണ്ട് A,B,C അല്ലെങ്കിൽ 1,2,3 തിരഞ്ഞെടുക്കാം. പേരിൽ <b>drag</b> ചെയ്ത് മാറ്റാം; right-click → reset / hide. ⚙ Settings-ൽ <b>Show point names</b> ഓഫ് ആക്കിയാൽ എല്ലാ പേരുകളും മറയും. <b>Unhide all</b> കൊണ്ട് മറച്ചവ തിരികെ വരും.</p>`],
 ['ടെക്സ്റ്റ് ബോക്സ്',`<h3>PPT സ്ലൈഡ് പോലെ ടെക്സ്റ്റ് ബോക്സ്</h3><p>ടൂൾബാറിലെ <b>T Text box</b> (അല്ലെങ്കിൽ ${K_('N')}) അമർത്തി പേപ്പറിൽ <b>drag</b> ചെയ്ത് ബോക്സ് വരയ്ക്കുക. വെറുതെ ക്ലിക്ക് ചെയ്താൽ സാധാരണ വലിപ്പത്തിൽ ബോക്സ് വരും (വലത് ക്ലിക്ക് → Add text box here എന്നതും ഉപയോഗിക്കാം).</p>
