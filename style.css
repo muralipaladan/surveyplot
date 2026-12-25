@@ -11,7 +11,7 @@ svg{position:fixed;left:0;top:0;width:100vw;height:100vh;background:#c4cad3;curs
 #set label{display:block;margin:4px 0}#te textarea{width:300px}#te>div{margin-top:6px}
 #bd{position:fixed;pointer-events:none;display:none;z-index:15;font-size:14px;line-height:18px;padding:0 3px;background:#ffffffe0;border:1px solid #999;border-radius:4px}
 #menu{position:fixed;display:none;background:#fff;border:1px solid #999;border-radius:6px;box-shadow:0 4px 14px #0004;z-index:20;min-width:230px}
-#menu div{padding:8px 12px;cursor:pointer}#menu div:hover{background:#e0ecff}
+#menu{max-height:calc(100vh - 8px);overflow-y:auto;overscroll-behavior:contain}#menu div{padding:5px 12px;cursor:pointer}#menu div:hover{background:#e0ecff}
 #dlg{position:fixed;top:60px;left:50%;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 4px 18px #0006;z-index:30}
 #dlg input{width:100px;padding:5px}
 #dlg{flex-wrap:wrap;justify-content:center;width:max-content;max-width:min(560px,94vw)}#dl{max-width:100%}
