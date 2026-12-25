@@ -333,6 +333,40 @@ sv.onclick=e=>{if(dragged){dragged=false;return}if(cb)return;hideMenu();const p=
   m.matched=matchPoly(m.pts);const mi=matchedInfo(m.matched);
   const a=polyA(m.pts.map(j=>S.pts[j])).a;say('Boundary: '+m.pts.length+' points, area '+a.toFixed(2)+' m² ('+(a/40.4686).toFixed(2)+' cents)'+(mi.length?'; matched: '+mi.map(y=>y.lb).join(', '):'')+'. Click the first point again or press Enter to finish');draw()}
  else if(m.t=='tbox'){mode=null;newBox(p.x*K(),p.y*K(),70,25)}};
+// DXF (R12 ASCII): real size in metres, origin = bottom-left of the page
+function dxfText(){pdfMode=true;try{
+ const o=[],g=(...a)=>{for(let i=0;i<a.length;i+=2)o.push(a[i],a[i+1])},k=K(),H=PH(),
+  X=x=>(x/k).toFixed(4),Y=y=>((H-y)/k).toFixed(4),M=v=>(v/k).toFixed(4),
+  U=t=>Array.from(String(t).replace(/²/g,'2').replace(/−/g,'-'),c=>c.codePointAt(0)<128?c:'\\U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')).join('');
+ const line=(la,x1,y1,x2,y2,lt)=>{g(0,'LINE',8,la);if(lt)g(6,lt);g(10,X(x1),20,Y(y1),30,0,11,X(x2),21,Y(y2),31,0)};
+ const text=(la,x,y,h,t,rot=0,al=1)=>{g(0,'TEXT',8,la,10,X(x),20,Y(y),30,0,40,M(h),1,U(t),50,rot.toFixed(3),7,'STANDARD');if(al)g(72,al,11,X(x),21,Y(y),31,0)};
+ const poly=(la,pts)=>{g(0,'POLYLINE',8,la,66,1,70,1,10,0,20,0,30,0);pts.forEach(q=>g(0,'VERTEX',8,la,10,X(q.x),20,Y(q.y),30,0));g(0,'SEQEND',8,la)};
+ const LT=[['CONTINUOUS',[]],['DASHED',[3,-1.5]],['DOTTED',[.4,-1.2]],['DASHDOT',[4,-1.2,.4,-1.2]]];
+ const layers=[['FRAME',8],['BOUNDARY',3],['LINES',7],['OFFSET',5],['POINTS',1],['NAMES',7],['DIMENSIONS',7],['AREA',3],['NORTH',7],['TEXT',7]];
+ g(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$EXTMIN',10,0,20,0,30,0,9,'$EXTMAX',10,M(PW()),20,M(H),30,0,0,'ENDSEC');
+ g(0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,LT.length);
+ LT.forEach(([n,d])=>{g(0,'LTYPE',2,n,70,0,3,n,72,65,73,d.length,40,M(d.reduce((a,v)=>a+Math.abs(v),0)));d.forEach(v=>g(49,M(v)))});
+ g(0,'ENDTAB',0,'TABLE',2,'LAYER',70,layers.length);layers.forEach(([n,c])=>g(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS'));
+ g(0,'ENDTAB',0,'TABLE',2,'STYLE',70,1,0,'STYLE',2,'STANDARD',70,0,40,0,41,1,50,0,71,0,42,2.5,3,'Nirmala.ttf',4,'',0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+ poly('FRAME',[{x:5,y:5},{x:PW()-5,y:5},{x:PW()-5,y:H-5},{x:5,y:H-5}]);
+ bdData().forEach(b=>poly('BOUNDARY',b.xy.map(q=>({x:q.x*k,y:q.y*k}))));
+ const fs=(S.msz||9)*.3528,fn=(S.nsz||11)*.3528,dim=L=>text('DIMENSIONS',L.g.x,L.g.y,fs*.72,L.t,-L.g.deg);
+ S.lines.forEach(l=>{const a=mm(l.a),b=mm(l.b);line(l.k=='o'?'OFFSET':'LINES',a.x,a.y,b.x,b.y,{d:'DASHED',t:'DOTTED',dd:'DASHDOT'}[l.ls]);if(S.sm&&!l.h)dim(LB(l.a,l.b,l.fl,l.u,l.gd))});
+ if(S.sm)S.labs.forEach(l=>dim(LB(l.a,l.b,l.below,l.u,l.gd)));
+ S.pts.forEach((p,i)=>{const q=mm(i);g(0,'POINT',8,'POINTS',10,X(q.x),20,Y(q.y),30,0);
+  if(p.q&&S.sn&&!p.hn){const t=pn(p),w=t.length*.62*fn,d=p.no||{x:1.3+w/2,y:-(1.3+.4*fn)};text('NAMES',q.x+d.x,q.y+d.y+.35*fn,fn*.72,t)}});
+ if(S.north!==0){const n=northPos(),r=n.a*Math.PI/180,at=(x,y)=>({x:n.x+x*Math.cos(r)-y*Math.sin(r),y:n.y+x*Math.sin(r)+y*Math.cos(r)}),
+   seg=(A,B)=>line('NORTH',A.x,A.y,B.x,B.y),tip=at(0,-10),L=at(-3,-1),R=at(3,-1),m=at(0,-3),N=at(0,-14);
+  seg(at(0,10),tip);[L,R].forEach(c=>{seg(tip,c);seg(c,m)});text('NORTH',N.x,N.y+1.8,3.6,'N')}
+ (S.tx||[]).forEach(t=>{const f=t.fs*.3528,al=t.al=='c'?1:t.al=='r'?2:0;
+  if(!t.w){const r=(t.rot||0)*Math.PI/180;t.s.split('\n').forEach((s,j)=>{if(s)text('TEXT',t.x-Math.sin(r)*j*1.25*f,t.y+Math.cos(r)*j*1.25*f,f*.72,s,-(t.rot||0),al)});return}
+  const ln=wrapTx(t.s,t.fam,t.b,f,t.w-4),lh=1.25*f,y0=t.va=='m'?t.y+(t.h-ln.length*lh)/2:t.va=='b'?t.y+t.h-2-ln.length*lh:t.y+2,x=al==1?t.x+t.w/2:al==2?t.x+t.w-2:t.x+2;
+  ln.forEach((s,j)=>{if(s)text('TEXT',x,y0+f*.9+j*lh,f*.72,s,0,al)});if(t.bd)poly('TEXT',[{x:t.x,y:t.y},{x:t.x+t.w,y:t.y},{x:t.x+t.w,y:t.y+t.h},{x:t.x,y:t.y+t.h}])});
+ const ar=areas();ar.forEach((t,i)=>text('AREA',10,H-10-(ar.length-1-i)*5,2.6,t,0,0));
+ text('AREA',PW()-10,H-10,2.2,'Scale 1:'+S.scale,0,2);
+ g(0,'ENDSEC',0,'EOF');return o.join('\r\n')+'\r\n'}finally{pdfMode=false}}
+function dxf(){if(!S.pts.length){say('ആദ്യം എന്തെങ്കിലും വരയ്ക്കുക');return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dxfText()],{type:'application/dxf'}));a.download='land-sketch.dxf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);say('DXF download ചെയ്തു (യൂണിറ്റ്: മീറ്റർ)')}
 function pdf(){if(!window.jspdf){say('PDF library not loaded (internet needed)');return}
  const W=PW(),H=PH();pdfMode=true;const h=build();pdfMode=false;
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W*10}" height="${H*10}" viewBox="0 0 ${W} ${H}">${h}</svg>`,img=new Image();
@@ -408,7 +442,7 @@ const HELP=[['വീഡിയോ ഗൈഡ്',`<h3>📹 ആപ്പ് എങ�
 ['വിസ്തീർണ്ണം',`<h3>ത്രികോണങ്ങൾ</h3><p>പേജിന് താഴെ <b>Areas പാനൽ</b>. ഓരോ triangle-നും പേര്, വിസ്തീർണ്ണം (m²), സെന്റ് എന്നിവ. പേര് മാറ്റാം; വിസ്തീർണ്ണം കൈകൊണ്ടും മാറ്റാം (മഞ്ഞ നിറമാകും; <b>↺</b> അമർത്തിയാൽ കണക്കാക്കിയ മൂല്യം തിരികെ വരും); <b>🗑</b> കൊണ്ട് ഡിലീറ്റ്. <b>＋ Triangle</b> (അല്ലെങ്കിൽ ${K_('A')}) = ഏത് 3 പോയിന്റുകൾ ക്ലിക്ക് ചെയ്തും വിസ്തീർണ്ണം ചേർക്കാം. 1 സെന്റ് = 40.4686 m². ⟂ Offset വരയിൽ നിന്ന് ഉണ്ടാകുന്ന വലംകോൺ ത്രികോണത്തിന്റെ വിസ്തീർണ്ണവും ഇവിടെയും ആകെയിലും ചേരും. Offset-ന്റെ ത്രികോണത്തിന് <b>+ / −</b> ബട്ടൺ കൊണ്ട് plus/minus മാറ്റാം (minus ആയാൽ ആകെയിൽ കുറയും); <b>+ 2nd</b> കൊണ്ട് രണ്ടാമത്തെ ത്രികോണം (F-Q-J) കൂടി ചേർക്കാം.</p>
 <h3>Full area (തനിയെ)</h3><p>പോയിന്റുകൾ വരകൾ കൊണ്ട് (✏ Pencil) ചേർത്ത് polygon അടച്ചാൽ മുഴുവൻ വിസ്തീർണ്ണം തനിയെ കാണിക്കും. ഒഴിവാക്കേണ്ട triangle / offset-ന്റെ <b>+ plus</b> ബട്ടൺ അമർത്തി <b>− minus</b> ആക്കുക. അതിർത്തി വര തന്നെ അകത്തേക്ക് വളഞ്ഞാണെങ്കിൽ minus ആക്കേണ്ട.</p><h3>⬡ പുറം അതിർത്തി പരിശോധന</h3><p><b>⬡ Check outer boundary</b> (അല്ലെങ്കിൽ ${K_('B')}): പുറത്തെ പോയിന്റുകൾ ക്രമത്തിൽ ക്ലിക്ക് ചെയ്യുക (12px സ്നാപ്പ്). ആദ്യ പോയിന്റ് വീണ്ടും ക്ലിക്ക് ചെയ്യുക (അല്ലെങ്കിൽ ${K_('Enter')}) — പൂർത്തിയാകും. ഇനി മുതൽ <b>Total</b> എന്നത് ഈ പുറം അതിർത്തിയുടെ ആകെ വിസ്തീർണ്ണം ആണ് (ഓരോ triangle-ഉം പ്രത്യേകം കൂട്ടേണ്ട). ക്ലിക്ക് ചെയ്യുന്ന points, മുമ്പ് ഉണ്ടാക്കിയ ഏതെങ്കിലും triangle / offset-ന്റെ അതേ points ആണെങ്കിൽ, അത് system തിരിച്ചറിഞ്ഞ് boundary-ക്ക് താഴെ ഒരു <b>breakdown</b> ആയി കാണിക്കും (ഉദാ: Triangle A-B-C = … + Offset A-D = … = ആകെ). ബാക്കിയുള്ള (ഉപയോഗിക്കാത്ത) triangles ആശയക്കുഴപ്പം ഒഴിവാക്കാൻ panel-ൽ default ആയി മറഞ്ഞിരിക്കും; <b>▴ Show</b> അമർത്തിയാൽ എല്ലാം കാണാം. ക്രമം തെറ്റിച്ച് (കുറുകെ) ക്ലിക്ക് ചെയ്യരുത്.</p>`],
 ['സേവും PDF ഉം',`<p><b>Auto save</b>: ചെയ്യുന്നതെല്ലാം ഈ ബ്രൗസറിൽ സേവ് ആകും. <b>💾 Save file</b> = land-drawing.json ഡൗൺലോഡ് ചെയ്യും. <b>📂 Open file</b> = അത് വീണ്ടും തുറക്കാം. ബ്രൗസർ ഡാറ്റ മായ്ച്ചാൽ / മറ്റൊരു ഉപകരണത്തിൽ ഉപയോഗിക്കാൻ ഈ file ഉപയോഗിക്കുക.</p>
-<p><b>Download PDF</b> = A4 PDF (ചിത്രരൂപത്തിൽ, ഉയർന്ന റെസല്യൂഷനിൽ). പേപ്പറിലെ scale-ഉം വിസ്തീർണ്ണങ്ങളും PDF-ൽ വരും. മലയാളം അക്ഷരങ്ങൾ നിങ്ങളുടെ ഉപകരണത്തിലെ മലയാളം ഫോണ്ടിൽ കാണും.</p>`],
+<p><b>Download DXF</b> = AutoCAD / QGIS-ൽ തുറക്കാം. യഥാർത്ഥ അളവ്, യൂണിറ്റ് മീറ്റർ; വരകൾ, അളവുകൾ, പേരുകൾ, boundary എന്നിവ വേറെ വേറെ layer-കളിൽ.</p><p><b>Download PDF</b> = A4 PDF (ചിത്രരൂപത്തിൽ, ഉയർന്ന റെസല്യൂഷനിൽ). പേപ്പറിലെ scale-ഉം വിസ്തീർണ്ണങ്ങളും PDF-ൽ വരും. മലയാളം അക്ഷരങ്ങൾ നിങ്ങളുടെ ഉപകരണത്തിലെ മലയാളം ഫോണ്ടിൽ കാണും.</p>`],
 ['ഷോർട്ട്കട്ടുകൾ',`<table>
 <tr><td>ഇടത് ക്ലിക്ക്</td><td>പോയിന്റ് വെക്കുക / തിരഞ്ഞെടുക്കുക (ആദ്യ ക്ലിക്ക് = ആദ്യ പോയിന്റ്)</td></tr>
 <tr><td>വലത് ക്ലിക്ക്</td><td>ടൂൾ മെനു (പോയിന്റ്, വര, അളവ്, പേര്, ടെക്സ്റ്റ്, പേപ്പർ)</td></tr>
